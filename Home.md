@@ -37,6 +37,13 @@ overview, see the [README](https://github.com/velle999/SYNAPSE#readme).
 | **[synguard and synapse_kmod](synguard-and-synapse_kmod)** | Syscall telemetry, threat scoring, worm/keylogger detection |
 | **[synsh](synsh)** | The AI-native shell |
 
+## Apps
+
+| Page | What it covers |
+|---|---|
+| **[Vibe](Vibe)** | Local AI coding assistant — an agentic tool-calling loop on `synapd`'s model |
+| **[Chibi](Chibi)** | Voice companion with a security-sentinel aspect over `synguard`'s feed |
+
 ---
 
 ## The one paragraph that saves the most time

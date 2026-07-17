@@ -13,6 +13,10 @@
 - [synguard + kmod](synguard-and-synapse_kmod)
 - [synsh](synsh)
 
+**Apps**
+- [Vibe](Vibe)
+- [Chibi](Chibi)
+
 **Hacking on it**
 - [Building and Packaging](Building-and-Packaging)
 - [Cutting an ISO Release](Cutting-an-ISO-Release)

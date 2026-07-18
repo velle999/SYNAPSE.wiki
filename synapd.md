@@ -30,18 +30,34 @@ are tuned against** — swapping models may need prompt work.
 
 ## GPU offload
 
-Packaged as **`synapse-llama`** / **`synapse-llama-cuda`**, which `provides` +
-`conflicts` each other — so **pacman refuses a silent downgrade to the CPU
-build**. That design exists because of the bug below.
+The llama.cpp libraries `synapd` links are packaged per backend; each GPU build
+`provides` + `conflicts` `synapse-llama`, so **pacman refuses a silent downgrade
+to the CPU build**. That design exists because of the bug below.
+
+| Package | Hardware | Backend | Notes |
+|---|---|---|---|
+| `synapse-llama` | any | CPU | the default; what the ISO ships |
+| `synapse-llama-cuda` | NVIDIA | CUDA | hard-links `libcuda.so.1` — cannot start without the driver, so never on the ISO |
+| `synapse-llama-vulkan` | AMD / Intel | Vulkan | links only the Vulkan loader; **one build runs on any AMD (GCN/RDNA/APU) or Intel GPU**, and loads even with no GPU (falls back to CPU) |
+
+`syn-install` swaps in the right one for the detected card (`-cuda` on NVIDIA,
+`-vulkan` on AMD/Intel); switch by hand any time with the **AI backend** row or
+`synui-ai-backend gpu`. **Vulkan** is the portable AMD/Intel choice — no
+per-architecture compile and only the mesa ICD at runtime — and is competitive
+with ROCm for token generation. ROCm/HIP stays an opt-in for a known-supported
+AMD card: `build.sh --gpu=rocm`.
 
 ### Verify it. Never assume it.
 
 ```bash
-grep -c nvidia /proc/$(pidof synapd)/maps      # 0 = you are on the CPU
+# NVIDIA / CUDA:
+grep -c nvidia /proc/$(pidof synapd)/maps               # 0 = you are on the CPU
+# AMD / Intel / Vulkan:
+grep -Ec 'libvulkan|radv|amdgpu|libggml-vulkan' /proc/$(pidof synapd)/maps
 ```
 
 A log line claiming GPU offload is not evidence. Check the mapped libraries of
-the **running process**.
+the **running process** (needs `sudo` — `synapd` runs as its own user).
 
 ### The GPU saga (resolved 2026-07-11, `37ce3da`) — 33/33 layers on CUDA0
 

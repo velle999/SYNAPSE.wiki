@@ -89,6 +89,29 @@ build time.
 
 ---
 
+## Switching the inference device (GPU / CPU / off)
+
+The control panel's (and `Super`+`Escape` menu's) **"AI backend"** row cycles
+`synapd` between **GPU → CPU → off**. It runs `synui-ai-backend`, which rewrites
+`synapd`'s `--gpu-layers` via a systemd drop-in, restarts it, and records the
+choice in `/run/synapd/backend` (which the row reads back for its label):
+
+```bash
+synui-ai-backend gpu      # --gpu-layers -1  (auto-detect; offload to the GPU)
+synui-ai-backend cpu      # --gpu-layers 0   (force CPU-only)
+synui-ai-backend off      # stop synapd — frees all its RAM/VRAM
+synui-ai-backend toggle   # cycle to the next state
+synui-ai-backend status   # print the current device
+```
+
+Same privilege story as game mode: the compositor runs as the session user with
+no polkit agent, so the helper **self-escalates with `sudo -n`** for the
+mutating verbs, allowed by a scoped `/etc/sudoers.d/synapd-backend` rule. Without
+it the row was silently stuck reading **"auto"** — nothing to select. (`status`
+stays unprivileged; it only reads a world-readable file.)
+
+---
+
 ## Talking to synapd directly
 
 `chibi` (the assistant) has an optional **`synapd` backend** in `llm_client.py`

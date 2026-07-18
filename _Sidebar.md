@@ -3,6 +3,7 @@
 **Using it**
 - [Installation](Installation)
 - [Keybindings](Keybindings)
+- [Commands](Commands)
 - [Secure Boot](Secure-Boot)
 - [Troubleshooting](Troubleshooting)
 

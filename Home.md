@@ -26,7 +26,8 @@ overview, see the [README](https://github.com/velle999/SYNAPSE#readme).
 | **[Secure Boot](Secure-Boot)** | Enrolling keys, Setup Mode, module signature policy |
 | **[Building and Packaging](Building-and-Packaging)** | Build from source; the `makepkg` traps |
 | **[Cutting an ISO Release](Cutting-an-ISO-Release)** | The release pipeline, end to end |
-| **[Troubleshooting](Troubleshooting)** | Real bugs we hit, and what they teach |
+| **[Development Notes](Development-Notes)** | Engineering lessons — the silent failures, and the rules they left |
+| **[Troubleshooting](Troubleshooting)** | Something's broken — symptom-first fixes |
 
 ## Making it yours
 

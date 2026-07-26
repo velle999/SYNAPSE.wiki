@@ -91,7 +91,7 @@ API). Verified clean with **gcc 16 + nvcc 13.3**.
 
 ## VRAM and game mode
 
-[Game mode](synui#game-mode) (`Super`+`G`) **stops `synapd`** to hand its VRAM to
+[Game mode](synui) (`Super`+`G`) **stops `synapd`** to hand its VRAM to
 the game. Two bugs worth knowing, both silent:
 
 - The stop **failed on polkit** — `synapd` is a *system* unit and the stop was a
@@ -99,7 +99,7 @@ the game. Two bugs worth knowing, both silent:
   uses `sudo -n` with a dedicated `/etc/sudoers.d/synapd-gamemode`.
 - Stopping `synapd` **also killed `synnet`**, which has `Requires=synapd`.
 
-Per-process VRAM is visible in the [task manager](synui#task-manager)
+Per-process VRAM is visible in the [task manager](synui)
 (`Ctrl`+`Alt`+`Delete`), which reads NVML via `dlopen` — no CUDA headers needed at
 build time.
 

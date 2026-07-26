@@ -158,9 +158,9 @@ returns a shadow of 0 — a Win95 window legitimately has no drop shadow.
 (animated GLES2 rain), plus a browser for `~/Pictures`.
 
 > **`synui-apply-theme` hardcodes `$HOME`.** A nested test compositor started
-> with a scratch `XDG_CONFIG_HOME` will still re-theme the **live** desktop.
-> Stub it on `PATH` before any nested-session testing. See
-> [Troubleshooting](Troubleshooting#a-nested-synui-re-themes-the-live-desktop).
+> with a scratch `XDG_CONFIG_HOME` will still re-theme the **live** desktop, so
+> stub it on `PATH` before any nested-session testing. See
+> [Development Notes](Development-Notes#testing-the-compositor-without-a-real-seat).
 
 ---
 

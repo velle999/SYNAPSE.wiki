@@ -88,10 +88,9 @@ Bare keys, no modifier — they are dedicated keys and nothing else claims them.
 | `XF86AudioRaiseVolume` / `LowerVolume` / `Mute` | Volume, with an OSD |
 | `XF86MonBrightnessUp` / `Down` | Backlight |
 
-> These exist because a USB volume knob (LCTECH LCKEY) reports plain
-> `KEY_VOLUMEUP`/`KEY_VOLUMEDOWN`/`KEY_MUTE` with no modifier held. synui had no
-> audio binds at all, so the knob's events reached the bind table and matched
-> nothing.
+> Bare-key binds matter for hardware like USB volume knobs, which report plain
+> `KEY_VOLUMEUP`/`KEY_VOLUMEDOWN`/`KEY_MUTE` with no modifier held. Before synui
+> had audio binds, those events reached the bind table and matched nothing.
 
 ## Screenshots
 

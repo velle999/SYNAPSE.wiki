@@ -98,7 +98,7 @@ cat /sys/kernel/synapse/status
 ```
 
 **Dependency gotcha:** `synnet` has a `Requires=` on `synapd`. Stopping `synapd`
-(which [game mode](synui#game-mode) does, to free VRAM) therefore **also stopped
+(which [game mode](synui) does, to free VRAM) therefore **also stopped
 `synnet`** until that was fixed. Check `Requires=` before you stop a unit.
 
 See also: [synapd](synapd), [synui](synui),

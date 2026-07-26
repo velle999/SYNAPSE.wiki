@@ -83,8 +83,9 @@ cairo kitty that wanders your monitors on top of everything, because why not.
 
 ## Hard-won rules for working on synui
 
-These are compositor-specific traps that cost real days. Full catalogue in
-[Troubleshooting](Troubleshooting).
+Compositor-specific traps that cost real days. The cross-cutting ones — signal
+inheritance, silent staleness, shadowed units — are in
+[Development Notes](Development-Notes).
 
 ### Never block the `wl_event_loop` on X
 
@@ -184,31 +185,22 @@ State files live beside it: `wallpaper.state`, `dock.state`, `power.state`,
 
 > **Session env vars live in three places**: the live `/usr/local/bin/synui-session`
 > and **two** blocks in `syn-install.sh`. Change one, change all three.
-> (`XCURSOR_SIZE` lives here — unset, libXcursor auto-sized the cursor from the
-> 3640px *virtual* screen width and Steam's cursor ballooned. The wrapper now
-> sources `cursor.env` after the defaults.)
+> (`XCURSOR_SIZE` lives here — unset, libXcursor sizes the cursor from the
+> *virtual* screen width, which on a multi-monitor setup is thousands of pixels
+> and gives Xwayland clients a huge pointer. The wrapper sources `cursor.env`
+> after the defaults.)
 
 ---
 
 ## Testing synui without a seat
 
-The nested-headless rig is how nearly everything above was verified. Three rules
-that are not optional:
+Most rendering work is verified in a nested headless compositor rather than on a
+real seat. Three rules that are not optional — scenefx's renderer is GLES2-only
+so software rendering has to be forced, `synui-apply-theme` must be stubbed or a
+nested session re-themes the live desktop, and you have to confirm which
+compositor you are actually talking to before trusting any result.
 
-1. **scenefx's `fx_renderer` ignores `WLR_RENDERER`** — it is GLES2-only.
-   `WLR_RENDERER_FORCE_SOFTWARE=1` **plus** `WLR_RENDERER_ALLOW_SOFTWARE=1` is
-   the only headless path, and the only one `grim` can copy from.
-2. **Stub `synui-apply-theme` on `PATH` first.** It hardcodes `$HOME`, so a
-   nested session with a scratch `XDG_CONFIG_HOME` will still re-theme the live
-   desktop.
-3. **Confirm you are talking to the nested instance.** It takes the next free
-   Wayland name, and `SYNUI_SOCKET` beats `WAYLAND_DISPLAY` — check that
-   `synctl outputs` says `HEADLESS-1` before trusting a single result.
-
-Drive it with `wtype` (the virtual-keyboard protocol), **never uinput** — uinput
-events land on the real seat. Note that `wtype` gives a **false negative** against
-Qt/quickshell clients: they need a real keypress, so a headless `wtype` test
-showing zero key events proves nothing about a QML panel.
+Full recipe and traps: [Development Notes](Development-Notes#testing-the-compositor-without-a-real-seat).
 
 See also: [Keybindings](Keybindings), [The Desktop](The-Desktop),
 [Window Effects](Window-Effects), [Architecture](Architecture).

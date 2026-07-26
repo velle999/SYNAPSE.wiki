@@ -201,18 +201,18 @@ That last one is the whole reason the column exists.
 
 ### `/usr/share/sounds/alsa` is a ghost theme
 
-The bug that made this matter: a live `sounds.state` said `theme = alsa`, every
-event was `on`, and the desktop was **completely silent**.
-
 `/usr/share/sounds/alsa` is nine channel-test `.wav` files (`Front_Left.wav`, …)
 dropped there by `alsa-utils`. No `index.theme`, no `stereo/`, **not one XDG
-sample id**. The theme picker offered it because it listed any directory under
-`share/sounds`, and selecting it silences everything with nothing to say why.
+sample id**. Select it and every event is silent — every switch says `on`, and
+every lookup misses.
+
+An earlier picker offered it, because it listed any directory under
+`share/sounds`.
 
 A theme is now `index.theme` **or** `stereo/` **or** `mono/`, enforced in both
 the shell (`is_theme`) and the panel (`sound_dir_is_theme`). Filtering alone
-would leave anyone already on `alsa` silent and none the wiser, so both also
-**name** it:
+would leave anyone already on such a directory silent and none the wiser, so both
+also **name** it:
 
 ```
   theme            alsa  <-- NOT a sound theme, nothing will play
@@ -284,18 +284,12 @@ reaches the player.
 **A theme with no such sample is silence, not an error** — `play` always exits 0.
 This is why the *report* has to do the checking.
 
-### Testing it without audio
+### Checking it without listening
 
-Put a stub `canberra-gtk-play` early on `PATH` that logs `$*`. It is an exact
-witness for which sample *would* play, with no audio hardware and no theme
-installed. That rig proved switch-off, master-off and a missing state file all
-yield zero plays.
-
-To fire a device event without plugging anything in:
-
-```bash
-sudo udevadm trigger --action=add /sys/class/block/loop0
-```
+`synui-sound` with no arguments resolves every event against the theme on disk,
+so it answers "what would play?" without playing anything. `synui-sound test
+<event>` is the other half: it ignores every switch, so it separates "the sound
+is off" from "the audio stack is broken".
 
 ---
 

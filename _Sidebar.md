@@ -27,6 +27,7 @@
 **Hacking on it**
 - [Building and Packaging](Building-and-Packaging)
 - [Cutting an ISO Release](Cutting-an-ISO-Release)
+- [Development Notes](Development-Notes)
 
 ---
 [Repository](https://github.com/velle999/SYNAPSE) ·

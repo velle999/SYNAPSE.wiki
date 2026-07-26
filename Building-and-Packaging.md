@@ -64,7 +64,7 @@ The related bug in the ISO pipeline: the temp-build cleanup removed only
 `src/<pkg>-*` (the tarball extraction dirs) and missed the **versionless**
 `src/<pkg>` that **git-sourced** packages (`nexus-chat`, `tepris`) extract to.
 That stale git working copy got copied into the `synbuild` area with `.git`
-alternates pointing back at `/home/velle` — unreadable by the unprivileged
+alternates pointing back at your `$HOME` — unreadable by the unprivileged
 `synbuild` user — and makepkg aborted with *"does not appear to be a git
 repository"*. Fixed by wiping the **whole** `src/` in the temp copy.
 

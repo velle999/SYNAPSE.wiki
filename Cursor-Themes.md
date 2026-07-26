@@ -15,8 +15,8 @@ not install. That is deliberate, not missing: see
 ```bash
 synui-cursor list                              # what's installed (name, path)
 synui-cursor current                           # active theme and size
-synui-cursor install ~/Downloads/FrierenBLZ.tar.gz
-synui-cursor set FrierenBLZ 32                 # theme, size in px
+synui-cursor install ~/Downloads/some-theme.tar.gz
+synui-cursor set Some-Theme 32                 # theme, size in px
 ```
 
 The change reaches the running compositor immediately (`synctl dispatch
@@ -55,20 +55,20 @@ source tree     makefile, src/*.in, config/*.in                   -> must be com
 ```
 
 Extracting a **source tree** into `~/.local/share/icons` — the obvious thing to
-do, and what happened here with `retrosmart-x11-cursors-3.1a` — leaves something
-that is **not a cursor theme at all**. No `cursors/` directory, so nothing will
-ever see it, and nothing says why.
+do, and an easy mistake to make — leaves something that is **not a cursor theme
+at all**. No `cursors/` directory, so nothing will ever see it, and nothing says
+why.
 
 `synui-cursor install` detects that case and tells you, instead of silently
 creating a dud:
 
 ```
-synui-cursor: 'retrosmart-x11-cursors-3.1a.tar.gz' is a cursor theme SOURCE TREE,
+synui-cursor: 'some-cursors-3.1a.tar.gz' is a cursor theme SOURCE TREE,
               not a built theme. It has no cursors/ directory yet — it has to be
               compiled first, which usually needs xcursorgen and imagemagick.
               …
-                  synui-cursor build ~/.local/share/synui/cursor-src/retrosmart-…
-                  synui-cursor install ~/.local/share/synui/cursor-src/retrosmart-…
+                  synui-cursor build ~/.local/share/synui/cursor-src/some-cursors-3.1a
+                  synui-cursor install ~/.local/share/synui/cursor-src/some-cursors-3.1a
 ```
 
 The extracted tree is **staged somewhere permanent** before that message prints,
@@ -147,8 +147,8 @@ invalid UTF-8 in it would otherwise poison the cairo context.
 
 This is the part that surprises people. Each toolkit has its own idea of where
 the cursor theme lives, and disagreeing between them is exactly how you end up
-with one cursor over synui and a different one over Steam. `synui-cursor set`
-writes all five:
+with one cursor over synui and a different one over an Xwayland game.
+`synui-cursor set` writes all five:
 
 | # | Where | Who reads it |
 |---|---|---|
@@ -164,8 +164,8 @@ the change appears to work until the next reboot.
 ### `XCURSOR_SIZE` must stay pinned
 
 With it unset, libXcursor computes a size from the **X screen**, and the Xwayland
-virtual screen spanning several monitors is thousands of pixels wide. That is how
-Steam ended up with a giant pointer while synui's own was 24 px.
+virtual screen spanning several monitors is thousands of pixels wide, so an
+Xwayland client can end up with a huge pointer while synui's own is 24 px.
 
 > Session env vars live in **three** places: the live
 > `/usr/local/bin/synui-session` and **two** blocks in `syn-install.sh`. The
@@ -175,31 +175,25 @@ Steam ended up with a giant pointer while synui's own was 24 px.
 
 ---
 
-## Traps hit building this
+## Implementation notes
 
-**`gsettings` ignores a faked `$HOME`.** It talks to dconf over the **session
-bus**, so a sandboxed test with `HOME=/tmp/…` still rewrote the real GTK cursor
-setting. Any test that touches `synui-cursor set` must stub `gsettings` and
-`kwriteconfig*` on `PATH`. (Same lesson as `synui-apply-theme`, which hardcodes
-`$HOME` — see [Troubleshooting](Troubleshooting#a-nested-synui-re-themes-the-live-desktop).)
+**A theme is named after its own directory** — except when an archive ships a
+bare `cursors/` at the top level with nothing wrapping it. Then the theme root
+*is* the extraction directory, whose name came from `mktemp`, and only in that
+case does the archive's filename supply the name. It still goes through the same
+validation as any other name.
 
-**Descending into a single-child directory walks *into* `cursors/`.** Archives
-essentially always wrap everything in one top-level directory, so the installer
-descends through it. But a theme with no `index.theme` has `cursors/` as its
-*only* child — descend into that and the theme ends up "above" the extraction
-root, which trips the escapes-the-extraction-directory guard and rejects a
-perfectly good theme. **Stop descending the moment the directory *is* a theme.**
+**The installer stops descending the moment a directory *is* a theme.** Archives
+almost always wrap everything in one top-level directory, so it descends through
+single-child directories — but a theme with no `index.theme` has `cursors/` as
+its only child, and descending into that would put the theme "above" the
+extraction root and trip the escape guard on a perfectly good theme.
 
-**A theme with nothing wrapping it took `mktemp`'s name.** An archive whose top
-level is a bare `cursors/` has no directory to be named after — the theme root
-*is* the extraction directory, so it installed as `synui-cursor-SHDBRt`. The
-archive's filename supplies the name in **only** that case. Both the adopt loop
-*and* the installed-on-disk re-test have to derive the name the same way; the
-re-test originally recomputed `basename` independently and would have looked
-under the temp name, reading a good install as a failure.
-
-**`render.c: draw_clipped` is static**, so any panel renderer that calls it must
-sit **below** it in the file, or you get "static declaration follows non-static".
+**Anything that changes cursor settings reaches outside a sandbox.** `gsettings`
+talks to dconf over the **session bus**, so it ignores a faked `$HOME` — a
+sandboxed test of `synui-cursor set` will rewrite your real GTK settings unless
+`gsettings` and `kwriteconfig*` are stubbed. See
+[Development Notes](Development-Notes#testing-the-compositor-without-a-real-seat).
 
 ---
 

@@ -86,10 +86,10 @@ This is the single most useful skill for debugging "the shadow looks wrong on
 
 **A hard cliff back to the wallpaper is a *client* margin.** GTK crops its own
 shadow to a rectangular margin that differs per side, so the tell is a hard edge
-at an *asymmetric* distance — measured 37 px left, 9 px top on Firefox.
+at an *asymmetric* distance — tens of pixels on one side, a handful on another.
 
-That is exactly what "Firefox's shadow is overgrown and square-cornered" was.
-It was never synui's shadow.
+So an app whose shadow looks "overgrown and square-cornered" next to everything
+else is drawing its own. It was never synui's shadow.
 
 ### Why Firefox is different
 
@@ -105,8 +105,8 @@ firefox   geo = 26,23  896x490   inside   ext 948x542
 foot      geo == ext exactly
 ```
 
-Measured, that margin was a ~36 px near-black slab at ~85% darkening with a hard
-step, against Dolphin's 12 px soft ring.
+Measured, that margin is a ~36 px near-black slab at ~85% darkening with a hard
+step, against a server-decorated app's 12 px soft ring.
 
 **`clip_csd_margin` (default on)** clips the client tree to
 `wlr_xdg_surface.geometry`, so every window's ring is the one synui draws — same
@@ -123,8 +123,8 @@ Three things that are easy to get wrong there:
    tree has exactly one child.
 2. **Skip the no-op case.** A clip that covers everything is not free: it puts a
    source box and dest size on the scene buffer, and that alone shifted the
-   blurred backdrop around `foot` by ~7/255. Guarded on extents ⊄ geometry, so
-   every SSD client keeps its exact pixels.
+   blurred backdrop around a terminal by ~7/255. Guarded on extents ⊄ geometry,
+   so every SSD client keeps its exact pixels.
 3. `wlr_box_equal` is NULL/empty-safe, so `set_clip(NULL)` on an unclipped tree
    early-returns — cheap enough for the per-commit path.
 
@@ -143,8 +143,8 @@ against Firefox's measured ~85%.
 with it; a square window stays square; `S = 0` is byte-identical to the old
 geometry, which is why it is the default.
 
-Measured: the 12 px band outside Dolphin's border went 60.0 → 46.1 luminance at
-`shadow_spread = 8`.
+Measured: the 12 px band outside a window's border goes from 60.0 to 46.1
+luminance at `shadow_spread = 8`.
 
 > A maximized or fullscreen window has **no** shadow, and the Win95 theme's
 > `SYN_CHROME_BEVEL` chrome returns a shadow of 0. Both are deliberate.
@@ -159,18 +159,17 @@ extends past the frame instead of stopping at it.
 The history is instructive, because the first two attempts both looked like
 config problems and were not.
 
-**pkgrel 181 — it only ever affected Firefox.** The blur companion node was built
-only for a *translucent* view, and `transparency` defaults to `off`. On a desktop
-with no `transparency` line in its rc, the only window with a blur node at all
-was Firefox (which is glass-native). No value of `glass_halo` could give Dolphin
-or `foot` a ring, and the nested test rig disagreed because that rig runs with
-transparency **on**.
+**pkgrel 181 — it only affected app-native-glass windows.** The blur companion
+node was built only for a *translucent* view, and `transparency` defaults to
+`off`. So on a desktop with no `transparency` line in its config, the only window
+with a blur node at all was Firefox, and no value of `glass_halo` could give an
+ordinary app a ring.
 
-> **Any "window effect" verdict from a desktop whose rc has no `transparency`
-> line is a Firefox-only verdict.**
+> **If your config has no `transparency` line, most window-effect settings will
+> appear to do nothing on most windows.** Turn transparency on first.
 
-**pkgrel 182** widened the gate to `(translucent || halo > 0)`, so SSD apps got
-the ring for the first time.
+**pkgrel 182** then widened the gate to `(translucent || halo > 0)`, so
+server-decorated apps got the ring for the first time.
 
 **pkgrel 184 — the ring had a square top corner.** The cause was the *per-buffer*
 construction. A decorated window is two stacked buffers, and their corner radii
@@ -222,7 +221,7 @@ anything about the compositor.
 
 The display panel tells an **HDR** monitor from a merely 10-bit one by reading
 the **EDID**, not by asking the plane. Every 10-bit plane used to be labelled
-"HDR-ready"; on this desk exactly one output actually is.
+"HDR-ready", which is wrong: plenty of 10-bit panels are not HDR at all.
 
 Real HDR10 output is **blocked on scenefx**, and scenefx is a fork of wlroots'
 scene graph — so the work is not "wait for wlroots", it is "port or patch the
@@ -238,43 +237,19 @@ output colour:
 
 ---
 
-## Testing effects headlessly
+## Verifying an effect actually changed something
 
-scenefx's `fx_renderer` **ignores `WLR_RENDERER`** — it is GLES2-only. The only
-headless path that works is `WLR_RENDERER_FORCE_SOFTWARE=1` **plus**
-`WLR_RENDERER_ALLOW_SOFTWARE=1`, which is also the only configuration `grim` can
-copy from.
+Effects are easy to talk yourself into seeing. Two things make a comparison
+honest:
 
-The A/B rig, ~2 minutes:
+- **Change one knob and restart the compositor between arms.** Reloading config
+  in place leaves other state moving, so a whole-image comparison tells you
+  nothing.
+- **Compare a measurement, not an impression** — a column of pixels walking
+  outward from the window border, rather than two screenshots side by side.
 
-```bash
-S=/tmp/effects-ab
-cp -a ~/.config/synui $S/config          # edit the COPY, not SYNUI_CONFIG:
-                                          # SYNUI_CONFIG would change layout too
-# stub synui-apply-theme on PATH first — see Troubleshooting
-env -u SYNUI_SOCKET XDG_CONFIG_HOME=$S/config \
-    WAYLAND_DISPLAY=wayland-0 WLR_BACKENDS=headless WLR_HEADLESS_OUTPUTS=1 \
-    WLR_RENDERER_FORCE_SOFTWARE=1 WLR_RENDERER_ALLOW_SOFTWARE=1 \
-    /usr/bin/synui
-# app on wayland-1, then grim, then compare column means
-```
-
-Four traps that cost real time:
-
-- **`SIGHUP` is not a clean A/B.** The border colour flipped between two shots
-  with the same rc, so a whole-image pixel diff is worthless. Restart the
-  compositor per arm, or compare only the profile you care about.
-- **`pkill -f wayland-1` kills the running shell command itself** (exit 144), and
-  the rest of the compound command silently never runs. Kill by PID.
-- **Geometry restore only lands if the view is floating** — `synctl dispatch
-  float_toggle` after map is what makes it take.
-- The nested compositor takes the **next free** Wayland name, not the one you
-  passed. Confirm `synctl outputs` says `HEADLESS-1` before you trust anything,
-  or you are driving the live desktop.
-
-Because the installed binary is stripped, **the screenshot *is* the package
-verification** — running `/usr/bin/synui` from two pkgrels in the same rig is a
-true A/B.
+The headless rig used for this, and its traps, are in
+[Development Notes](Development-Notes#testing-the-compositor-without-a-real-seat).
 
 ---
 

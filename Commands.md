@@ -72,7 +72,7 @@ run without a password:
 | Command | Rule file | Triggered by |
 |---|---|---|
 | `sudo -n systemctl reboot` · `poweroff` | `power-menu` | Start-menu Reboot / Shut Down |
-| `sudo -n systemctl stop synapd` · `start synapd` | `synapd-gamemode` | [Game mode](synui#game-mode) (`Super`+`G`) frees the GPU |
+| `sudo -n systemctl stop synapd` · `start synapd` | `synapd-gamemode` | [Game mode](synui) (`Super`+`G`) frees the GPU |
 | `sudo -n synui-ai-backend gpu\|cpu\|off\|toggle` | `synapd-backend` | "AI backend" row (control panel / `Super`+`Escape`) |
 
 Everything else still prompts for a password (`%wheel ALL=(ALL:ALL) ALL`). When

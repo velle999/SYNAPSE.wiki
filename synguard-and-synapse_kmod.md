@@ -76,7 +76,7 @@ the log about it forever. Fixed with a `poll()` reap and a 60s log throttle
 
 **Stale DKMS modules survived kernel upgrades**, failing to load with `ENOEXEC`
 while `dkms status` insisted all was well. See
-[Troubleshooting](Troubleshooting#stale-dkms-modules-survive-kernel-upgrades) —
+[Development Notes](Development-Notes#stale-dkms-modules-survive-kernel-upgrades) —
 the short version is **never trust `dkms status`; compare vermagic to
 `uname -r`**.
 

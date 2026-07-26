@@ -28,12 +28,25 @@ sudo ./archiso/build.sh --no-clean
 
 | Flag | Effect |
 |---|---|
-| *(none)* | full build, GPU auto-detected |
-| `--no-gpu` | CPU-only llama.cpp — use for **QEMU-targeted** ISOs |
+| *(none)* | **CPU-only llama.cpp — this is the release default** |
+| `--gpu=vulkan` | AMD/Intel; portable, safe to ship broadly (needs `glslc`) |
+| `--gpu=cuda` | NVIDIA; **will not start on a machine without the driver** |
+| `--no-gpu` | Same as the default; kept for compatibility |
 | `--no-model` | slim ISO (~4 GB smaller); model fetched on first boot by `syn-firstboot` |
 | `--no-clean` | reuse the previous llama.cpp build — **safe**, and saves the most time |
 
 Output: `archiso/out/SynapseOS-<ver>-x86_64.iso`.
+
+> **The ISO ships a CPU llama build on purpose, and the default flags give you
+> that.** A CUDA or ROCm build links the shipped `libggml` against the *build
+> host's* driver stack, so `synapd` exits 127 on any machine without it —
+> including every VM. `--gpu=vulkan` is the exception: it links only the Vulkan
+> loader and runs on any AMD/Intel card.
+>
+> Regardless of the ISO's own backend, the build **also** packages
+> `synapse-llama-cuda` into the repo if `nvcc` is on the host, and
+> `synapse-llama-vulkan` if `glslc` is — so an installed machine can switch onto
+> its GPU later. Those go in the repo, never into `packages.x86_64`.
 
 **4. Verify the right packages actually made it in.** This is the step that
 catches a silently stale build:
@@ -104,7 +117,7 @@ a persistent 20 GB test disk. Give it **8 GB+ of RAM** when the model is embedde
 Kernel and boot output are mirrored to the serial console — *View → serial0* in
 the QEMU window.
 
-Build QEMU-targeted ISOs with **`--no-gpu`**.
+The default CPU build is already the right one for QEMU — and for release.
 
 ---
 

@@ -1,13 +1,18 @@
 # synui
 
-The Wayland compositor, on **wlroots 0.19**. Written *for* this system rather than
-adapted to it: it draws its own display-settings panel, wallpaper picker, dock and
-control panel, renders an optional CRT post-process pass, and holds live
-subscriptions to `synguard`'s verdict feed and `synapd`'s activity.
+The Wayland compositor, on **wlroots 0.20** and rendering through **scenefx
+0.5**'s `fx_renderer`. Written *for* this system rather than adapted to it: it
+draws its own display-settings panel, wallpaper picker, dock, cursor picker,
+sound panel and control panel, renders an optional CRT post-process pass, and
+holds live subscriptions to `synguard`'s verdict feed and `synapd`'s activity.
 
 Tiling + monocle layouts, per-output workspaces, XWayland, layer-shell.
 All shortcuts: **[Keybindings](Keybindings)**. Roadmap:
 [`synui/ROADMAP.md`](https://github.com/velle999/SYNAPSE/blob/main/synui/ROADMAP.md).
+
+**Deeper dives:** [The Desktop](The-Desktop) (bar, widgets, icons, themes) ·
+[Window Effects](Window-Effects) (glass, blur, shadows, CRT) ·
+[Cursor Themes](Cursor-Themes) · [Sound Themes](Sound-Themes).
 
 ---
 
@@ -16,37 +21,63 @@ All shortcuts: **[Keybindings](Keybindings)**. Roadmap:
 **Control panel** (`Super`+`C`) — the front door. Lists every shortcut, generated
 from the **live bind table**, so it can't drift from the actual bindings.
 
-**Dock** — auto-hide with hover-slide, right-click context menu, runtime
-pin/unpin, drag to any edge (vertical on left/right). Context menu has both
-*Close Window* and *Quit All Windows*.
+**The bar** — a native [quickshell](https://quickshell.org/) bar, one per monitor,
+with per-monitor settings, a right-click menu and auto-hide. It **replaced
+waybar** in pkgrel 154, and the start button and menu moved into it in 163.
+See [The Desktop](The-Desktop#the-bar).
+
+**Dock** — auto-hide with hover-slide and a reveal dwell, right-click context
+menu, runtime pin/unpin, drag to any edge (vertical on left/right).
+
+**Desktop** — optional `~/Desktop` icons with drag-to-place, persistent placement
+and arrange-by name/type/size/date; a desktop right-click menu; and four optional
+widgets (visualiser, sysmon, big clock, quick-launch), all off by default.
 
 **Wallpapers** (`Super`+`W`) — built-in **Synapse** (static) and **Matrix**
 (animated GLES2 rain, ported from the KDE matrix shader), plus a browser for
 `~/Pictures` and friends.
 
-**Visual effects** (`Super`+`E`) — a panel with a slider per effect (scanline,
-curvature, aberration, glitch), persisted to `filters.state`. It used to be a
-blind on/off toggle.
+**Themes** (`Super`+`T`) — SYNAPSE / Dark / XP / 95 plus six riced palettes,
+applied across synui's own chrome, the bar, GTK, Qt/KDE, `foot` and Firefox.
+
+**Cursor themes** (`Super`+`Shift`+`P`) — picker panel plus `synui-cursor` to
+install them. **Event sounds** (`Super`+`S`) — ten events, all silent by default,
+plus `synui-sound` to install sound themes.
+
+**Window effects** — glass, backdrop blur, rounded corners, drop shadows with a
+`shadow_spread` knob, an optional `glass_halo` ring, and `clip_csd_margin` to
+crop clients that paint their own shadow. Plus the CRT pass (`Super`+`E`):
+scanline, curvature, aberration, glitch, and amber/green/white phosphor with
+bloom. **Off by default as of pkgrel 183.**
+
+**Display** (`Super`+`D`) — per-output mode, position, scale, 10-bit colour and
+**HDR detection from the EDID** (not from the plane's bit depth). Monitor grid
+with aligned columns. Night light on the output state.
 
 **Power management** (`Super`+`P`) — compositor-native dim / blank / lock /
 suspend. Retired `swayidle` entirely. Includes **media idle-inhibit**: it won't
-blank the screen while audio is playing.
+blank the screen while audio is playing. Explicit laptop lid policy, brightness
+keys, battery.
 
-**Task manager** (`Ctrl`+`Alt`+`Delete` or `Super`+`T`) — process table with
-CPU/RAM/GPU overview and **per-process VRAM** via `dlopen`'d NVML (no CUDA headers
-needed at build time).
+**Lock screen** (`Super`+`L`) and a **graphical greeter** over greetd IPC, drawn
+in-process and mirroring the lock screen.
+
+**Task manager** (`Ctrl`+`Alt`+`Delete`) — process table with CPU/RAM/GPU
+overview and **per-process VRAM** via `dlopen`'d NVML (no CUDA headers needed at
+build time).
 
 **Game mode** (`Super`+`G`) — detects a fullscreen Xwayland client, stops `synapd`
-to free its VRAM, and holds off idle. Waybar shows an indicator
+to free its VRAM, and holds off idle. The bar shows an indicator
 (`$XDG_RUNTIME_DIR/synui-game`).
 
-**Screenshots** — see [Keybindings](Keybindings#screenshots). Land in
-`~/Pictures/Screenshots` *and* on the clipboard.
+**Screenshots and recording** — `Print` and friends
+([Keybindings](Keybindings#screenshots)); `Super`+`Shift`+`R` records.
+**Clipboard history** — `Super`+`V`.
 
-**Lock screen** (`Super`+`L`), **security feed** from `synguard`, **neural overlay**
-(`Super`+`A`) fed live from `synapd`, **system tray** (SNI), and **cat mode**
-(`Super`+`Shift`+`C`) — a procedurally-drawn cairo kitty that wanders your
-monitors on top of everything, because why not.
+**Security feed** from `synguard`, **neural overlay** (`Super`+`A`) fed live from
+`synapd`, **system tray** (SNI), **news reader** (`Super`+`R`), **ISO mounter**
+(udisks2, no root), and **cat mode** (`Super`+`Shift`+`C`) — a procedurally-drawn
+cairo kitty that wanders your monitors on top of everything, because why not.
 
 ---
 
@@ -71,7 +102,9 @@ app synui launched immune to `SIGTERM`**.
 
 ### Decorative scene buffers must set `point_accepts_input = false`
 
-Or they swallow clicks. (Discovered via cat mode, of all things.)
+Or they swallow clicks. (Discovered via cat mode, of all things.) The QML
+equivalent is `mask: Region {}` on a desktop widget — without it the widget is an
+invisible rectangle that eats every click over it.
 
 ### Keyboard focus takes `view_surface(view)`, never the raw surface
 
@@ -88,19 +121,47 @@ It disrupts the `xdg_popup` grab, which broke menu activation in Firefox.
 ### Unconstrain **nested** popups too
 
 `parent_view` is only set for toplevel-parented popups, so nested ones were never
-unconstrained and every submenu got its full requested size — waybar's 69-item
-application list ran off-screen instead of scrolling.
+unconstrained and every submenu got its full requested size — an application list
+ran off-screen instead of scrolling.
 
 ### Pointer motion must be delivered during an implicit grab
 
 Without `wl_pointer.motion` while a button is held, region-select (`slurp`) and
 every client-side drag are broken.
 
-### GTK3 hard-clips an over-long menu
+### An X11 view has a NULL `xdg_surface`
 
-It ignores the configure size and shows no scroll arrows. The waybar application
-menu is therefore paginated (25 items) and grouped by XDG category rather than
-being one flat 69-item list.
+Anything on the unmap or decoration path that reaches for `xdg_surface`
+unconditionally will SEGV the moment an X11 window is involved. And when you need
+to crop something, **crop the buffer, not the tree** —
+`wlr_scene_subsurface_tree_set_clip()` recurses into every subsurface tree below
+the node it is given, and xdg popups are parented beside the client tree, so
+clipping the parent crops the menus.
+
+### A layer surface's `exclusiveZone` before its first configure is dropped
+
+The bar reserved its strip while auto-hidden and lost the reservation when it
+should have had it, because the zone was set too early. The same ordering is why
+desktop-icon layout pass 1 saw the whole output: **the bar reserves its strip
+after startup**, so anything laid out at startup must re-run once the zone lands.
+
+### Effects: whole-damage before `build_state`, or you get a stale swapchain
+
+Committing whole-output damage after the state is built shows the previous
+frame's buffer for one frame — the "flash on focus change" bug.
+
+### Re-seat the blur node per commit
+
+A blur node that keeps its old size after a resize is the "shadow ghost" people
+report as a rendering artifact. It is a scenefx blur node that was never resized.
+
+### The seam rule is right *inside* a window and wrong outside it
+
+A decorated window is two stacked buffers whose corner radii encode the
+titlebar/content seam. Anything built by *growing* those per-buffer boxes
+inherits the seam and comes out square where it should be round. Frame-level
+effects belong on `view->frame`, not on the buffers. See
+[Window Effects](Window-Effects#glass_halo-letting-the-blur-past-the-window).
 
 ---
 
@@ -108,11 +169,46 @@ being one flat 69-item list.
 
 `~/.config/synui/synuirc` (or `/etc/synui/synuirc`), plus `outputs.conf` for
 monitor layout — where `primary=1` marks the primary output for Xwayland, which is
-what stops SDL games opening on the wrong monitor.
+what stops SDL games opening on the wrong monitor. `outputs.conf` x/y are taken
+**verbatim**; synui does not repack them into rows.
+
+State files live beside it: `wallpaper.state`, `dock.state`, `power.state`,
+`filters.state`, `welcome.state`, `cursor.state`, `cursor.env`, `sounds.state`,
+`widgets.state`, `theme.json`.
+
+> **The file is `synuirc`, not `synui.conf`.** Every state file resolves through
+> one helper (`syn_config_path`) so they all honour `XDG_CONFIG_HOME` — they used
+> to hardcode `~/.config/synui` while `synuirc` honoured the env var, so pointing
+> `XDG_CONFIG_HOME` elsewhere read settings from one directory and persisted
+> choices from another.
 
 > **Session env vars live in three places**: the live `/usr/local/bin/synui-session`
 > and **two** blocks in `syn-install.sh`. Change one, change all three.
 > (`XCURSOR_SIZE` lives here — unset, libXcursor auto-sized the cursor from the
-> 3640px *virtual* screen width and Steam's cursor ballooned.)
+> 3640px *virtual* screen width and Steam's cursor ballooned. The wrapper now
+> sources `cursor.env` after the defaults.)
 
-See also: [Keybindings](Keybindings), [Architecture](Architecture).
+---
+
+## Testing synui without a seat
+
+The nested-headless rig is how nearly everything above was verified. Three rules
+that are not optional:
+
+1. **scenefx's `fx_renderer` ignores `WLR_RENDERER`** — it is GLES2-only.
+   `WLR_RENDERER_FORCE_SOFTWARE=1` **plus** `WLR_RENDERER_ALLOW_SOFTWARE=1` is
+   the only headless path, and the only one `grim` can copy from.
+2. **Stub `synui-apply-theme` on `PATH` first.** It hardcodes `$HOME`, so a
+   nested session with a scratch `XDG_CONFIG_HOME` will still re-theme the live
+   desktop.
+3. **Confirm you are talking to the nested instance.** It takes the next free
+   Wayland name, and `SYNUI_SOCKET` beats `WAYLAND_DISPLAY` — check that
+   `synctl outputs` says `HEADLESS-1` before trusting a single result.
+
+Drive it with `wtype` (the virtual-keyboard protocol), **never uinput** — uinput
+events land on the real seat. Note that `wtype` gives a **false negative** against
+Qt/quickshell clients: they need a real keypress, so a headless `wtype` test
+showing zero key events proves nothing about a QML panel.
+
+See also: [Keybindings](Keybindings), [The Desktop](The-Desktop),
+[Window Effects](Window-Effects), [Architecture](Architecture).

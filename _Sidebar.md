@@ -7,6 +7,12 @@
 - [Secure Boot](Secure-Boot)
 - [Troubleshooting](Troubleshooting)
 
+**Customising it**
+- [The Desktop](The-Desktop)
+- [Window Effects](Window-Effects)
+- [Cursor Themes](Cursor-Themes)
+- [Sound Themes](Sound-Themes)
+
 **Components**
 - [Architecture](Architecture)
 - [synapd](synapd)

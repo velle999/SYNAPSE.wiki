@@ -1,0 +1,184 @@
+# The Desktop
+
+The bar, the desktop widgets, the desktop icons and the theme manager. All of it
+is drawn by SynapseOS itself — **waybar is gone**, replaced by a native
+[quickshell](https://quickshell.org/) bar in synui pkgrel 154.
+
+For the compositing side (glass, blur, shadows, CRT filters) see
+[Window Effects](Window-Effects).
+
+---
+
+## The bar
+
+One bar per monitor, live across hotplug (`Variants` over `Quickshell.screens`).
+Modules, left to right: workspaces, window title, media, then on the right
+tray · network · bluetooth · volume · CPU · memory · battery · game mode · clock.
+
+| Do this | Get that |
+|---|---|
+| Tap `Super`, or click the ◢ SYNAPSE badge | Start menu |
+| Right-click the bar | Bar settings — position, auto-hide, per monitor |
+| Click the clock | Calendar |
+| Click volume / network / bluetooth | The relevant panel |
+
+Settings are **per monitor**. Auto-hide reveals on a dwell at the screen edge,
+not instantly, so crossing the edge on the way somewhere else does not flap it
+open.
+
+### Why waybar was replaced
+
+`menu.c` — synui's in-compositor start menu — existed for one reason: **waybar's
+GTK was never handed keyboard focus**, so a menu drawn by the bar could not be
+arrow-navigated. That turned out to be a GTK/waybar limitation, not a layer-shell
+or synui one.
+
+Verified end to end before committing to the port: a
+`PanelWindow { focusable: true }` with `WlrKeyboardFocus.Exclusive` received
+**20 real key events** and arrow-navigated its list on a live session. So a QML
+start menu was viable, and the start button, menu and everything else moved into
+the bar. `menu.c` was moved in and then deleted (pkgrel 163).
+
+Of the 14 Wayland protocols quickshell's module uses, synui advertises 12 —
+checked with `wayland-info`, not by reading code. The two missing are
+`zwp_keyboard_shortcuts_inhibit_manager_v1` (so `ShortcutInhibitor` is unusable)
+and `ext_image_copy_capture_manager_v1` (screencopy v3 covers it).
+
+### Theming is live
+
+`synui-apply-theme` writes `~/.config/synui/theme.json`, and `Theme.qml` reads it
+with `FileView { watchChanges: true }`. A theme switch repaints the running bar
+with **no restart** — verified by rewriting the palette under a live process.
+
+> **QML `color` cannot parse CSS `rgba()`** — only `#RRGGBB` and SVG names. The
+> bar therefore can never just read the generated waybar CSS; it would fall back
+> silently and look fixed while doing nothing. The JSON carries `[r,g,b]` triples
+> plus a **separate alpha**, which is why the theme script keeps `bar_base` and
+> `bar_alpha` apart instead of pre-baking `rgba()` strings.
+
+Written temp + `rename()`: `watchChanges` fires on a partial write otherwise, and
+the bar repaints from half a palette.
+
+State colours (green = charging, red = dying battery) are deliberately **not**
+themed — they only switch on light/dark, because the pastels are unreadable on a
+pale bar.
+
+---
+
+## Desktop widgets
+
+Four optional widgets: an audio **visualiser**, a **system monitor**, a **big
+clock**, and a **quick-launch** strip. They sit on the `Bottom` layer — wallpaper
+under them, any window over them.
+
+**All off by default**, and `~/.config/synui/widgets.state` does not exist until
+one is switched on. Decoration must not appear on an upgrade nobody asked for.
+
+### Turning them on
+
+`Super`+`Shift`+`A` opens the **widget manager** — one row per widget. `Space`
+from any row is a group flip: **all off if any is on**, so one key is always a
+reliable "clear the desktop".
+
+From the command line:
+
+```
+synui-widgets                     show the current state
+synui-widgets sysmon on           turn one on
+synui-widgets visualizer toggle   flip one
+synui-widgets all off             turn everything off
+synui-widgets toggle              group flip (all off if any is on, else all on)
+```
+
+Widgets: `visualizer` `sysmon` `clock` `launcher`.
+
+The visualiser needs **cava** (an optdepend); without it the widget stays dark
+however the state file is set.
+
+### How the toggle works
+
+`synui-widgets` is the **single writer** of `widgets.state`, and `WidgetState.qml`
+watches that file with `FileView.watchChanges` — so a toggle repaints the desktop
+live, with **no restart and no IPC**. The keybind, the manager panel and the
+control panel row all *run the command* rather than writing the file themselves:
+one format, one bug surface. Written temp + rename, because the bar is watching.
+
+### Traps worth knowing
+
+**Every widget needs `mask: Region {}`.** Without it a widget is an invisible
+rectangle that eats every click over it — for the visualiser, a full-width strip
+along the bottom of the screen. **QuickLaunch is the deliberate exception**
+(it has things to click), and the price is that the desktop right-click menu is
+unreachable underneath it.
+
+**The visualiser needs cava because quickshell's PipeWire exposes a single
+`peak`** — no spectrum, no FFT. cava's config is written at spawn into
+`$XDG_RUNTIME_DIR/synui-cava.conf` rather than installed, so it works identically
+from the packaged tree or a user copy. It repaints at 60fps for as long as it is
+visible (cava emits zeros in silence, not nothing), so cava is stopped when the
+widget hides.
+
+**Widgets defer instead of duplicating.** QuickLaunch's app-menu and wallpaper
+rows run `synctl dispatch menu` / `synctl dispatch wallpaper` — the exact keybind
+actions, so they cannot drift. BigClock is driven by `synui-clock`, for the same
+reason the bar's clock is: formatting a date in QML would strand the Date & Time
+panel's toggles.
+
+**Primary output only**, re-probed on `Quickshell.onScreensChanged` — but still
+instantiated per screen, so unplugging the primary cannot strand a widget.
+
+---
+
+## Desktop icons
+
+Off by default. `desktop_icons = on` in `synuirc`, or the tick in the desktop
+right-click menu (which persists across sessions).
+
+- **Drag to place.** A placement is stored as `pin_x`/`pin_y` and survives the
+  session.
+- **Arrange** by name, type, size or date from the right-click menu.
+
+> **The bar reserves its strip *after* startup.** Icon layout pass 1 therefore
+> saw the whole output and packed icons under where the bar was about to be. The
+> layout re-runs once the exclusive zone lands.
+
+---
+
+## Themes
+
+`Super`+`T` opens the theme manager. Themes are a full palette applied across the
+stack — synui's own chrome, the bar, GTK, Qt/KDE, `foot`, and Firefox — by
+`synui-apply-theme`.
+
+Ships with SYNAPSE, Dark, XP and 95 plus six riced themes (gruvbox and friends,
+including a bubblegum pink). The 95 theme uses `SYN_CHROME_BEVEL` chrome, which
+returns a shadow of 0 — a Win95 window legitimately has no drop shadow.
+
+`Super`+`W` is the **wallpaper picker**: built-in Synapse (static) and Matrix
+(animated GLES2 rain), plus a browser for `~/Pictures`.
+
+> **`synui-apply-theme` hardcodes `$HOME`.** A nested test compositor started
+> with a scratch `XDG_CONFIG_HOME` will still re-theme the **live** desktop.
+> Stub it on `PATH` before any nested-session testing. See
+> [Troubleshooting](Troubleshooting#a-nested-synui-re-themes-the-live-desktop).
+
+---
+
+## Per-app window geometry
+
+`remember_geometry = on` reopens a floating window at the box it had last time,
+per application.
+
+Two bugs are baked into the current design as guard rails:
+
+1. The geometry table was **written but never read** for two pkgrels — the
+   persist path looked complete from the writing side alone.
+2. The restore then asked the **new view** whether it was floating, and a view
+   that has just mapped is not floating yet, so nothing ever restored. The
+   floating state is persisted alongside the box (`floating=`) for exactly this
+   reason.
+
+---
+
+See also: [Window Effects](Window-Effects), [Sound Themes](Sound-Themes),
+[Cursor Themes](Cursor-Themes), [synui](synui), [Keybindings](Keybindings).

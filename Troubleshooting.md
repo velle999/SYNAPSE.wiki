@@ -199,3 +199,149 @@ file. synui now ships the file.
 
 **Gotcha:** a `--` inside an XML comment makes the whole menu file fail **with no
 error message**.
+
+---
+
+## The fix is committed, the pkgrel is bumped, and nothing changed
+
+**Symptom:** you fixed it, you committed it, you bumped `pkgrel`, and the bug is
+still there.
+
+**Cause:** none of those three things installs anything. A commit ships nothing.
+A `pkgrel` bump ships nothing. Only `makepkg` + `pacman -U` puts code on the
+machine, and the *source tarball* has to be regenerated in between or makepkg
+packages the old code and exits 0.
+
+**Verify the package, not the commit:**
+
+```bash
+pacman -Q synui                     # is the pkgrel you built actually installed?
+pacman -Qo /usr/bin/synui-sound     # does the file belong to that package?
+strings /usr/bin/synui | grep …     # or just run the binary and look
+```
+
+For synui specifically, `makepkg` now **refuses to build if the tarball is older
+than `src/`** — run `./mktarball.sh` first. And **never `rm -rf src/`** inside a
+component directory; see
+[the src collision hazard](Building-and-Packaging#the-src-collision-hazard).
+
+**Lesson:** the question is never "did I fix it", it is "is the fixed thing the
+thing that is running".
+
+---
+
+## A sound theme that silences the whole desktop
+
+**Symptom:** every event sound is switched on, the volume is up, and the desktop
+is completely silent.
+
+**Cause:** the selected theme was `alsa`. `/usr/share/sounds/alsa` is nine
+channel-test `.wav` files dropped there by `alsa-utils` — no `index.theme`, no
+`stereo/`, **not one XDG sample id**. The picker offered it because it listed any
+directory under `share/sounds`, and selecting it means every lookup misses.
+
+**Why it stayed hidden:** libcanberra answering "no such sample" is
+indistinguishable from a broken toggle. The switches all said `on`, and they
+were.
+
+**Fix:** a theme is now `index.theme` **or** `stereo/` **or** `mono/`, and
+anything else is both filtered out *and* named:
+
+```
+  theme            alsa  <-- NOT a sound theme, nothing will play
+```
+
+**Lesson:** when you tighten a validity check, **handle the people already
+sitting on the invalid value**. Filtering fixes new choices and abandons existing
+ones. See [Sound Themes](Sound-Themes#usrsharesoundsalsa-is-a-ghost-theme).
+
+---
+
+## A nested synui re-themes the live desktop
+
+**Symptom:** you start a nested headless synui for testing with a scratch
+`XDG_CONFIG_HOME`, and your *real* desktop changes theme.
+
+**Cause:** `synui-apply-theme` hardcodes `$HOME`. It does not consult
+`XDG_CONFIG_HOME`, and it reaches GTK and KDE through the **session bus**, so
+even a faked `$HOME` does not contain it — `gsettings` talks to dconf over D-Bus
+and rewrites your real settings regardless.
+
+**Fix:** stub `synui-apply-theme` (and `gsettings`, `kwriteconfig5/6`) as no-ops
+early on `PATH` before launching anything nested.
+
+**Related:** `SYNUI_SOCKET` beats `WAYLAND_DISPLAY`. If it is set in your
+environment, `synctl` talks to whatever it names — which is usually the live
+compositor. **Confirm `synctl outputs` says `HEADLESS-1` before trusting any
+result from a nested rig**, and dispatch actions with care: `synctl dispatch
+start_menu` aimed at the wrong socket opens the menu on the live desktop.
+
+**And never drive a test session with uinput.** uinput events go to the real
+seat — synthetic clicks meant for a nested compositor landed in a live browser.
+Use `wtype`, which is the virtual-keyboard *protocol* and cannot reach another
+seat.
+
+---
+
+## quickshell: the entire bar is dead, and the only error is on tty1
+
+**Symptom:** the tray (or the whole bar) silently does nothing. Nothing in the
+journal.
+
+**Two causes, both silent from a normal session:**
+
+1. **No `pragma UseQApplication`.** Without it, menus and the system tray do not
+   work at all — and the error goes to the compositor's stderr, which is **tty1,
+   not the journal**. When debugging anything synui spawns, look at tty1.
+2. **A `parent` property on a `PopupWindow`** breaks it.
+
+**Also:** `qmltestrunner` on `PATH` is the **Qt5** one. It fails with **zero
+output** against Qt6 QML. Use `/usr/lib/qt6/bin/qmltestrunner`, and run it under
+a pty or you get nothing either way.
+
+**Lesson:** when a GUI component fails with no message, the message exists — you
+are not looking at the stream it went to.
+
+---
+
+## Nerd Font glyphs silently become the empty string
+
+**Symptom:** a bar module renders a bare percentage with no icon. An icon-only
+module (Bluetooth) **collapses to zero width and vanishes entirely**.
+
+**Cause:** Nerd Font icons are private-use-area codepoints, and they do not
+survive being written as literal characters through every transport that touches
+a source file. Two rounds of modules shipped with the glyph reduced to `""`.
+
+**Fix:** every glyph is a `\u` escape (plain ASCII, survives anything), held in
+one `Icons.qml`. Verified **mechanically, not by eye** — all 20 codepoints
+checked to exist in the font with `fc-query --format %{charset}`, and each
+checked byte-for-byte against the old waybar config.
+
+**Gotcha:** U+F0200 is outside the BMP, so QML needs the surrogate pair.
+
+---
+
+## systemd has no inline comments
+
+A trailing `# comment` on a systemd directive **parses into the value**. The
+directive is not commented — it is silently wrong. There is no warning.
+
+Related, and the same shape: **never order a service `Before=` a `.socket` it
+depends on** — that is a boot-time ordering cycle, and systemd resolves a cycle
+by dropping a job, which means something you asked for simply does not run.
+
+---
+
+## Shell traps that made a good fix look broken
+
+- **`pkill -f wayland-1` kills the running shell command itself** (the pattern
+  matches the shell's own argv), exit 144 — and the rest of a compound command
+  silently never runs. That is how a `cp` restoring a config file got skipped and
+  a perfectly good config knob read as broken. **Kill by PID.**
+- **`SIGHUP` is not a clean A/B.** Reloading config in place left other state
+  moving between two screenshots, so a whole-image pixel diff was worthless.
+  Restart per arm.
+- **A corrupt tail passes a prefix check.** Verifying a USB write by comparing
+  the first N MB proves nothing about the rest — `cmp -n` the full length, or
+  compare the stick's own package list.

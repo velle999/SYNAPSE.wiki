@@ -16,8 +16,37 @@ Every tool is prefixed `syn` and self-documents with `--help` (or `help`).
 | `syn-model` | Model manager — `download [mistral-7b\|phi3\|tiny]`, `list`, `status`, `remove` |
 | `syn-install` | Install SynapseOS to disk (the live-ISO installer) |
 | `synctl` | Talk to the running `synui` compositor over its control socket — `synctl clients`, `workspaces`, `outputs`, `activewindow`, `dispatch <action> [arg]` |
+| `syn-crypt` | Manage LUKS2 disk encryption on an installed system — `status`, `add-key`, `change-key`, `remove-key`, `backup-header` |
+| `syn-secureboot` | Enroll Secure Boot keys (checks for real Setup Mode first — see [Secure Boot](Secure-Boot)) |
 | `synui-ai-backend` | Switch `synapd`'s inference device — `gpu` / `cpu` / `off` / `toggle` / `status` (see [synapd](synapd#switching-the-inference-device-gpu--cpu--off)) |
 | `synapd` · `synguard` · `synnet` · `synui` | The daemons and compositor — normally started by systemd, not by hand |
+
+### Desktop helpers
+
+These are the command-line side of the `synui` panels. In every case the panel
+and the keybind **run the command** rather than writing state themselves, so
+there is one format and one place a setting can be wrong.
+
+| Command | What it does | Panel |
+|---|---|---|
+| `synui-sound` | Event sounds — `<event> on\|off`, `test`, `theme`, `sound`, `volume`, `install`, `remove`. See **[Sound Themes](Sound-Themes)** | `Super`+`S` |
+| `synui-cursor` | Cursor themes — `list`, `current`, `install`, `build`, `set`. See **[Cursor Themes](Cursor-Themes)** | `Super`+`Shift`+`P` |
+| `synui-widgets` | Desktop widgets — `<widget> on\|off\|toggle`, `all off`. See **[The Desktop](The-Desktop#desktop-widgets)** | `Super`+`Shift`+`A` |
+| `synui-apply-theme` | Apply a theme across synui, the bar, GTK, Qt/KDE, `foot` and Firefox | `Super`+`T` |
+| `synui-glass` · `synui-firefox-glass` | Window glass; the Firefox one also sets/reverts `browser.tabs.allow_transparent_browser` | `Super`+`E` |
+| `synui-screenshot` | `region` / `full` — to `~/Pictures/Screenshots` **and** the clipboard | `Print` |
+| `synui-record` | Start / stop screen recording (`wf-recorder`) | `Super`+`Shift`+`R` |
+| `synui-clock` | Formats the clock for the bar and the BigClock widget | `Super`+`Shift`+`T` |
+| `synui-game-run` · `synui-game-status` | Game-mode wrapper and indicator | `Super`+`G` |
+| `synui-wine-run` | Run-with-Wine wrapper (also a Dolphin context-menu action) | — |
+| `synui-iso-mount` · `synui-iso-write` | Mount an ISO (udisks2, no root) / write one to a USB stick | — |
+| `synui-bar` | Launch the quickshell bar | — |
+
+Two of these install untrusted archives off the internet — `synui-cursor install`
+and `synui-sound install`. Both re-resolve every extracted path against the
+extraction root and refuse anything that escapes it, and neither ever runs
+anything from the archive. `synui-cursor build`, which *does* run the archive's
+own makefile, is a separate command that prompts first.
 
 Check the daemons and kernel module:
 

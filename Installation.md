@@ -41,6 +41,56 @@ Then run the installer from the live session (`syn-install`).
 
 ---
 
+## Install modes
+
+On UEFI, when the target disk already holds an OS, the installer asks which of
+two things you mean:
+
+| Mode | What it does |
+|---|---|
+| **ERASE** | Whole-disk install. Destructive. |
+| **ALONGSIDE** | Non-destructive dual-boot — one ext4 root in the **largest existing free region**, **reusing** the machine's ESP |
+
+The ESP is **mounted, never reformatted**, because it carries the other OS's
+bootloader. So make free space *first* (shrink the Windows partition from
+Windows' own disk manager), then install.
+
+### Full-disk encryption
+
+The erase paths (UEFI and BIOS) offer **LUKS2 on the root filesystem**. It is
+deliberately **not** offered alongside an existing OS: encrypting into free space
+works in principle, but shipping an untested variant of the destructive path is
+worse than not offering it.
+
+**`/boot` is a separate plain partition**, not inside the encrypted root. That is
+not an oversight:
+
+- Putting `/boot` inside LUKS means **GRUB** must unlock it, and GRUB can only
+  open LUKS2 volumes that use **PBKDF2** — not the `argon2id` that cryptsetup
+  defaults to and that makes LUKS2 worth using.
+- The alternatives are weakening the KDF or fighting GRUB's cryptodisk support,
+  and GRUB is already the most fragile part of this distro's boot path.
+- A separate `/boot` costs one partition and leaves the initramfs as the only
+  thing that unlocks anything.
+
+The ESP itself can never be encrypted — firmware has to read it.
+
+Manage it afterwards with **`syn-crypt`**:
+
+```bash
+syn-crypt status                       # is root actually encrypted?
+syn-crypt add-key                      # a second passphrase
+syn-crypt change-key
+syn-crypt backup-header /run/media/…/luks-header.img
+```
+
+> **Back the header up.** A corrupted LUKS header means the data is gone *even
+> with the right passphrase*. `syn-crypt` refuses to guess a device — it either
+> takes one explicitly or resolves it from the actually-mounted root, because a
+> LUKS operation on the wrong device destroys a disk.
+
+---
+
 ## Requirements
 
 | | |
@@ -80,7 +130,14 @@ Open a shell and you should see `⚡ AI online`. Press **`Super`+`C`** for the
 control panel, which lists every keyboard shortcut —
 see [Keybindings](Keybindings).
 
-**Wi-Fi**: `Super`+`I`, or the waybar applet. Installing over Wi-Fi is supported.
+**Wi-Fi**: `Super`+`I`, or the bar's network module. Installing over Wi-Fi is
+supported.
+
+**Make it yours**: `Super`+`T` themes, `Super`+`W` wallpaper,
+`Super`+`Shift`+`P` [cursors](Cursor-Themes), `Super`+`S`
+[sounds](Sound-Themes) (silent until you turn them on), `Super`+`Shift`+`A`
+[desktop widgets](The-Desktop#desktop-widgets), `Super`+`E`
+[window effects](Window-Effects) (off by default on a fresh install).
 
 ---
 

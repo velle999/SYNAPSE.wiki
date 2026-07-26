@@ -28,6 +28,15 @@ overview, see the [README](https://github.com/velle999/SYNAPSE#readme).
 | **[Cutting an ISO Release](Cutting-an-ISO-Release)** | The release pipeline, end to end |
 | **[Troubleshooting](Troubleshooting)** | Real bugs we hit, and what they teach |
 
+## Making it yours
+
+| Page | What it covers |
+|---|---|
+| **[The Desktop](The-Desktop)** | The bar, desktop widgets, desktop icons, themes |
+| **[Window Effects](Window-Effects)** | Glass, blur, shadows, rounded corners, the CRT pass |
+| **[Cursor Themes](Cursor-Themes)** | `synui-cursor` — installing themes from any archive |
+| **[Sound Themes](Sound-Themes)** | `synui-sound` — event sounds, off by default |
+
 ## Components
 
 | Page | What it covers |

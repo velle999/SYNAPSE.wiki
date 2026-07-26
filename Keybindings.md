@@ -27,26 +27,71 @@ Tapping **`Super`** alone opens the start menu.
 |---|---|
 | `Super`+`Q` / `Super`+`Shift`+`Q` | Close window / quit compositor |
 | `Super`+`J` / `Super`+`K` | Focus next / previous |
+| `Super`+`Shift`+`J` / `Super`+`Shift`+`K` | Move window up / down the stack |
+| `Alt`+`Tab` / `Alt`+`Shift`+`Tab` | **Most-recently-used** cycle — "the window I was just in" |
 | `Super`+`H` / `Super`+`Shift`+`L` | Shrink / grow master area |
 | `Super`+`F` / `Super`+`M` / `Super`+`N` | Float / maximize / minimize |
+| `Super`+`Shift`+`N` | Restore the last minimized window |
 | `Super`+`Shift`+`F` | **Fullscreen** (forces it — for games that only do "borderless") |
+| `Super`+`Shift`+`D` | Toggle window decorations (titlebar) |
 | `Super`+`Tab` | Cycle layout |
 | `Super`+`O` / `Super`+`Shift`+`O` | Move window to next / previous monitor |
 | `Super`+`1`–`9` | Switch workspace |
 | `Super`+`Shift`+`1`–`9` | Move window to workspace |
+
+> `Super`+`J`/`K` walk **stacking order**; `Alt`+`Tab` walks **MRU**. That
+> difference is the whole reason both exist.
+
+## Look and feel
+
+| Key | Action |
+|---|---|
+| `Super`+`T` | **Theme manager** |
+| `Super`+`W` / `Super`+`Shift`+`W` | Wallpaper picker / reload wallpaper |
+| `Super`+`E` | Visual effects panel (scanline / curvature / aberration / glitch / phosphor) |
+| `Super`+`Shift`+`P` | **Cursor theme picker** ("P for pointer") |
+| `Super`+`S` | **Event sounds** |
+| `Super`+`Shift`+`A` | **Desktop widgets** manager |
+| `Super`+`Shift`+`B` | Night light ("blue light") |
+
+See [The Desktop](The-Desktop), [Window Effects](Window-Effects),
+[Cursor Themes](Cursor-Themes), [Sound Themes](Sound-Themes).
 
 ## System
 
 | Key | Action |
 |---|---|
 | `Super`+`D` | Display settings (`p` sets the **primary** output — see below) |
-| `Super`+`W` | Wallpaper picker |
-| `Super`+`E` | Visual effects panel (scanline / curvature / aberration / glitch sliders) |
+| `Super`+`I` | Network / Wi-Fi |
+| `Super`+`B` | Bluetooth |
 | `Super`+`P` | Power saving panel |
 | `Super`+`L` | Lock screen |
 | `Super`+`G` | Game mode |
-| `Ctrl`+`Alt`+`Delete` / `Super`+`T` | Task manager (processes, CPU/RAM/GPU) |
+| `Super`+`V` | Clipboard history |
+| `Super`+`R` | News feed (R for RSS — `Super`+`N` is minimize) |
+| `Super`+`Shift`+`T` | Calendar |
+| `Super`+`Shift`+`R` | Start / stop screen recording |
+| `Ctrl`+`Alt`+`Delete` | Task manager (processes, CPU/RAM/GPU) |
 | `Super`+`Shift`+`C` | Cat mode 🐈 |
+
+> **`Super`+`T` used to be the task manager.** It is the theme manager now — the
+> task manager had two binds and needed one, and `Ctrl`+`Alt`+`Delete` is the one
+> everybody already reaches for. (logind's `Ctrl`+`Alt`+`Del` handling is a
+> VT/console thing, so inside a Wayland session the key reaches the compositor.)
+
+## Media and hardware keys
+
+Bare keys, no modifier — they are dedicated keys and nothing else claims them.
+
+| Key | Action |
+|---|---|
+| `XF86AudioRaiseVolume` / `LowerVolume` / `Mute` | Volume, with an OSD |
+| `XF86MonBrightnessUp` / `Down` | Backlight |
+
+> These exist because a USB volume knob (LCTECH LCKEY) reports plain
+> `KEY_VOLUMEUP`/`KEY_VOLUMEDOWN`/`KEY_MUTE` with no modifier held. synui had no
+> audio binds at all, so the knob's events reached the bind table and matched
+> nothing.
 
 ## Screenshots
 
@@ -64,6 +109,23 @@ paste one straight into a chat without opening the file.
 
 ---
 
+## Rebinding
+
+```
+bind = super+shift+z, spawn my-script
+```
+
+in `synuirc`. Actions are the names the default table uses (`term`, `cmdbar`,
+`theme`, `sounds`, `widgets`, `cursor`, `alt_tab`, …), plus `spawn <command>`.
+
+> **A duplicate combo is not a conflict anyone sees — it is the older feature
+> silently going dead.** `handle_keybinding` takes the **first** match. synui
+> logs `DUPLICATE default bind` at startup for exactly this reason: adding
+> `night_light` on `super+shift+n` once killed `minimize_restore`, and it only
+> turned up because the table happened to get grepped.
+
+---
+
 ## Two things that will confuse you if you hit them
 
 **`Super`+`Shift`+`F` exists because "fullscreen" is a lie.** Some games (Doom KEX
@@ -77,4 +139,4 @@ no primary output, so SDL fell back to connector order and games opened on
 whichever panel happened to be first. `Super`+`D` → `p`, or `primary=1` in
 `outputs.conf`.
 
-See also: [synui](synui).
+See also: [synui](synui), [Commands](Commands).

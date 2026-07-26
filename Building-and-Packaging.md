@@ -10,8 +10,13 @@ sudo ./archiso/build.sh            # full ISO pipeline (see Cutting an ISO Relea
 ```
 
 **Prerequisites:** an Arch host with `archiso`, `base-devel`, `meson`, `ninja`,
-`wlroots0.19`, `qemu`, `ovmf`. Budget ~22 GB free with the embedded model, ~9 GB
-without.
+`wlroots0.20`, `scenefx0.5`, `quickshell`, `qemu`, `ovmf`. Budget ~22 GB free
+with the embedded model, ~9 GB without.
+
+> **`scenefx` is built and installed before `synui`**, not alongside it — synui
+> links `libscenefx-0.5.so` and the build is red without it. It is also a **fork**
+> of wlroots' scene graph, vendored in `scenefx/`, so a wlroots bump is a port of
+> two things, not one.
 
 ---
 
@@ -80,13 +85,22 @@ Look for `??` on real source, not just modified files, and stage it explicitly.
 Several things exist in more than one place and **drift silently**:
 
 - `create_source_tarball` exists **twice** — in `build-all.sh` *and* separately in
-  `archiso/build.sh`. Fix a collector bug in one, fix it in the other.
+  `archiso/build.sh`. This one went wrong **four times out of four**: each fix
+  landed in one collector and not the other, and the symptom every time was a
+  file missing from the tarball and a build that failed later, somewhere else.
+  **Both now delegate to the component's own `<pkg>/mktarball.sh` when it has
+  one**, which is the deduplication — a component that knows which files it needs
+  says so once, in its own directory. Prefer adding a `mktarball.sh` over
+  teaching the collectors about your package.
 - Session environment variables live in **three** places: the live
   `/usr/local/bin/synui-session`, and **two** blocks in `syn-install.sh`.
-- `foot.ini` is generated in **three** places.
+- `foot.ini` is generated in **three** places, with **two** different tokenizers.
 - chibi has **three** copies of every module.
-- The waybar menu is a generated **XML + menu-actions pair**; waybar maps clicks
-  by id, so if the two drift you launch the *wrong application*.
+- The event-sound id chains exist **twice**: `sound_event_ids()` in
+  `synui/src/sound.c` and `ids()` in `synui-sound.sh`. They must stay in
+  lockstep — the C side decides what the panel *displays*, the shell side decides
+  what actually *plays*, so a drift means the panel confidently names a sample
+  you will never hear.
 
 ---
 

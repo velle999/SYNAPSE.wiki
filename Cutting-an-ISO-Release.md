@@ -77,6 +77,20 @@ so synui's `install_data(data/wallpaper.png)` failed; and `build.sh` chowned the
 ISO *files* but not the `out/` *directory* (mkarchiso creates it root-owned), so
 `publish-release.sh` — which runs as your user — couldn't write the split parts.
 
+### The collector drift, and why it is now deduped
+
+`create_source_tarball` existed in **two** places — `build-all.sh` and
+`archiso/build.sh` — and every single fix to it landed in one and not the other.
+**Four times out of four.** The symptom was always the same shape: a file missing
+from the tarball, a build that fails later and somewhere else, and a fix that
+"was already applied".
+
+Both collectors now **delegate to the component's own `<pkg>/mktarball.sh`** when
+one exists (`8629c32`), and `build.sh` treats a failing `mktarball.sh` as fatal
+rather than falling through to a stale tarball. When you add a package that needs
+particular files, write it a `mktarball.sh` — do not teach the two collectors
+about it.
+
 ---
 
 ## Testing without hardware
@@ -98,6 +112,12 @@ Build QEMU-targeted ISOs with **`--no-gpu`**.
 
 | Version | Date | Notes |
 |---|---|---|
+| *(unreleased)* | — | wlroots 0.20 / scenefx 0.5 port, glass halo + `shadow_spread` + CSD clipping, HDR-from-EDID, desktop icon persistence, **event sounds**, the widget manager. Effects **off** by default |
+| **0.1.9** | 2026-07-24 | The desktop release: **quickshell bar replaces waybar**, start button and menu move into it, desktop widgets, **cursor theme manager**, six riced themes, LUKS2 full-disk encryption + `syn-crypt`, per-app window geometry |
+| 0.1.8 | 2026-07-19 | AMD/Vulkan + glass. Portable Vulkan llama.cpp backend, dual-boot install, scenefx glass migration, theme manager |
+| 0.1.7 | 2026-07-18 | Greeter, clock/calendar panel, Software Manager, Samsung M2020W driver |
+| 0.1.6 | 2026-07-17 | Native lock screen, night light, clipboard history, screen recording, laptop support, Bluetooth, CUPS, Alt+Tab MRU |
+| 0.1.5 | 2026-07-13 | Titlebars with min/max/close, drag-to-edge snapping, window animations, the `synctl` control socket, virtual desktops |
 | **0.1.4** | 2026-07-12 | Task manager, control panel, tray, game mode, worm/keylogger detection, Secure Boot enroll fix |
 | 0.1.3 | 2026-07-11 | synui pkgrel 59 — control panel (`Super`+`C`), Super-tap start menu, waybar tray. 6.5 GB / 4 parts |
 | 0.1.2 | 2026-07-10 | synui pkgrel 42 — lock screen (`Super`+`L`). 5.7 GB / 4 parts |

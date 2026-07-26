@@ -4,6 +4,7 @@
 - [Installation](Installation)
 - [Keybindings](Keybindings)
 - [Commands](Commands)
+- [Gaming](Gaming)
 - [Secure Boot](Secure-Boot)
 - [Troubleshooting](Troubleshooting)
 

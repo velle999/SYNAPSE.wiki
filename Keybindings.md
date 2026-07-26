@@ -66,7 +66,7 @@ See [The Desktop](The-Desktop), [Window Effects](Window-Effects),
 | `Super`+`B` | Bluetooth |
 | `Super`+`P` | Power saving panel |
 | `Super`+`L` | Lock screen |
-| `Super`+`G` | Game mode |
+| `Super`+`G` | [Game mode](Gaming) |
 | `Super`+`V` | Clipboard history |
 | `Super`+`R` | News feed (R for RSS — `Super`+`N` is minimize) |
 | `Super`+`Shift`+`T` | Calendar |

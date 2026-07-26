@@ -66,7 +66,7 @@ in-process and mirroring the lock screen.
 overview and **per-process VRAM** via `dlopen`'d NVML (no CUDA headers needed at
 build time).
 
-**Game mode** (`Super`+`G`) — detects a fullscreen Xwayland client, stops `synapd`
+**[Game mode](Gaming)** (`Super`+`G`) — detects a fullscreen Xwayland client, stops `synapd`
 to free its VRAM, and holds off idle. The bar shows an indicator
 (`$XDG_RUNTIME_DIR/synui-game`).
 

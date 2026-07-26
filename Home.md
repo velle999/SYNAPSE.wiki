@@ -22,6 +22,7 @@ overview, see the [README](https://github.com/velle999/SYNAPSE#readme).
 |---|---|
 | **[Installation](Installation)** | Boot the ISO, install to disk, try it in QEMU |
 | **[Keybindings](Keybindings)** | Every `synui` shortcut |
+| **[Gaming](Gaming)** | Game mode, `synui-game-run`, MangoHud, Wine |
 | **[Architecture](Architecture)** | How the pieces fit and how they talk |
 | **[Secure Boot](Secure-Boot)** | Enrolling keys, Setup Mode, module signature policy |
 | **[Building and Packaging](Building-and-Packaging)** | Build from source; the `makepkg` traps |

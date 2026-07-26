@@ -37,7 +37,7 @@ there is one format and one place a setting can be wrong.
 | `synui-screenshot` | `region` / `full` — to `~/Pictures/Screenshots` **and** the clipboard | `Print` |
 | `synui-record` | Start / stop screen recording (`wf-recorder`) | `Super`+`Shift`+`R` |
 | `synui-clock` | Formats the clock for the bar and the BigClock widget | `Super`+`Shift`+`T` |
-| `synui-game-run` · `synui-game-status` | Game-mode wrapper and indicator | `Super`+`G` |
+| `synui-game-run` · `synui-game-status` | Launch wrapper (MangoHud/gamemode/gamescope) and indicator — see **[Gaming](Gaming)** | `Super`+`G` |
 | `synui-wine-run` | Run-with-Wine wrapper (also a Dolphin context-menu action) | — |
 | `synui-iso-mount` · `synui-iso-write` | Mount an ISO (udisks2, no root) / write one to a USB stick | — |
 | `synui-bar` | Launch the quickshell bar | — |

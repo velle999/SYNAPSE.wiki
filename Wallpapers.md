@@ -87,8 +87,8 @@ a native reimplementation that reads the same Workshop assets and paints a
 
 ### Getting it
 
-The package is **not on the ISO** — it pulls a ~1.3 GB CEF blob at build time
-and it is useless without Steam. Build it from the repo:
+**It is on the ISO as of 0.2.1** — installed already, nothing to build. On
+0.2.0 and earlier it was not, and had to be built from the repo:
 
 ```bash
 cd linux-wallpaperengine-pkg

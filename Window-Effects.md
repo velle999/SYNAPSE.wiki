@@ -15,9 +15,84 @@ Rendering is [scenefx](https://github.com/wlrfx/scenefx) **0.5** on **wlroots
 
 ---
 
+## The `Super`+`E` panel
+
+You do not have to edit a config file to tune any of this. `Super`+`E` opens a
+live panel with **two pages**, and every change applies as you make it.
+
+**`Tab` switches pages** (`Shift`+`Tab` goes back). The status line always tells
+you which page you are on and what `Tab` will do next:
+
+| Page | Holds |
+|---|---|
+| **CRT filters** | The post-process pass — scanlines, curvature, aberration, glitch, phosphor, bloom |
+| **Window effects** | Corners, shadow, blur, halo and translucency — the 12 rows below |
+
+Same keys on both pages:
+
+| Key | Does |
+|---|---|
+| `↑` / `↓` — or `k` / `j` | Move between rows |
+| `←` / `→` — or `h` / `l` | Adjust the selected row |
+| `Space` | Toggle (see below — it means different things per page) |
+| `s` | **Save** the current page |
+| `Esc` · `q` · `Return` | Close |
+
+> The panel is **modal**: while it is open it swallows unmodified keys, so
+> stray letters cannot leak into the window underneath. `Super`+… combos still
+> reach the global bind table, so the rest of the desktop keeps working.
+
+### `Space` is page-sensitive
+
+- **On the CRT page**, `Space` is the **master on/off** for the whole effects
+  pass, from any row — you never have to navigate to the top row to kill it.
+- **On the window page**, `Space` toggles **the switch governing the row you are
+  on**. On any shadow row it toggles *Drop shadow*; on any blur row (including
+  *Glass halo*) it toggles *Backdrop blur*; on *Window opacity* it toggles
+  *Translucency*. So pressing it on a greyed-out *Shadow size* row lights the
+  shadow, rather than doing nothing because that row is not itself a switch.
+- **Rounded corners has no governing switch** — 0 px *is* off. `Space` there
+  says so rather than silently ignoring you.
+
+### Saving is per page
+
+`s` saves **the page you are on**, and the two pages persist to **separate
+files** — `filters.state` for CRT, `uifx.state` for window effects. That is
+deliberate: a shared file would mean saving a shadow you had just tuned also
+wrote back whatever the CRT page happened to be holding.
+
+Row values are stored under **their `synuirc` key names**, so a value you tune
+in the panel can be pasted straight into a config file — the panel and
+`synuirc` are one vocabulary. The exception is the translucency pair, which
+lives in `theme.state` because the theme owns it; storing a second copy would
+give startup two answers.
+
+### The window-effects rows
+
+| Row | Range | Step | `synuirc` key |
+|---|---|---|---|
+| Rounded corners | 0–40 px | 2 | `corner_radius` |
+| Drop shadow | on/off | — | `shadow` |
+| Shadow size | 0–80 px | 2 | `shadow_blur_sigma` |
+| Shadow spread | 0–64 px | 1 | `shadow_spread` |
+| Shadow drop | −32–32 px | 1 | `shadow_offset_y` |
+| Shadow opacity | 0–100% | 5% | `shadow_opacity` |
+| Backdrop blur | on/off | — | `blur` |
+| Blur radius | 1–20 | 1 | `blur_radius` |
+| Blur passes | 1–5 | 1 | `blur_passes` |
+| Glass halo | 0–40 px | 2 | `glass_halo` |
+| Translucency | on/off | — | `transparency` |
+| Window opacity | 50–100% | 2% | `active_opacity` |
+
+> **Window opacity floors at 50%** on purpose: a window that can go fully
+> invisible is a window you cannot find again.
+
+---
+
 ## The knobs
 
-All of these go in `~/.config/synui/synuirc` (or `/etc/synui/synuirc`).
+All of these go in `~/.config/synui/synuirc` (or `/etc/synui/synuirc`), and are
+the same values the panel above writes.
 
 ### Transparency and glass
 
@@ -67,7 +142,9 @@ All of these go in `~/.config/synui/synuirc` (or `/etc/synui/synuirc`).
 | `effect_mono` | `0.90` | How strongly the phosphor tint desaturates |
 | `effect_bloom` | `0.55` | Phosphor glow |
 
-Persisted to `filters.state`, adjustable live with a slider per effect.
+Persisted to `filters.state`, adjustable live with a slider per effect — this is
+the CRT page of [the `Super`+`E` panel](#the-supere-panel), and `Space` on any
+row is the master switch for the whole pass.
 
 ### Night light
 

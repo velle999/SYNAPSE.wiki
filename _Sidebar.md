@@ -25,6 +25,8 @@
 **Apps**
 - [Vibe](Vibe)
 - [Chibi](Chibi)
+- [TEPRIS](Tepris)
+- [Nexus P2P](Nexus-Chat)
 
 **Hacking on it**
 - [Building and Packaging](Building-and-Packaging)

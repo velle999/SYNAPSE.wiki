@@ -44,7 +44,7 @@ there is one format and one place a setting can be wrong.
 | `synui-bar` | Launch the quickshell bar | — |
 
 `synui-wpengine` is the one helper that does **not** ship with `synui` — it comes
-with the optional `linux-wallpaperengine` package, which is not on the ISO.
+with the `linux-wallpaperengine` package, which is on the ISO as of 0.2.1.
 
 Two of these install untrusted archives off the internet — `synui-cursor install`
 and `synui-sound install`. Both re-resolve every extracted path against the

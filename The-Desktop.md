@@ -21,6 +21,7 @@ tray · network · bluetooth · volume · CPU · memory · battery · game mode 
 | Right-click the bar | Bar settings — position, auto-hide, per monitor |
 | Click the clock | Calendar |
 | Click volume / network / bluetooth | The relevant panel |
+| **Right-click volume** | **Mixer** — per-device and per-application levels |
 
 Settings are **per monitor**. Auto-hide reveals on a dwell at the screen edge,
 not instantly, so crossing the edge on the way somewhere else does not flap it
@@ -43,6 +44,23 @@ Of the 14 Wayland protocols quickshell's module uses, synui advertises 12 —
 checked with `wayland-info`, not by reading code. The two missing are
 `zwp_keyboard_shortcuts_inhibit_manager_v1` (so `ShortcutInhibitor` is unusable)
 and `ext_image_copy_capture_manager_v1` (screencopy v3 covers it).
+
+### The mixer
+
+Right-clicking the volume module opens a **native mixer** (synui pkgrel 197) —
+output and input devices with a `(•)` radio that sets the default, then
+per-application playback streams, then capture streams when there are any.
+
+It is drawn by the bar itself rather than launching `pavucontrol`, which is not
+installed. That is the actual history: the tooltip advertised "right-click for
+mixer" while the handler ran a command that did not exist, so the right-click
+did nothing, silently. The fix was to write the mixer, not to add the dependency.
+
+> **quickshell's `Pipewire.nodes` is empty until something tracks an object** —
+> the service does not open its connection until a first consumer asks. And an
+> untracked node reports its name and type but an **empty `properties` map** with
+> placeholder volumes, so the panel tracks its whole node set continuously
+> instead of on open; otherwise every slider draws at 100% for a frame and snaps.
 
 ### Theming is live
 
@@ -155,7 +173,9 @@ including a bubblegum pink). The 95 theme uses `SYN_CHROME_BEVEL` chrome, which
 returns a shadow of 0 — a Win95 window legitimately has no drop shadow.
 
 `Super`+`W` is the **wallpaper picker**: built-in Synapse (static) and Matrix
-(animated GLES2 rain), plus a browser for `~/Pictures`.
+(animated GLES2 rain), a browser for `~/Pictures`, per-monitor scoping on `Tab`,
+and Steam Workshop wallpapers when that package is installed — all of it on its
+own page, **[Wallpapers](Wallpapers)**.
 
 > **`synui-apply-theme` hardcodes `$HOME`.** A nested test compositor started
 > with a scratch `XDG_CONFIG_HOME` will still re-theme the **live** desktop, so
@@ -180,5 +200,6 @@ Two bugs are baked into the current design as guard rails:
 
 ---
 
-See also: [Window Effects](Window-Effects), [Sound Themes](Sound-Themes),
-[Cursor Themes](Cursor-Themes), [synui](synui), [Keybindings](Keybindings).
+See also: [Wallpapers](Wallpapers), [Window Effects](Window-Effects),
+[Sound Themes](Sound-Themes), [Cursor Themes](Cursor-Themes), [synui](synui),
+[Keybindings](Keybindings).

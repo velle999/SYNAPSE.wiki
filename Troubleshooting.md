@@ -182,6 +182,60 @@ Cosmetic, and it clears on the next repaint. Toggling blur off and on resets it.
 
 ---
 
+## Wallpapers
+
+### My Workshop wallpaper is gone after waking from standby
+
+The engine cannot re-create a layer surface it has lost, so it stays running and
+paints nothing while synui's own wallpaper shows through. synui restarts it for
+you on resume; if it ever doesn't:
+
+```bash
+synui-wpengine restore
+```
+
+`synui-wpengine status` will show it running with the saved wallpapers listed —
+running is not the same as painting, which is exactly what makes this one
+confusing. See [Wallpapers](Wallpapers#the-engine-cannot-survive-losing-its-surfaces).
+
+### A Workshop wallpaper is just black
+
+**Web-type wallpapers do not work.** They initialise and then render an empty
+texture — an upstream bug in the engine's CEF→GL path, not something a setting
+here fixes. `synui-wpengine list` shows each wallpaper's type; pick a `scene` or
+`video` one.
+
+### The picker doesn't list my Workshop wallpapers
+
+In order:
+
+```bash
+pacman -Q linux-wallpaperengine                      # is the package installed?
+ls ~/.local/share/Steam/steamapps/common/wallpaper_engine/assets   # is WE installed?
+synui-wpengine list                                  # does it see subscriptions?
+```
+
+Wallpaper Engine itself must be installed through Steam — the engine reads its
+`assets/` tree, which is not redistributable and so is not part of any package.
+Entries that *are* subscribed but never appear are usually **presets** or
+**asset packs** rather than wallpapers; those are skipped deliberately.
+
+### My wallpaper reverts every login, ignoring `synuirc`
+
+That is `~/.config/synui/wallpaper.state` doing its job — the picker's choice
+overrides the config file on purpose. Delete it to hand control back:
+
+```bash
+rm ~/.config/synui/wallpaper.state
+```
+
+### One monitor has the wrong wallpaper
+
+You have a per-monitor override. Open `Super`+`W`, press `Tab` until the scope
+says **All monitors**, and pick — that clears every override at once.
+
+---
+
 ## Displays and games
 
 ### A game opens on the wrong monitor

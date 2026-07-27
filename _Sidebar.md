@@ -10,6 +10,7 @@
 
 **Customising it**
 - [The Desktop](The-Desktop)
+- [Wallpapers](Wallpapers)
 - [Window Effects](Window-Effects)
 - [Cursor Themes](Cursor-Themes)
 - [Sound Themes](Sound-Themes)

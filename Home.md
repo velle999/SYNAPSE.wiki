@@ -11,7 +11,7 @@ to cut a release, and — most usefully — the failure modes we have already hi
 you don't have to rediscover them. For the project pitch and the component
 overview, see the [README](https://github.com/velle999/SYNAPSE#readme).
 
-> **Status: alpha (0.1.x).** Actively developed and daily-driven by the author,
+> **Status: alpha (0.2.x).** Actively developed and daily-driven by the author,
 > but early and fast-moving. Try it in a VM before you give it a disk.
 
 ---
@@ -34,7 +34,8 @@ overview, see the [README](https://github.com/velle999/SYNAPSE#readme).
 
 | Page | What it covers |
 |---|---|
-| **[The Desktop](The-Desktop)** | The bar, desktop widgets, desktop icons, themes |
+| **[The Desktop](The-Desktop)** | The bar, the mixer, desktop widgets, desktop icons, themes |
+| **[Wallpapers](Wallpapers)** | The picker, per-monitor wallpapers, Steam Workshop via `synui-wpengine` |
 | **[Window Effects](Window-Effects)** | Glass, blur, shadows, rounded corners, the CRT pass |
 | **[Cursor Themes](Cursor-Themes)** | `synui-cursor` — installing themes from any archive |
 | **[Sound Themes](Sound-Themes)** | `synui-sound` — event sounds, off by default |

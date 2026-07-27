@@ -33,9 +33,15 @@ menu, runtime pin/unpin, drag to any edge (vertical on left/right).
 and arrange-by name/type/size/date; a desktop right-click menu; and four optional
 widgets (visualiser, sysmon, big clock, quick-launch), all off by default.
 
-**Wallpapers** (`Super`+`W`) — built-in **Synapse** (static) and **Matrix**
-(animated GLES2 rain, ported from the KDE matrix shader), plus a browser for
-`~/Pictures` and friends.
+**[Wallpapers](Wallpapers)** (`Super`+`W`) — built-in **Synapse** (static) and
+**Matrix** (animated GLES2 rain, ported from the KDE matrix shader), a browser
+for `~/Pictures` and friends, **per-monitor** choices and scaling modes on `Tab`
+(pkgrel 192), and **Steam Workshop wallpapers** through the optional
+`linux-wallpaperengine` package, driven by `synui-wpengine`.
+
+**Mixer** — right-click the bar's volume module for per-device and
+per-application levels, drawn by the bar itself (pkgrel 197).
+See [The Desktop](The-Desktop#the-mixer).
 
 **Themes** (`Super`+`T`) — SYNAPSE / Dark / XP / 95 plus six riced palettes,
 applied across synui's own chrome, the bar, GTK, Qt/KDE, `foot` and Firefox.
@@ -173,9 +179,13 @@ monitor layout — where `primary=1` marks the primary output for Xwayland, whic
 what stops SDL games opening on the wrong monitor. `outputs.conf` x/y are taken
 **verbatim**; synui does not repack them into rows.
 
-State files live beside it: `wallpaper.state`, `dock.state`, `power.state`,
-`filters.state`, `welcome.state`, `cursor.state`, `cursor.env`, `sounds.state`,
-`widgets.state`, `theme.json`.
+State files live beside it: `wallpaper.state`, `wpengine.state`, `dock.state`,
+`power.state`, `filters.state`, `welcome.state`, `cursor.state`, `cursor.env`,
+`sounds.state`, `widgets.state`, `theme.json`.
+
+A state file **wins over `synuirc`** — that is what makes a choice made in a
+panel survive both a restart and a packaged config update. See
+[Wallpapers](Wallpapers#per-monitor-wallpapers) for the one people meet first.
 
 > **The file is `synuirc`, not `synui.conf`.** Every state file resolves through
 > one helper (`syn_config_path`) so they all honour `XDG_CONFIG_HOME` — they used

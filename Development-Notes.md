@@ -209,6 +209,46 @@ rather than by eye.
 
 ---
 
+## A running process is not a working one
+
+A helper daemon can hold every resource it needs, report healthy, and paint
+nothing. The wallpaper renderer did exactly that after a suspend: still running,
+**0% CPU, blocked in `poll()` forever**, because it had lost its Wayland surfaces
+and had no code path that rebuilds one. Its output-removal handler was a literal
+`// todo`, and the only caller of its surface setup ran once at init.
+
+Two lessons, both general:
+
+- **When a client cannot recover its own state, restart it — from the event you
+  actually have.** synui re-runs the control script on logind's
+  `PrepareForSleep(false)` *and* on an output arriving after one was lost,
+  coalesced into one delayed timer. Both triggers are armed because it was never
+  proven which one fires; a delay is also required, since the restore path drops
+  any saved entry naming an output the compositor can't currently see, and firing
+  mid-reprobe would persist a partial layout.
+- **`ps %cpu` is a lifetime average.** It read 20% for a process that had done
+  nothing for hours. Sample `/proc/PID/stat` fields 14+15 over a few seconds, or
+  `top -b -n2`. When `strace` is blocked by `kernel.yama.ptrace_scope`,
+  `/proc/PID/task/*/wchan` still works unprivileged and names the exact sleep.
+
+And when the evidence lives in a log the fix truncates on restart (`>"$LOG"`),
+**copy it before running the fix.** That one was lost.
+
+---
+
+## An `flock` belongs to the open file description, not the fd
+
+A control script serialised itself with `flock -w 30` on fd 9 and then launched a
+**daemon**, which inherited that fd. The lock therefore lived as long as the
+daemon did: every later invocation sat out the full 30-second timeout, printed
+its "continuing anyway" warning, and then ran unserialised — the exact race the
+lock existed to prevent, now with a 30-second stall attached.
+
+Close the lock fd explicitly in anything long-lived you spawn (`9>&-`).
+Short-lived children that finish while you still hold the lock are harmless.
+
+---
+
 ## Testing the compositor without a real seat
 
 The nested-headless rig is how most rendering work gets verified. Four rules that

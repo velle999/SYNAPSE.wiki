@@ -47,15 +47,16 @@ Tapping **`Super`** alone opens the start menu.
 | Key | Action |
 |---|---|
 | `Super`+`T` | **Theme manager** |
-| `Super`+`W` / `Super`+`Shift`+`W` | Wallpaper picker / reload wallpaper |
+| `Super`+`W` / `Super`+`Shift`+`W` | **[Wallpaper picker](Wallpapers)** / reload wallpaper (`Tab` scopes it to one monitor, `m` cycles the scaling mode) |
 | `Super`+`E` | Visual effects panel (scanline / curvature / aberration / glitch / phosphor) |
 | `Super`+`Shift`+`P` | **Cursor theme picker** ("P for pointer") |
 | `Super`+`S` | **Event sounds** |
 | `Super`+`Shift`+`A` | **Desktop widgets** manager |
 | `Super`+`Shift`+`B` | Night light ("blue light") |
 
-See [The Desktop](The-Desktop), [Window Effects](Window-Effects),
-[Cursor Themes](Cursor-Themes), [Sound Themes](Sound-Themes).
+See [The Desktop](The-Desktop), [Wallpapers](Wallpapers),
+[Window Effects](Window-Effects), [Cursor Themes](Cursor-Themes),
+[Sound Themes](Sound-Themes).
 
 ## System
 

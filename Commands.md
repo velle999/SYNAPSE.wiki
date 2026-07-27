@@ -33,6 +33,7 @@ there is one format and one place a setting can be wrong.
 | `synui-cursor` | Cursor themes — `list`, `current`, `install`, `build`, `set`. See **[Cursor Themes](Cursor-Themes)** | `Super`+`Shift`+`P` |
 | `synui-widgets` | Desktop widgets — `<widget> on\|off\|toggle`, `all off`. See **[The Desktop](The-Desktop#desktop-widgets)** | `Super`+`Shift`+`A` |
 | `synui-apply-theme` | Apply a theme across synui, the bar, GTK, Qt/KDE, `foot` and Firefox | `Super`+`T` |
+| `synui-wpengine` | Steam Workshop wallpapers — `list`, `set <id> [output\|all]`, `off [output\|all]`, `restore`, `status`. See **[Wallpapers](Wallpapers#wallpaper-engine-steam-workshop)** | `Super`+`W` |
 | `synui-glass` · `synui-firefox-glass` | Window glass; the Firefox one also sets/reverts `browser.tabs.allow_transparent_browser` | `Super`+`E` |
 | `synui-screenshot` | `region` / `full` — to `~/Pictures/Screenshots` **and** the clipboard | `Print` |
 | `synui-record` | Start / stop screen recording (`wf-recorder`) | `Super`+`Shift`+`R` |
@@ -41,6 +42,9 @@ there is one format and one place a setting can be wrong.
 | `synui-wine-run` | Run-with-Wine wrapper (also a Dolphin context-menu action) | — |
 | `synui-iso-mount` · `synui-iso-write` | Mount an ISO (udisks2, no root) / write one to a USB stick | — |
 | `synui-bar` | Launch the quickshell bar | — |
+
+`synui-wpengine` is the one helper that does **not** ship with `synui` — it comes
+with the optional `linux-wallpaperengine` package, which is not on the ISO.
 
 Two of these install untrusted archives off the internet — `synui-cursor install`
 and `synui-sound install`. Both re-resolve every extracted path against the

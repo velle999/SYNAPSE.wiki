@@ -14,6 +14,11 @@ overview, see the [README](https://github.com/velle999/SYNAPSE#readme).
 > **Status: alpha (0.2.x).** Actively developed and daily-driven by the author,
 > but early and fast-moving. Try it in a VM before you give it a disk.
 
+> **Upgrading from an ISO older than 0.2.3?** Your SynapseOS components have
+> never received an update — `pacman -Syu` only ever covered the Arch half, and
+> it failed silently. **[Updating](Updating)** explains what happened and how
+> `syn-update` fixes it.
+
 ---
 
 ## Start here
@@ -21,7 +26,9 @@ overview, see the [README](https://github.com/velle999/SYNAPSE#readme).
 | Page | What it covers |
 |---|---|
 | **[Installation](Installation)** | Boot the ISO, install to disk, try it in QEMU |
+| **[Updating](Updating)** | `syn-update` — keeping an installed system current. Not the same as `pacman -Syu` |
 | **[Keybindings](Keybindings)** | Every `synui` shortcut |
+| **[Commands](Commands)** | The `syn*` command-line surface, and the privileged desktop actions |
 | **[Gaming](Gaming)** | Game mode, `synui-game-run`, MangoHud, Wine |
 | **[Architecture](Architecture)** | How the pieces fit and how they talk |
 | **[Secure Boot](Secure-Boot)** | Enrolling keys, Setup Mode, module signature policy |
@@ -55,6 +62,8 @@ overview, see the [README](https://github.com/velle999/SYNAPSE#readme).
 |---|---|
 | **[Vibe](Vibe)** | Local AI coding assistant — an agentic tool-calling loop on `synapd`'s model |
 | **[Chibi](Chibi)** | Voice companion with a security-sentinel aspect over `synguard`'s feed |
+| **[TEPRIS](Tepris)** | The bundled block game |
+| **[Nexus P2P](Nexus-Chat)** | Peer-to-peer chat |
 
 ---
 

@@ -2,6 +2,7 @@
 
 **Using it**
 - [Installation](Installation)
+- [Updating](Updating)
 - [Keybindings](Keybindings)
 - [Commands](Commands)
 - [Gaming](Gaming)

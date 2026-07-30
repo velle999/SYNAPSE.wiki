@@ -100,6 +100,107 @@ in the stats line.
 > `ld.so` probes a nonexistent `/etc/ld.so.preload` on **every exec**, so a deny
 > rule on that path is a rule against starting programs.
 
+### Setting up the in-kernel gate
+
+**1. Check the kernel already offers it.** On stock Arch it does:
+
+```bash
+cat /sys/kernel/security/lsm
+# capability,landlock,lockdown,yama,bpf   ← 'bpf' must be in this list
+```
+
+If `bpf` is absent, add it to the active LSM list on the kernel command line
+(`lsm=capability,landlock,lockdown,yama,bpf`) and reboot. It needs
+`CONFIG_BPF_LSM=y` and kernel BTF, both of which Arch's `linux` ships. `bpf`
+sits **last** in that list on purpose — the stack is additive, so this can add a
+refusal but never overrule an AppArmor or SELinux decision made earlier.
+
+**2. Know that nothing ships armed.** SynapseOS installs **55 rules and not one
+`deny` or `quarantine`**. The daemon runs `--mode enforce`, so acting is
+*permitted*; nothing loaded ever asks for it. As installed, synguard detects and
+alerts — it does not kill.
+
+**3. Write a rule the kernel can actually run.** A BPF program gets map lookups
+and bounded string work — **there is no `fnmatch`**. synguard compiles each deny
+rule down to an exact string or a prefix and **refuses anything it cannot express
+exactly**, because approximating in either direction is a bug you would not find.
+
+| Enforceable in-kernel | Userspace only |
+|---|---|
+| `path /etc/ld.so.preload` — exact | `path /tmp/*.sh` — `*` anywhere but the end |
+| `path /etc/profile.d/*` — a directory, **one level** | `path /etc/*/shadow` |
+| `comm sshd` — exact | `path /dev/input/event?` — `?` and `[…]` have no lowered form |
+| `comm python*` — a prefix | a deny rule with **no path** (it would match every open) |
+
+Four things must all be true, or the rule stays on the userspace path:
+
+- `event open` or `event exec` — the hooks are `lsm/file_open` and
+  `lsm/bprm_check_security`. socket, ptrace, module, mount and setuid have no
+  hook yet.
+- `verdict deny`, not `quarantine` — a hook can return `-EPERM` and nothing else.
+- the patterns lower (table above).
+- **no earlier rule may pre-empt it.** Rules are first-match-wins, and the kernel
+  only knows the rules it was handed, so synguard refuses to lower a deny rule
+  unless it can *prove* no earlier rule matches the same input. This is the part
+  most likely to bite: the stock `00-base.rules` opens with allow rules at
+  priority 1.
+
+> **`event exec` matches the binary, and `comm` is the process CALLING
+> `execve`** — the kernel does not install the new name until after the hook. So
+> `comm nginx` + `path /usr/bin/sh` means "nginx ran a shell". A rule naming the
+> *target* binary in `comm` never matches. An exec also opens its binary
+> internally; synguard skips those (`FMODE_EXEC`) so an `event open` rule does
+> not accidentally block execution.
+
+**4. Arm it.** `--bpf-enforce` is deliberately **not** in the shipped unit —
+loading a policy and arming it are separate decisions, because this path
+*prevents* rather than reacts:
+
+```bash
+sudo systemctl edit synguard
+# [Service]
+# ExecStart=
+# ExecStart=/usr/bin/synguard --foreground --mode enforce \
+#     --rules /etc/synguard/rules.d/ --bpf-enforce
+```
+
+Without it, an enforceable rule is still compiled and loaded into the kernel maps
+— the daemon says so — but the gate stays shut.
+
+**5. Read back what actually happened.** Every outcome has a distinct line:
+
+```bash
+journalctl -u synguard | grep bpf-lsm
+```
+
+| Line | Meaning |
+|---|---|
+| `policy loaded — N enforceable rules` | lowered and in the maps |
+| `enforcement ARMED` | the gate is live |
+| `N rules loaded but NOT armed (--bpf-enforce …)` | loaded, gate shut |
+| `policy NOT loaded — rule '…': path pattern cannot be expressed in-kernel: "…"` | that rule named, userspace path unaffected |
+| `unavailable — synguard is detect-only this boot` | no BPF LSM on this kernel |
+
+**The way out, if an armed rule locks you out of your own machine:** add
+
+```
+synapse.bpf_enforce=0
+```
+
+to the kernel command line at the boot menu. synguard then never loads the BPF
+object and comes up detect-only. Do that before reaching for a live USB. The gate
+also **fails open** if synguard dies or wedges, and **refuses to act for the first
+30 seconds** after it attaches, so a badly wrong rule still lets you log in.
+
+> **A false positive costs a process tree.** A kill takes the matched process
+> *and its descendants*. Only PID 0/1, kernel threads and the SynapseOS daemons
+> are protected — your desktop, editor and browser are not.
+
+The authoritative long-form version ships on the system, with worked examples:
+`/etc/synguard/rules.d/40-enforce.rules.example`. It ends in `.example`, so
+nothing parses it until you copy it to `.rules` — and every rule in it is
+commented out.
+
 ### Reading the stats line
 
 ```

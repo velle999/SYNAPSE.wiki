@@ -43,11 +43,10 @@ Then run the installer from the live session (`syn-install`).
 
 ## Install modes
 
-> **What is where.** The newest published ISO is **0.2.4**, which has **ERASE**
-> and **ALONGSIDE** only, with an ext4 root and GRUB. The filesystem and
-> bootloader choices, snapshots, **ADVANCED**, swap and zram are on `main` and
-> land in the next release — build the ISO yourself
-> ([Cutting an ISO Release](Cutting-an-ISO-Release)) if you want them now.
+> **Everything below is in 0.2.5**, the current release. On **0.2.4 and
+> earlier** the installer had **ERASE** and **ALONGSIDE** only, with an ext4
+> root and GRUB — no filesystem or bootloader choice, no snapshots, no
+> **ADVANCED** mode, and no swap of any kind.
 
 | Mode | What it does |
 |---|---|

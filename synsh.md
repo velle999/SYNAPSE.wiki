@@ -50,9 +50,9 @@ behaviour that differs between code paths — and the divergence is silent.
 
 ## Terminal setup
 
-> Applies to `main` and the next ISO. On **0.2.4 and earlier**, and on any system
-> installed from one, the default terminal is **foot** — nothing rewrites a
-> user's `synuirc` on upgrade.
+> New in **0.2.5**. On **0.2.4 and earlier**, and on any system installed from
+> one, the default terminal is **foot** — nothing rewrites a user's `synuirc` on
+> upgrade, so an upgraded machine keeps whatever it already had.
 
 The default terminal is **kitty**. **foot is kept as the rescue terminal** and is
 still installed: it is 793 KiB against kitty's 65 MiB, and it renders on the CPU

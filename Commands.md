@@ -33,7 +33,7 @@ there is one format and one place a setting can be wrong.
 | `synui-sound` | Event sounds — `<event> on\|off`, `test`, `theme`, `sound`, `volume`, `install`, `remove`. See **[Sound Themes](Sound-Themes)** | `Super`+`S` |
 | `synui-cursor` | Cursor themes — `list`, `current`, `install`, `build`, `set`. See **[Cursor Themes](Cursor-Themes)** | `Super`+`Shift`+`P` |
 | `synui-widgets` | Desktop widgets — `<widget> on\|off\|toggle`, `all off`. See **[The Desktop](The-Desktop#desktop-widgets)** | `Super`+`Shift`+`A` |
-| `synui-apply-theme` | Apply a theme across synui, the bar, GTK, Qt/KDE, `foot` and Firefox | `Super`+`T` |
+| `synui-apply-theme` | Apply a theme across synui, the bar, GTK, Qt/KDE, the terminal (`kitty`, and `foot` where present) and Firefox | `Super`+`T` |
 | `synui-wpengine` | Steam Workshop wallpapers — `list`, `set <id> [output\|all]`, `off [output\|all]`, `restore`, `status`. See **[Wallpapers](Wallpapers#wallpaper-engine-steam-workshop)** | `Super`+`W` |
 | `synui-glass` · `synui-firefox-glass` | Window glass; the Firefox one also sets/reverts `browser.tabs.allow_transparent_browser` | `Super`+`E` |
 | `synui-screenshot` | `region` / `full` — to `~/Pictures/Screenshots` **and** the clipboard | `Print` |

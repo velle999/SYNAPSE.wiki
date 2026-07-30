@@ -54,7 +54,7 @@ forge it) and the bar module reads it.
 Fullscreen X11 things that are *not* games:
 
 ```
-firefox · chibi · tepris · nexus-chat · foot
+firefox · chibi · tepris · nexus-chat · kitty · foot
 ```
 
 **A fullscreen video is the case this exists for.** Without it, going fullscreen

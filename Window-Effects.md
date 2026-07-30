@@ -101,7 +101,7 @@ the same values the panel above writes.
 | `transparency` | `off` | on/off | Master switch for translucent windows |
 | `active_opacity` | — | 0–1 | Focused window opacity |
 | `inactive_opacity` | — | 0–1 | Unfocused window opacity |
-| `foot_alpha` | — | 0–1 | `foot`'s alpha, **decoupled** from the slider above |
+| `foot_alpha` | — | 0–1 | The terminal's own alpha, **decoupled** from the slider above. Named for `foot`; applies to `kitty` too |
 | `corner_radius` | `12` | 0–48 | Rounded window corners |
 
 ### Blur

@@ -50,8 +50,28 @@ behaviour that differs between code paths — and the divergence is silent.
 
 ## Terminal setup
 
-The terminal is **foot**. Note that `foot.ini` is **generated in three places**;
-if you change it, change all three.
+> Applies to `main` and the next ISO. On **0.2.4 and earlier**, and on any system
+> installed from one, the default terminal is **foot** — nothing rewrites a
+> user's `synuirc` on upgrade.
+
+The default terminal is **kitty**. **foot is kept as the rescue terminal** and is
+still installed: it is 793 KiB against kitty's 65 MiB, and it renders on the CPU
+where kitty needs working OpenGL — which is what you want in a VM on `llvmpipe`,
+or when a GPU driver has just broken. It is second in every fallback chain, and
+systems installed before the switch still have it as their default.
+
+Change it with `terminal = <name>` in `~/.config/synui/synuirc`.
+
+> **kitty's transparency needs `dynamic_background_opacity yes` set from its
+> FIRST launch.** kitty's own documentation is explicit that the option cannot be
+> enabled by reloading the config, and that a `background_opacity` change on
+> reload only works if dynamic opacity was already on when kitty started. A
+> `kitty.conf` shipped without it leaves the transparency slider permanently
+> inert for that install, and writing the setting afterwards does not repair it —
+> kitty has to be restarted.
+
+Both terminals' configs are **generated in more than one place** (live ISO,
+installed user, packaged default); if you change one, change them all.
 
 A past failure worth recognising: foot **silently refused its own config** because
 `[cursor].color` had been removed upstream. The symptom was a terminal that came

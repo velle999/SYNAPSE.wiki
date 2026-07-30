@@ -1,6 +1,6 @@
 # Installation
 
-> **Status: alpha (0.1.x).** Actively developed and daily-driven by the author,
+> **Status: alpha (0.2.x).** Actively developed and daily-driven by the author,
 > but early and fast-moving. **Try it in a VM before you give it a disk.**
 
 ---
@@ -43,21 +43,112 @@ Then run the installer from the live session (`syn-install`).
 
 ## Install modes
 
-On UEFI, when the target disk already holds an OS, the installer asks which of
-two things you mean:
+> **What is where.** The newest published ISO is **0.2.4**, which has **ERASE**
+> and **ALONGSIDE** only, with an ext4 root and GRUB. The filesystem and
+> bootloader choices, snapshots, **ADVANCED**, swap and zram are on `main` and
+> land in the next release — build the ISO yourself
+> ([Cutting an ISO Release](Cutting-an-ISO-Release)) if you want them now.
 
 | Mode | What it does |
 |---|---|
 | **ERASE** | Whole-disk install. Destructive. |
-| **ALONGSIDE** | Non-destructive dual-boot — one ext4 root in the **largest existing free region**, **reusing** the machine's ESP |
+| **ALONGSIDE** | Non-destructive dual-boot — one ext4 root in the **largest existing free region**, **reusing** the machine's ESP. Offered on UEFI when the disk already holds an OS and has room |
+| **ADVANCED** | You partition the disk yourself, then tell the installer which partitions to use |
 
-The ESP is **mounted, never reformatted**, because it carries the other OS's
-bootloader. So make free space *first* (shrink the Windows partition from
-Windows' own disk manager), then install.
+The ESP is **mounted, never reformatted** on the alongside path, because it
+carries the other OS's bootloader. So make free space *first* (shrink the Windows
+partition from Windows' own disk manager), then install.
+
+Before anything is written, the installer prints the whole plan back — disk,
+mode, firmware, filesystem, bootloader, separate `/boot`, encryption, snapshots —
+and asks you to confirm it. Answering **no** restarts the questions; nothing has
+touched the disk at that point.
+
+### ADVANCED
+
+For the layouts the automatic paths don't generate: a `/home` you want kept, an
+ESP the alongside conditions rejected, a partition left over from another distro.
+
+It runs a partition editor on the target disk — `cfdisk` by default, or any of
+`fdisk`/`parted`/`cgdisk`/`gdisk`/`gparted` that the image actually has — re-reads
+the table when you exit, and then asks for:
+
+- the **root** partition (required)
+- the **EFI System Partition** (UEFI). An existing FAT one is **kept by default**;
+  formatting it is a question, because on a dual-boot disk that is where the other
+  OS's bootloader lives
+- a separate **`/boot`**, when the filesystem + bootloader + encryption
+  combination needs one
+- a **swap** partition (optional — blank for none)
+
+Only the partitions you name are formatted. Nothing else on the disk is touched,
+and it never writes a partition table of its own. Every answer is checked before
+it is used: a whole disk given where a partition was wanted, something already
+mounted, anything on the live USB, or a root too small are all refused with the
+reason, and it asks again rather than aborting the install.
+
+Filesystem, bootloader and encryption are asked on this path exactly as on ERASE,
+and the same code formats the root — so LUKS and the btrfs subvolume layout are
+identical to an automatic install.
+
+---
+
+## Filesystems
+
+| | Notes |
+|---|---|
+| **ext4** | The default. Boring in the way a root filesystem should be |
+| **btrfs** | The only one with **snapshots**. Mounted with `zstd:3` compression; lays out `@`, `@home`, `@snapshots`, `@var_log`, `@pkg` |
+| **xfs** | Fast on large files. **Cannot be shrunk** |
+| **f2fs** | Flash-oriented |
+
+Snapshots are a **btrfs** feature here — they are btrfs subvolume snapshots taken
+by `snapper`. ext4, xfs and f2fs have no equivalent (that would mean LVM thin
+snapshots, which this installer does not set up), and the installer says so
+rather than silently skipping the question.
+
+## Bootloaders
+
+| | Firmware | Can boot snapshots |
+|---|---|---|
+| **GRUB** | UEFI + BIOS | **yes**, via `grub-btrfs` |
+| **systemd-boot** | UEFI only | no |
+| **limine** | UEFI only | **yes**, via `limine-snapper-sync` |
+
+The ESP goes to `/boot/efi` under GRUB and **is** `/boot` under systemd-boot and
+limine, which read nothing but the ESP. That also sizes it: 512 MiB for GRUB,
+1 GiB for systemd-boot, and **4 GiB for limine with snapshots on** — that tool
+copies every retained snapshot's kernel and initramfs onto the ESP, roughly
+150 MB each, and simply stops adding entries when the partition fills.
+
+With encryption, **systemd-boot or limine is the better choice**: the kernel
+lives on the ESP and only the initramfs unlocks, so no separate unencrypted
+`/boot` partition is needed at all.
+
+## Snapshots
+
+Offered when the root is btrfs and the bootloader can boot them. `snapper` takes
+a pre/post pair around every `pacman` transaction (`snap-pac`), and the boot menu
+grows entries for them. Timeline snapshots are **off** — hourly snapshots kept
+forever are how a btrfs system quietly fills its own disk — and the pacman ones
+are capped.
+
+## Swap
+
+**zram is set up on every install**: compressed swap in RAM, sized `min(RAM/2,
+8 GiB)` with zstd. It needs no partition, which is why it can apply to all three
+modes — ERASE and ALONGSIDE both give the root everything that is left.
+
+A **real swap partition** is offered on the ADVANCED path only, for the two things
+zram cannot do: hibernate (the image has to survive power-off) and add capacity
+that is not itself RAM. Where both exist, zram takes priority and the disk
+partition is overflow. An existing swap is **not** re-made by default — `mkswap`
+changes its UUID, which is what another installed system's `fstab` and its
+hibernation `resume=` point at.
 
 ### Full-disk encryption
 
-The erase paths (UEFI and BIOS) offer **LUKS2 on the root filesystem**. It is
+The **ERASE** and **ADVANCED** paths offer **LUKS2 on the root filesystem**. It is
 deliberately **not** offered alongside an existing OS: encrypting into free space
 works in principle, but shipping an untested variant of the destructive path is
 worse than not offering it.

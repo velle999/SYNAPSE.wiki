@@ -44,7 +44,8 @@ per-application levels, drawn by the bar itself (pkgrel 197).
 See [The Desktop](The-Desktop#the-mixer).
 
 **Themes** (`Super`+`T`) — SYNAPSE / Dark / XP / 95 plus six riced palettes,
-applied across synui's own chrome, the bar, GTK, Qt/KDE, `foot` and Firefox.
+applied across synui's own chrome, the bar, GTK, Qt/KDE, the terminal
+(`kitty`, and `foot` where present) and Firefox.
 
 **Cursor themes** (`Super`+`Shift`+`P`) — picker panel plus `synui-cursor` to
 install them. **Event sounds** (`Super`+`S`) — ten events, all silent by default,

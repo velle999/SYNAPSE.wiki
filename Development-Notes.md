@@ -99,7 +99,7 @@ systemd is doing exactly what it documents; the surprise is that you forgot the
 **Rule:** `systemctl show -p FragmentPath <unit>` tells you which file is in
 force. Never trust the file you just edited.
 
-### Two more systemd traps
+### More systemd traps
 
 - **There are no inline comments.** A trailing `# comment` on a directive parses
   *into the value*. The directive is not commented out — it is silently wrong,
@@ -110,6 +110,31 @@ force. Never trust the file you just edited.
 - **Hardening can silently break the thing being hardened.**
   `ProtectControlGroups` defeats cgroup-based containment while leaving the
   service looking healthy.
+- **Dependency lists are additive-only.** An empty `Requires=` in a drop-in does
+  **not** reset the list, whatever the empty-string reset does for `ExecStart=`.
+  A drop-in written to remove a dependency reads as correct and changes nothing —
+  confirmed across both `daemon-reload` and `daemon-reexec`. Removing one means
+  editing the unit fragment itself.
+
+### A socket-activated service is a way for a stopped daemon to come back
+
+Stopping a daemon does not stop what can start it. If anything still listening
+`Requires=` that daemon, the next connection restarts it — and if the listener is
+reachable from the network, the trigger arrives from another machine, where
+nothing local shows why.
+
+Symptom: you stop something, it is down, and seconds later it is running again
+with the journal showing only `Started …`.
+
+- Check the whole reverse dependency set, not just the unit:
+  `systemctl list-dependencies --reverse <unit>`, and
+  `systemctl show <unit> -p RequiredBy -p WantedBy -p TriggeredBy`.
+- A **proxy in front of a socket-activated Unix socket does not need
+  `Requires=`** on the backend. The socket activates the backend by itself, so
+  the dependency adds nothing except the ability to resurrect it — while with the
+  backend's socket stopped, the connection simply fails, which is what "stopped"
+  is supposed to mean.
+- "Off" switches must close **every** listener, or they undo themselves.
 
 ---
 
@@ -286,6 +311,80 @@ a QML panel.
   compare the written medium's own package list.
 - **Unmounting a loop device is not detaching it.** Set `Loop.Autoclear` or
   detach explicitly.
+
+### An indented heredoc terminator does not close the heredoc
+
+`    EOF` is body text. `<< EOF` runs on to the next line that is **exactly** the
+terminator at column 0 — and only `<<-` strips indentation, and only tabs, never
+spaces. In an installer this cost 70 lines: an indented terminator swallowed a
+bootloader install, an entire `elif` arm and a `mkdir`, so choosing one
+bootloader silently installed a different one.
+
+**`bash -n` passes.** The file still parses; it just isn't the program anyone
+wrote, and the block looks correctly indented in an editor. Two checks worth
+having in any repo with heredocs:
+
+```bash
+# 1. no terminator may be indented
+grep -oE '<<[ \t]*"?[A-Za-z_][A-Za-z0-9_]*"?' script.sh | sed 's/<<[ \t]*//; s/"//g' \
+  | sort -u | while read -r t; do grep -nE "^[[:space:]]+$t\$" script.sh; done
+
+# 2. strip every heredoc BODY, then assert the commands that must run are still code
+```
+
+The second is the one that catches the consequence: after stripping bodies, the
+commands you rely on should still be there. Ours had gone to **zero** occurrences
+while the file still looked right.
+
+### A prompt that answers itself
+
+A long non-interactive step before a prompt — a package install, a build, a
+download — is a chance for the user to press a key. That keypress sits in the
+terminal's input buffer until the next `read` consumes it, so the menu is drawn
+and answered in the same frame and the program reports a choice nobody made.
+Everything typed after it answers the following prompts, in order.
+
+Fix it in the **one helper every prompt prints through**, not at the prompt where
+you noticed it:
+
+```bash
+prompt() {
+    if [ -t 0 ]; then                       # only when stdin is a terminal —
+        local _junk                         # a piped run's answers are real
+        read -r -t 0.1 -N 4096 _junk 2>/dev/null || true
+    fi
+    printf '  %s ' "$1"
+}
+```
+
+All three paths are testable without a disk: `printf '3\n' | script -qec …`
+proves queued input is dropped, `{ sleep 0.6; printf '3\n'; } | script -qec …`
+proves input typed after the prompt still reads, and a plain pipe proves
+automation survives.
+
+### `grep -q` in a pipeline under `pipefail` reports failure on success
+
+`strip | grep -q pattern` exits **141** when `grep -q` matches early: it stops
+reading, the producer takes `SIGPIPE`, and `pipefail` propagates that. Any test
+written as *"this string must be ABSENT"* then passes whether the string is there
+or not — a whole class of checks that silently assert nothing.
+
+Match from a here-string instead: `grep -qF -- "$1" <<<"$text"`. It also hides
+well: an interactive shell aliased to a `grep` implementation that does not exit
+early will show the check working, while the suite runs the one that does.
+
+**Rule: prove a negative check by making it fail.** Inject the forbidden string,
+confirm exactly the expected check goes red, then restore and diff.
+
+### A generator that cannot parse its config emits nothing, quietly
+
+Config-driven generators tend to fail *open* and silent: a typo produces zero
+units, no error, and a machine that behaves exactly like one that was never
+configured. Shipping the package without the config file does the same thing.
+
+So verify the output, not the input — run the generator and assert the unit
+exists. Most have a test mode that makes this cheap (`ZRAM_GENERATOR_ROOT` for
+zram-generator), and it works against a target tree during an install.
 
 ---
 

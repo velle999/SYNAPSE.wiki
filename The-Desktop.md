@@ -199,6 +199,11 @@ remembered across a restart.
 which is usually what you want instead of pressing `Super`+`Tab` three more
 times.
 
+It is also in the **control panel** (`Super`+`C` ▸ Desktop ▸ **Layout**), which
+is the easier way in if you have not memorised the key. The row reads the
+current layout and which desktop it belongs to — `tiling · desktop 1` — and
+Enter cycles it exactly as `Super`+`Tab` does.
+
 | Layout | What it does |
 |---|---|
 | **Tiling** | Master/stack. The first window takes the left 60%, the rest share the right. `Super`+`H` / `Super`+`Shift`+`L` move the split. |

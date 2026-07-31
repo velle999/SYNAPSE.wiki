@@ -261,6 +261,52 @@ And when the evidence lives in a log the fix truncates on restart (`>"$LOG"`),
 
 ---
 
+## Two pieces of state that must agree, updated from only one side
+
+The monocle layout hides every window on a monitor except the focused one. It
+did that correctly — and there was still no way to change which window you were
+looking at, because **the code that hid windows only ever ran from the layout
+pass, and nothing on the focus path called the layout pass.** Focus moved; the
+scene nodes did not. Three windows, after one `Alt`+`Tab`:
+
+```
+pid A  focused=false  enabled=true    <- still the one on screen
+pid B  focused=true   enabled=false   <- has the keyboard, invisible
+pid C  focused=false  enabled=false
+```
+
+You were typing into a window you could not see.
+
+**Why it survived so long:** almost anything you try next fixes it. Opening a
+window, closing one, switching desktop, `Super`+`F`, retile and a config reload
+all re-run the layout, so the desktop rights itself the moment you fidget. A
+bug you cannot reproduce twice in a row reads as "I must have imagined that".
+
+The rules:
+
+- **When one thing is derived from another, derive it at the point the source
+  changes.** Visibility was derived from focus, but only recomputed at the
+  layout pass. Putting the recompute at the focus choke point — the single
+  function every focus path already goes through — fixes every route in at
+  once: both cycles, the dock, a click. Fixing it inside `Alt`+`Tab` would have
+  left `Super`+`J` broken.
+- **Then guard the write.** That choke point is now hot, and the layout it runs
+  hands every window a size. Compare before configuring, or a reflow-per-focus
+  becomes a configure sent to every client on every keypress. The window boxes
+  under monocle never change, so the compare rejects all of them.
+- **A comment claiming a behaviour is not a test of it.** The file's own header
+  had said "cycle with Alt+Tab" since the layout was written. Nothing had ever
+  checked it. The test that does now asserts the *invariant* — exactly one
+  window enabled per output, and it is the focused one — re-checked after each
+  way of moving focus, rather than asserting one window ends up on screen.
+
+**Diagnostic that found it:** `synctl clients` reports `enabled` alongside
+`focused` precisely to answer "why is this window invisible when every other
+field says it is fine". Two fields that should agree, printed side by side, is
+what turned a vague "monocle feels broken" into a one-line fix.
+
+---
+
 ## An `flock` belongs to the open file description, not the fd
 
 A control script serialised itself with `flock -w 30` on fd 9 and then launched a

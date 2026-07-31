@@ -34,13 +34,17 @@ Tapping **`Super`** alone opens the start menu.
 | `Super`+`Shift`+`N` | Restore the last minimized window |
 | `Super`+`Shift`+`F` | **Fullscreen** (forces it — for games that only do "borderless") |
 | `Super`+`Shift`+`D` | Toggle window decorations (titlebar) |
-| `Super`+`Tab` | Cycle layout |
+| `Super`+`Tab` | **Cycle this desktop's layout** — tiling → floating → monocle → AI |
+| `Super`+`Shift`+`T` | **Retile** — back to tiling, and put every window back in it |
 | `Super`+`O` / `Super`+`Shift`+`O` | Move window to next / previous monitor |
 | `Super`+`1`–`9` | Switch workspace |
 | `Super`+`Shift`+`1`–`9` | Move window to workspace |
 
 > `Super`+`J`/`K` walk **stacking order**; `Alt`+`Tab` walks **MRU**. That
 > difference is the whole reason both exist.
+
+> `Super`+`Tab` does **not** switch windows — it switches *layouts*. The four
+> and what each one does are in [The Desktop → Layouts](The-Desktop#layouts).
 
 ## Look and feel
 

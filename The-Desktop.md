@@ -184,6 +184,57 @@ own page, **[Wallpapers](Wallpapers)**.
 
 ---
 
+## Layouts
+
+`Super`+`Tab` cycles the **current desktop** through four layouts, in this
+order, and a toast names the one you land on:
+
+**tiling → floating → monocle → AI →** back to tiling
+
+Each of the nine desktops has its own layout, so you can keep one tiled and
+another floating. They all start on **tiling** at login; the choice is not
+remembered across a restart.
+
+`Super`+`Shift`+`T` (**retile**) jumps straight back to tiling from anywhere,
+which is usually what you want instead of pressing `Super`+`Tab` three more
+times.
+
+| Layout | What it does |
+|---|---|
+| **Tiling** | Master/stack. The first window takes the left 60%, the rest share the right. `Super`+`H` / `Super`+`Shift`+`L` move the split. |
+| **Floating** | Nothing is placed for you — windows go where you put them. |
+| **Monocle** | One window at a time per monitor, filling the screen. See below. |
+| **AI** | Asks `synapd` where the windows should go, based on what they are. Falls back to tiling if the AI is unavailable. |
+
+Floating, maximized and fullscreen windows sit outside all of this — every
+layout skips them. That is worth knowing because dragging a window to move it,
+snapping it to a screen edge and maximizing it *all* mark a window floating, so
+a tiling desktop can quietly end up with nothing left to tile. `Super`+`F`
+clears one window; retile clears the lot.
+
+### Monocle
+
+Monocle shows you **one window per monitor** and hides that monitor's others.
+The one you see is the one with focus, so on a three-monitor desk you get three
+windows, one filling each screen — not one window and two blank screens.
+
+- **Change which one with the normal focus keys.** `Alt`+`Tab` (most recently
+  used), `Super`+`J` / `Super`+`K` (stacking order), or clicking the window in
+  the dock. There is no separate monocle-only switcher.
+- **Floating windows are exempt** — they stay visible, on top, at their own
+  size. So `Super`+`F` is how you get a second thing on screen: float the
+  dialog, the video or the terminal you want to keep an eye on, and it sits
+  over the full-screen window instead of replacing it.
+- **It is not fullscreen.** The bar, the dock and any panels keep their space,
+  and windows keep their titlebars. For real fullscreen use
+  `Super`+`Shift`+`F`.
+- **Minimized windows are skipped** and never become the shown one.
+- Monocle is one of the two layouts (with floating) that still honours
+  **remembered per-app geometry** — see below. Tiling and AI ignore it, because
+  they place windows themselves.
+
+---
+
 ## Per-app window geometry
 
 `remember_geometry = on` reopens a floating window at the box it had last time,

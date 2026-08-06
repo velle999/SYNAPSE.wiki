@@ -32,6 +32,16 @@ Tapping **`Super`** alone opens the start menu.
 > The **command bar** (the one that takes synsh intents and shows command
 > output) used to be here and is now `Super`+`=`, next to `Super`+`Backspace`
 > so the two AI popups sit side by side on the keyboard.
+>
+> **Want them the other way round?** Control panel (`Super`+`C`) ▸ **Desktop** ▸
+> **Super+Space opens** flips the pair — whichever one you pick gets
+> `Super`+`Space`, the other gets `Super`+`=`. `super_space = launcher` or
+> `super_space = cmdbar` in `synuirc` is the same switch. If you rebind either
+> key yourself with a `bind =` line, the setting leaves both alone and your bind
+> wins.
+
+rofi follows the desktop theme — a theme switch rewrites its palette, and since
+rofi starts fresh on every keypress it picks the new colours up immediately.
 
 ## Windows
 

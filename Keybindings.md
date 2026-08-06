@@ -16,10 +16,22 @@ Tapping **`Super`** alone opens the start menu.
 | `Super` (tapped alone) | Start menu (the bar's SYNAPSE badge) |
 | `Super`+`C` | **Control panel** — every shortcut plus the settings |
 | `Super`+`Return` | Open a terminal |
-| `Super`+`Space` | Command bar |
+| `Super`+`Space` | **Application launcher** ([rofi](https://github.com/davatorium/rofi)) |
+| `Super`+`=` | Command bar |
 | `Super`+`Backspace` | **Ask the AI** |
 | `Super`+`A` | Neural activity overlay (live `synapd` feed) |
 | `Super`+`Escape` | Menu |
+
+> **`Super`+`Space` is rofi**, the application launcher — it lists your installed
+> apps and starts one. It is *not* a toggle like the panels below it: pressing
+> the key again while rofi is up does nothing (rofi single-instances), and
+> clicking away does not dismiss it either, because rofi's Wayland backend
+> cannot see clicks outside its own surface. **`Escape` closes it.** A brief
+> flicker as it opens is upstream's — it detects the monitor scale late.
+>
+> The **command bar** (the one that takes synsh intents and shows command
+> output) used to be here and is now `Super`+`=`, next to `Super`+`Backspace`
+> so the two AI popups sit side by side on the keyboard.
 
 ## Windows
 
@@ -74,7 +86,6 @@ See [The Desktop](The-Desktop), [Wallpapers](Wallpapers),
 | `Super`+`G` | [Game mode](Gaming) |
 | `Super`+`V` | Clipboard history |
 | `Super`+`R` | News feed (R for RSS — `Super`+`N` is minimize) |
-| `Super`+`Shift`+`T` | Calendar |
 | `Super`+`Shift`+`R` | Start / stop screen recording |
 | `Ctrl`+`Alt`+`Delete` | Task manager (processes, CPU/RAM/GPU) |
 | `Super`+`Shift`+`C` | Cat mode 🐈 |
@@ -116,11 +127,21 @@ paste one straight into a chat without opening the file.
 ## Rebinding
 
 ```
-bind = super+shift+z, spawn my-script
+bind = super+shift+z spawn my-script
 ```
 
 in `synuirc`. Actions are the names the default table uses (`term`, `cmdbar`,
 `theme`, `sounds`, `widgets`, `cursor`, `alt_tab`, …), plus `spawn <command>`.
+
+> **No comma.** The line is split on the *first whitespace* — everything before
+> it is the combo, everything after is the action and its argument. A trailing
+> comma becomes part of the key name, and `z,` is not a keysym, so the whole
+> bind is dropped (synui logs `bind: bad key`).
+
+> **Punctuation keys are spelled by name**, because the combo is split on `+`
+> and a literal `=` or `+` cannot be the key. Use the XKB keysym name:
+> `equal`, `minus`, `comma`, `period`, `slash`. The command bar's default is
+> `bind = super+equal cmdbar` — `super+=` does **not** work.
 
 > **A duplicate combo is not a conflict anyone sees — it is the older feature
 > silently going dead.** `handle_keybinding` takes the **first** match. synui

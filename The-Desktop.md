@@ -217,6 +217,7 @@ Enter cycles it exactly as `Super`+`Tab` does.
 | **Floating** | Nothing is placed for you — windows go where you put them. |
 | **Monocle** | One window at a time per monitor, filling the screen. See below. |
 | **AI** | Asks `synapd` where the windows should go, based on what they are. Falls back to tiling if the AI is unavailable. |
+| **niri** | Scrollable tiling: an endless horizontal strip of columns, scrolled to the focused one. A new window lengthens the strip instead of shrinking the others. See below. |
 
 Floating, maximized and fullscreen windows sit outside all of this — every
 layout skips them. That is worth knowing because dragging a window to move it,
@@ -242,8 +243,34 @@ windows, one filling each screen — not one window and two blank screens.
   `Super`+`Shift`+`F`.
 - **Minimized windows are skipped** and never become the shown one.
 - Monocle is one of the two layouts (with floating) that still honours
-  **remembered per-app geometry** — see below. Tiling and AI ignore it, because
-  they place windows themselves.
+  **remembered per-app geometry** — see below. Tiling, niri and AI ignore it,
+  because they place windows themselves.
+
+### niri
+
+Scrollable tiling. Instead of dividing the screen up, it lays your windows out
+in **one endless horizontal strip of columns** — per desktop *and* per monitor —
+and scrolls the strip so the focused column is on screen.
+
+The point is what happens when you open something: **a new window does not
+shrink the others.** It gets a fresh column beside the one you were in and the
+strip simply gets longer, so a column is the same width whether you have two
+windows or ten. On tiling, every new window takes space off the stack.
+
+- **`Super`+`,` pulls the focused window into the column on its left**, and
+  **`Super`+`.` pushes it back out** into a column of its own. Those two are
+  the only moves that are not just walking along the strip, and they are what
+  columns are for — stack a terminal under an editor, then pull them apart.
+- **`Super`+`Shift`+`J` / `Super`+`Shift`+`K` walk the strip**; the normal focus
+  keys move the focus and the strip scrolls to follow.
+- **`Super`+`H` / `Super`+`Shift`+`L` set the focused column's width** — the
+  same keys that move the master split on tiling.
+- **You never see half a column.** A column that does not fit entirely on the
+  monitor is not drawn at all, rather than being cut off at the edge. On a
+  multi-monitor desk a partially drawn column would spill onto the screen next
+  door, so it waits until the strip scrolls it fully into view.
+- Like tiling and AI, niri places windows itself, so it **ignores remembered
+  per-app geometry**.
 
 ---
 

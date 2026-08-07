@@ -320,6 +320,95 @@ Short-lived children that finish while you still hold the lock are harmless.
 
 ---
 
+## Compositor traps
+
+wlroots/scenefx-specific, and specific enough that they cost real days each.
+They lived on the [synui](synui) page until that page was cut back to what a
+*user* of the compositor needs; this is where the engineering half went.
+
+Signal inheritance is the other one that bit the compositor hardest, and it is
+its own section above — it is not compositor-specific.
+
+### Never block the `wl_event_loop` on X
+
+Xwayland is **itself a client of that event loop**, and it starts lazily. A
+blocking xcb round-trip made from the event loop **deadlocked the whole
+compositor at login** — black screen, dead input, no core dump. Use a ready-flag
+plus a worker thread.
+
+### Decorative scene buffers must set `point_accepts_input = false`
+
+Or they swallow clicks. (Found via cat mode, of all things.) The QML equivalent
+is `mask: Region {}` on a desktop widget — without it the widget is an invisible
+rectangle that eats every click over it.
+
+### Keyboard focus takes `view_surface(view)`, never the raw surface
+
+Two click sites passed the raw (sub)surface to `focus_view`, sending
+`wl_keyboard.enter` to a *render subsurface*. Firefox therefore never made its
+persistent-storage doorhanger the active modal: the panel was unresponsive and
+`Tab` skipped it. **A doorhanger is a subsurface, not a popup** — none of the
+popup/grab machinery applies to it.
+
+### Popups: three separate rules
+
+- **Don't call `focus_view` on popup clicks.** It disrupts the `xdg_popup`
+  grab, which broke menu activation in Firefox.
+- **Unconstrain nested popups too.** `parent_view` is only set for
+  toplevel-parented popups, so nested ones were never unconstrained and every
+  submenu got its full requested size — an application list ran off-screen
+  instead of scrolling.
+- **Pointer motion must be delivered during an implicit grab.** Without
+  `wl_pointer.motion` while a button is held, region-select (`slurp`) and every
+  client-side drag are broken.
+
+### An X11 view has a NULL `xdg_surface`
+
+Anything on the unmap or decoration path that reaches for `xdg_surface`
+unconditionally will SEGV the moment an X11 window is involved.
+
+And when you need to crop something, **crop the buffer, not the tree** —
+`wlr_scene_subsurface_tree_set_clip()` recurses into every subsurface tree below
+the node it is given, and xdg popups are parented beside the client tree, so
+clipping the parent crops the menus.
+
+### A layer surface's `exclusiveZone` before its first configure is dropped
+
+The bar reserved its strip while auto-hidden and lost the reservation when it
+should have had it, because the zone was set too early. The same ordering is why
+desktop-icon layout pass 1 saw the whole output: **the bar reserves its strip
+after startup**, so anything laid out at startup must re-run once the zone lands.
+
+### Effects: whole-damage before `build_state`, or you get a stale swapchain
+
+Committing whole-output damage *after* the state is built shows the previous
+frame's buffer for one frame — the "flash on focus change" bug.
+
+### Re-seat the blur node per commit
+
+A blur node that keeps its old size after a resize is the "shadow ghost" people
+report as a rendering artifact. It is a scenefx blur node that was never resized.
+
+### The seam rule is right *inside* a window and wrong outside it
+
+A decorated window is two stacked buffers whose corner radii encode the
+titlebar/content seam. Anything built by *growing* those per-buffer boxes
+inherits the seam and comes out square where it should be round. Frame-level
+effects belong on `view->frame`, not on the buffers. See
+[Window Effects](Window-Effects#glass_halo-letting-the-blur-past-the-window).
+
+### Session environment variables live in three places
+
+The live `/usr/local/bin/synui-session` and **two** blocks in `syn-install.sh`.
+Change one, change all three — the same shape as
+[two copies of everything](#two-copies-of-everything), one copy worse.
+
+`XCURSOR_SIZE` is the one that shows: unset, libXcursor sizes the cursor from
+the *virtual* screen width, which on a multi-monitor desk is thousands of pixels
+and gives Xwayland clients an enormous pointer.
+
+---
+
 ## Testing the compositor without a real seat
 
 The nested-headless rig is how most rendering work gets verified. Four rules that

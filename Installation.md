@@ -39,6 +39,24 @@ the model on first boot via `syn-firstboot` — that one needs a network.
 
 Then run the installer from the live session (`syn-install`).
 
+### Installing from a profile
+
+Every question the installer asks can be answered ahead of time in a file, so an
+install is reproducible instead of re-typed:
+
+```bash
+syn-install --config profile.nix     # or a plain key=value file
+```
+
+**Whatever the profile leaves out is still asked at the machine**, so pinning
+just the disk layout and the package set is a perfectly good profile. The keys
+are semantic (`filesystem = "btrfs"`, never a menu number), the destructive
+confirmations each need writing out, and a key that answers nothing is reported
+by name at the end rather than ignored.
+
+Full key list and the Nix form: **[Nix → Install profiles](Nix#install-profiles)**.
+`/usr/share/syn/nix/profile-example.nix` documents every key on the machine.
+
 ---
 
 ## Install modes

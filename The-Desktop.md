@@ -186,14 +186,21 @@ own page, **[Wallpapers](Wallpapers)**.
 
 ## Layouts
 
-`Super`+`Tab` cycles the **current desktop** through four layouts, in this
+`Super`+`Tab` cycles the **current desktop** through five layouts, in this
 order, and a toast names the one you land on:
 
-**tiling → floating → monocle → AI →** back to tiling
+**tiling → floating → monocle → AI → niri →** back to tiling
+
+**niri** is scrollable tiling: one endless horizontal strip of columns per
+desktop and monitor, scrolled so the focused column is on screen. A new window
+does not shrink the others — the strip just gets longer. `Super`+`,` pulls the
+focused window into the column on its left and `Super`+`.` pushes it back out
+into a column of its own; `Super`+`H` / `Super`+`Shift`+`L` set a column's
+width, the same keys that size the master area on tiling.
 
 Each of the nine desktops has its own layout, so you can keep one tiled and
-another floating. They all start on **tiling** at login; the choice is not
-remembered across a restart.
+another floating — **and the choice survives a restart.** It is written the
+moment you change it and read back at startup, per desktop.
 
 `Super`+`Shift`+`T` (**retile**) jumps straight back to tiling from anywhere,
 which is usually what you want instead of pressing `Super`+`Tab` three more

@@ -5,6 +5,7 @@
 - [Updating](Updating)
 - [Keybindings](Keybindings)
 - [Commands](Commands)
+- [Nix](Nix)
 - [Gaming](Gaming)
 - [Secure Boot](Secure-Boot)
 - [Troubleshooting](Troubleshooting)

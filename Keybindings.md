@@ -14,6 +14,7 @@ Tapping **`Super`** alone opens the start menu.
 | Key | Action |
 |---|---|
 | `Super` (tapped alone) | Start menu (the bar's SYNAPSE badge) |
+| `Super`+`/` | **Shortcut palette** — every binding on this page, searchable |
 | `Super`+`C` | **Control panel** — every shortcut plus the settings |
 | `Super`+`Return` | Open a terminal |
 | `Super`+`Space` | **Application launcher** ([rofi](https://github.com/davatorium/rofi)) |
@@ -43,6 +44,13 @@ Tapping **`Super`** alone opens the start menu.
 rofi follows the desktop theme — a theme switch rewrites its palette, and since
 rofi starts fresh on every keypress it picks the new colours up immediately.
 
+> **`Super`+`/` is the one to remember if you remember nothing else.** It is the
+> same list as this page, filtered as you type, built from the live bind table —
+> so it includes anything you have rebound and cannot go stale. It also answers
+> to `Super`+`?`: on a US layout that is `Super`+`Shift`+`/`, and the keyboard
+> hands the compositor a *different symbol* when Shift is down, so both are
+> bound to the same action. Reach for it either way.
+
 ## Windows
 
 | Key | Action |
@@ -51,12 +59,13 @@ rofi starts fresh on every keypress it picks the new colours up immediately.
 | `Super`+`J` / `Super`+`K` | Focus next / previous |
 | `Super`+`Shift`+`J` / `Super`+`Shift`+`K` | Move window up / down the stack |
 | `Alt`+`Tab` / `Alt`+`Shift`+`Tab` | **Most-recently-used** cycle — "the window I was just in" |
-| `Super`+`H` / `Super`+`Shift`+`L` | Shrink / grow master area |
+| `Super`+`H` / `Super`+`Shift`+`L` | Shrink / grow the master area — and a **niri** column's width |
+| `Super`+`,` / `Super`+`.` | **niri only** — pull the window into the column on its left / push it back out into its own column |
 | `Super`+`F` / `Super`+`M` / `Super`+`N` | Float / maximize / minimize |
 | `Super`+`Shift`+`N` | Restore the last minimized window |
 | `Super`+`Shift`+`F` | **Fullscreen** (forces it — for games that only do "borderless") |
 | `Super`+`Shift`+`D` | Toggle window decorations (titlebar) |
-| `Super`+`Tab` | **Cycle this desktop's layout** — tiling → floating → monocle → AI |
+| `Super`+`Tab` | **Cycle this desktop's layout** — tiling → floating → monocle → AI → niri |
 | `Super`+`Shift`+`T` | **Retile** — back to tiling, and put every window back in it |
 | `Super`+`O` / `Super`+`Shift`+`O` | Move window to next / previous monitor |
 | `Super`+`1`–`9` | Switch workspace |
@@ -65,8 +74,13 @@ rofi starts fresh on every keypress it picks the new colours up immediately.
 > `Super`+`J`/`K` walk **stacking order**; `Alt`+`Tab` walks **MRU**. That
 > difference is the whole reason both exist.
 
-> `Super`+`Tab` does **not** switch windows — it switches *layouts*. The four
+> `Super`+`Tab` does **not** switch windows — it switches *layouts*. The five
 > and what each one does are in [The Desktop → Layouts](The-Desktop#layouts).
+
+> `Super`+`,` and `Super`+`.` are the only two keys that do nothing on four of
+> the five layouts, and that is not a bug: the other four have no columns to
+> move a window between. On **niri** they are the whole point — everything else
+> is walking along the strip, which `Super`+`Shift`+`J`/`K` already does.
 
 ## Look and feel
 

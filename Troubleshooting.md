@@ -298,6 +298,9 @@ syn resolve transcode ~/Videos/synui-20260101-120000.mp4
 That writes a DNxHR `.mov` into a `DNxHR/` folder beside the original — import
 that one. `--profile dnxhr_lb` is proxy-grade and much smaller, `--profile
 dnxhr_hq` is heavier for grading, and `--fps` overrides the rate it conforms to.
+**[DaVinci Resolve](DaVinci-Resolve)** covers the rest — installing it, and the
+OpenCL dependency that is the usual reason it installs fine and then will not
+start at all.
 
 If you know before you press record that the take is going into an edit, skip
 the conversion entirely: **Control panel ▸ Sound ▸ Record for editing** captures

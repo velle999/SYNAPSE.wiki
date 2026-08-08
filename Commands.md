@@ -13,7 +13,7 @@ Every tool is prefixed `syn` and self-documents with `--help` (or `help`).
 |---|---|
 | `syn` | Top-level CLI — `syn status`, `syn info`, `syn model/net/guard/nix …`, `syn shell`, `syn ui`, `syn install` |
 | `syn nix` | The optional Nix layer — `apply`, `build`, `update`, `facts`, `edit`, `rollback`, `profile`, `init`. Present only if you took Nix at install time; see **[Nix](Nix)** |
-| `syn resolve` | DaVinci Resolve support — `doctor` (what is installed, what is missing), `setup` (OpenCL runtime and launch environment), `install`, `transcode` (rewrap footage the free edition cannot decode), `launch` |
+| `syn resolve` | DaVinci Resolve support — `doctor`, `setup` (OpenCL runtime and launch environment), `install`, `transcode` (rewrap footage the free edition cannot decode), `launch`. See **[DaVinci Resolve](DaVinci-Resolve)** |
 | `synsh` | Natural-language shell — type plain English or normal commands; `--no-ai` for pure shell, `--intent-check` to test an intent |
 | `syn-model` | Model manager — `download [mistral-7b\|phi3\|tiny]`, `list`, `status`, `remove` |
 | `syn-install` | Install SynapseOS to disk (the live-ISO installer) |

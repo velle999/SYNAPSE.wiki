@@ -29,6 +29,7 @@ overview, see the [README](https://github.com/velle999/SYNAPSE#readme).
 | **[Updating](Updating)** | `syn-update` — keeping an installed system current. Not the same as `pacman -Syu` |
 | **[Keybindings](Keybindings)** | Every `synui` shortcut |
 | **[Commands](Commands)** | The `syn*` command-line surface, and the privileged desktop actions |
+| **[DaVinci Resolve](DaVinci-Resolve)** | Installing it, the OpenCL trap, and footage the free edition can read |
 | **[Nix](Nix)** | The optional Nix + Home Manager layer, and installing from a profile |
 | **[Gaming](Gaming)** | Game mode, `synui-game-run`, MangoHud, Wine |
 | **[Architecture](Architecture)** | How the pieces fit and how they talk |

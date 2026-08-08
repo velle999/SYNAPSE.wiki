@@ -7,6 +7,7 @@
 - [Commands](Commands)
 - [Nix](Nix)
 - [Gaming](Gaming)
+- [DaVinci Resolve](DaVinci-Resolve)
 - [Secure Boot](Secure-Boot)
 - [Troubleshooting](Troubleshooting)
 

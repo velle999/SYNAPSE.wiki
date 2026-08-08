@@ -27,6 +27,44 @@ Settings are **per monitor**. Auto-hide reveals on a dwell at the screen edge,
 not instantly, so crossing the edge on the way somewhere else does not flap it
 open.
 
+### Two shells: `synapse` and `antiquity`
+
+SynapseOS ships **two complete bars**, and `bar_shell` picks between them —
+either in `~/.config/synui/synuirc` or from **Control panel ▸ Desktop ▸ Bar
+shell**.
+
+| `bar_shell` | What you get |
+|---|---|
+| `synapse` *(default)* | Everything described above — start menu, tray, mixer, widgets |
+| `antiquity` | A radial taskbar, a sidebar, and a tarot-card power menu |
+
+**Antiquity is a port of [linux-antiquity](https://github.com/diinki/linux-antiquity)
+by [diinki](https://github.com/diinki)** — her design, her QML, and the three
+wallpapers the theme was built around. It is redistributed here under the MIT
+licence she released it under (© 2026 diinki), with her notice kept intact in
+the tree as `LICENSE.antiquity`. She publishes the wallpapers separately too, in
+[diinki/wallpapers](https://github.com/diinki/wallpapers), under the name
+*Celestial Antiquity*.
+
+The two trees are independent by design — no shared QML. They disagree about
+nearly every visual decision, and a common base would only be a third thing to
+keep working.
+
+> **Changing `bar_shell` does nothing until the bar restarts**, i.e. the next
+> login. synui parses the key so there is one spelling of it and so the control
+> panel can persist it, but the compositor does not start the bar — `synui-bar`
+> reads the setting for itself.
+
+Antiquity keeps its settings in `~/.config/synui/antiquity/`, not beside the
+shell: the shell itself lives under `/usr/share`, which you cannot write to.
+
+Fonts bundled with it are documented in `quickshell-antiquity/FONTS.md`, which
+exists partly to satisfy a licence: **Boska, Recia and Quilon are © [Indian Type
+Foundry](https://www.indiantypefoundry.com/)**, and their embedded terms require
+naming the faces and crediting ITF's ownership wherever they are used. Three of
+the nine fonts upstream bundles were not redistributable and were removed rather
+than shipped.
+
 ### Why waybar was replaced
 
 `menu.c` — synui's in-compositor start menu — existed for one reason: **waybar's

@@ -278,6 +278,57 @@ implemented yet.
 
 ---
 
+## Screen recording
+
+### A screen recording will not open in my video editor
+
+If the editor is DaVinci Resolve, it most likely imported as **media offline**
+rather than failing outright — and the file is fine. It plays in any ordinary
+player.
+
+The free edition of Resolve on Linux **decodes neither H.264 nor AAC**, which is
+exactly what a normal recording contains. That is a licensing limit inside
+Resolve, not a missing codec on your machine, so no package you install will
+change it. Convert the recording instead:
+
+```bash
+syn resolve transcode ~/Videos/synui-20260101-120000.mp4
+```
+
+That writes a DNxHR `.mov` into a `DNxHR/` folder beside the original — import
+that one. `--profile dnxhr_lb` is proxy-grade and much smaller, `--profile
+dnxhr_hq` is heavier for grading, and `--fps` overrides the rate it conforms to.
+
+If you know before you press record that the take is going into an edit, skip
+the conversion entirely: **Control panel ▸ Sound ▸ Record for editing** captures
+that format directly. It also avoids compressing the footage twice, which fine
+text and sharp UI edges will show. Expect roughly 1 GB per minute, and turn it
+back off when you are done.
+
+### An old recording loses frames or stutters when I edit it
+
+Recordings made before SynapseOS 0.2.7 were captured at a *variable* frame
+rate — a frame only when the screen changed. They play correctly, but they have
+no single frame rate for a timeline to sit on, so an editor conforms them on
+import and drops frames unevenly doing it.
+
+Nothing can put those frames back, but `syn resolve transcode` will at least
+conform the clip to a real rate uniformly rather than leaving the editor to
+guess. New recordings are captured at a constant 60 fps and do not have the
+problem; `SYNUI_RECORD_FPS` changes that rate if you want your display's own.
+
+### My recordings are suddenly enormous
+
+**Control panel ▸ Sound ▸ Record for editing** is on. The row itself tells you
+which mode you are in — it reads `DNxHR ~1.1 GB/min` when enabled and
+`off (H.264 mp4)` when not.
+
+That format exists to be edited, not stored or shared. An ordinary recording of
+the same length is a tiny fraction of the size, so switch back once the edit is
+done and convert individual takes with `syn resolve transcode` as you need them.
+
+---
+
 ## Power, locking and suspend
 
 ### The screen blanks while I'm watching something

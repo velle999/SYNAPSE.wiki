@@ -13,6 +13,7 @@ Every tool is prefixed `syn` and self-documents with `--help` (or `help`).
 |---|---|
 | `syn` | Top-level CLI — `syn status`, `syn info`, `syn model/net/guard/nix …`, `syn shell`, `syn ui`, `syn install` |
 | `syn nix` | The optional Nix layer — `apply`, `build`, `update`, `facts`, `edit`, `rollback`, `profile`, `init`. Present only if you took Nix at install time; see **[Nix](Nix)** |
+| `syn resolve` | DaVinci Resolve support — `doctor` (what is installed, what is missing), `setup` (OpenCL runtime and launch environment), `install`, `transcode` (rewrap footage the free edition cannot decode), `launch` |
 | `synsh` | Natural-language shell — type plain English or normal commands; `--no-ai` for pure shell, `--intent-check` to test an intent |
 | `syn-model` | Model manager — `download [mistral-7b\|phi3\|tiny]`, `list`, `status`, `remove` |
 | `syn-install` | Install SynapseOS to disk (the live-ISO installer) |
@@ -38,7 +39,7 @@ there is one format and one place a setting can be wrong.
 | `synui-wpengine` | Steam Workshop wallpapers — `list`, `set <id> [output\|all]`, `off [output\|all]`, `restore`, `status`. See **[Wallpapers](Wallpapers#wallpaper-engine-steam-workshop)** | `Super`+`W` |
 | `synui-glass` · `synui-firefox-glass` | Window glass; the Firefox one also sets/reverts `browser.tabs.allow_transparent_browser` | `Super`+`E` |
 | `synui-screenshot` | `region` / `full` — to `~/Pictures/Screenshots` **and** the clipboard | `Print` |
-| `synui-record` | Start / stop screen recording (`wf-recorder`) | `Super`+`Shift`+`R` |
+| `synui-record` | Start / stop screen recording (`wf-recorder`) — constant 60 fps to `~/Videos`; `--edit` records a DNxHR `.mov` an editor reads directly, `--audio[=system\|mic]` adds sound | `Super`+`Shift`+`R` |
 | `synui-clock` | Formats the clock for the bar and the BigClock widget | `Super`+`Shift`+`T` |
 | `synui-game-run` · `synui-game-status` | Launch wrapper (MangoHud/gamemode/gamescope) and indicator — see **[Gaming](Gaming)** | `Super`+`G` |
 | `synui-wine-run` | Run-with-Wine wrapper (also a Dolphin context-menu action) | — |

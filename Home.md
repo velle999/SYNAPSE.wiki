@@ -42,7 +42,7 @@ overview, see the [README](https://github.com/velle999/SYNAPSE#readme).
 
 | Page | What it covers |
 |---|---|
-| **[The Desktop](The-Desktop)** | The bar, the mixer, desktop widgets, desktop icons, themes |
+| **[The Desktop](The-Desktop)** | The two bars, the mixer, desktop widgets, desktop icons, themes |
 | **[Wallpapers](Wallpapers)** | The picker, per-monitor wallpapers, Steam Workshop via `synui-wpengine` |
 | **[Window Effects](Window-Effects)** | Glass, blur, shadows, rounded corners, the CRT pass |
 | **[Cursor Themes](Cursor-Themes)** | `synui-cursor` — installing themes from any archive |

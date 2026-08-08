@@ -105,7 +105,12 @@ are needed to build.
 stops `synapd` to free its VRAM, and holds off idle. The bar shows an indicator.
 
 **Screenshots and recording** — `Print` and friends
-([Keybindings](Keybindings#screenshots)); `Super`+`Shift`+`R` records.
+([Keybindings](Keybindings#screenshots)); `Super`+`Shift`+`R` records, to
+`~/Videos` at a constant 60 fps. Capturing at a fixed rate rather than only when
+the screen changes is what keeps the file usable by a video editor — see
+[Troubleshooting](Troubleshooting#a-screen-recording-will-not-open-in-my-video-editor)
+for the whole story, and **Control panel ▸ Sound ▸ Record for editing** for the
+switch that records an editable mezzanine instead.
 
 And **cat mode** (`Super`+`Shift`+`C`) — a procedurally drawn cairo kitty that
 wanders your monitors on top of everything, because why not.

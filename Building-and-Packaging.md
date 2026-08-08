@@ -92,6 +92,14 @@ Several things exist in more than one place and **drift silently**:
   one**, which is the deduplication — a component that knows which files it needs
   says so once, in its own directory. Prefer adding a `mktarball.sh` over
   teaching the collectors about your package.
+- **Which components each collector builds** is the same split, and it went
+  wrong a fifth time: a package was named in `archiso/build.sh` (so every ISO
+  carried it) and in `build-all.sh`'s `KNOWN=` list — but never given a build
+  rule in `build-all.sh` itself. Asking for it by name therefore passed the
+  argument check, matched nothing, and **exited 0 having built nothing**, so
+  installed systems could never update it while the ISO was fine. Adding a
+  component means editing **both** collectors; `build-all.sh` now fails loudly
+  if an argument it accepted was never dispatched.
 - Session environment variables live in **three** places: the live
   `/usr/local/bin/synui-session`, and **two** blocks in `syn-install.sh`.
 - `foot.ini` is generated in **three** places, with **two** different tokenizers.

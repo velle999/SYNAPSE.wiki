@@ -219,6 +219,58 @@ write it a `mktarball.sh` rather than teaching two collectors about it.
 
 ---
 
+## A validated argument is not a dispatched one
+
+`build-all.sh` keeps **two** lists: `KNOWN=`, which decides whether an argument
+is *legal*, and the sequence of `build_component` / `build_script_pkg` calls,
+which decides what is actually *built*. A component was added to the first and
+never to the second:
+
+```
+./build-all.sh <component>   ->  passes the KNOWN= argument check
+                             ->  matches no build rule
+                             ->  builds nothing, exits 0
+```
+
+`syn-update` reads exit status, so it reported success, published nothing, and
+offered the identical update again on the next run — for two releases, which
+also meant the fix that component carried could never install. What reached the
+user was *"this update keeps coming back after I apply it and log back in"*, a
+symptom that points at the updater, the session, the package cache — everything
+except the build script.
+
+**The rule: when one list validates input and another list acts on it, something
+must assert that everything accepted was also handled.** `want()` now records
+every name a build rule asks about, and the run exits non-zero with `no build
+rule for: <name>` if anything named on the command line was never dispatched.
+
+---
+
+## A container's "frame rate" may be its timebase
+
+Screen capture is damage-driven — a frame only when the screen changes — so the
+file is variable-rate and declares `r_frame_rate` as the **90 kHz timebase**
+(`90000/1`), not any rate it runs at. Three unrelated-looking symptoms came out
+of that single field:
+
+- the capture stamped itself **H.264 level 6.2**, a level meant for 8K, because
+  the encoder read 90000 as the frame rate;
+- every video editor conformed the clip on import, since no timeline runs at the
+  ~67 fps such a capture averages; and
+- conforming **dropped frames** — a 313-frame capture reached DNxHR as 226, with
+  nothing said about the 87 that went missing.
+
+On a variable-rate file `avg_frame_rate` is the honest field and `r_frame_rate`
+is not; a converter reading the wrong one asks for a 90000 fps output.
+
+**The rule: fix a variable rate at the source, not downstream.** Capturing at a
+constant rate costs nothing — on a high-refresh screen it is the *smaller* file,
+because damage capture emits frames faster than 60 whenever anything moves — and
+it makes every later conversion a clean rewrap instead of a lossy conform. One
+flag at the source; every downstream tool inherits it.
+
+---
+
 ## Compositor errors do not go to the journal
 
 Anything the compositor prints — and anything it spawns that fails — lands on

@@ -17,7 +17,8 @@ Every tool is prefixed `syn` and self-documents with `--help` (or `help`).
 | `synsh` | Natural-language shell — type plain English or normal commands; `--no-ai` for pure shell, `--intent-check` to test an intent |
 | `syn-model` | Model manager — `download [mistral-7b\|phi3\|tiny]`, `list`, `status`, `remove` |
 | `syn-install` | Install SynapseOS to disk (the live-ISO installer) |
-| `syn-update` | Update the SynapseOS components on an installed system — `check` (default, read-only), `apply`, `status`. **Not** a replacement for `pacman -Syu`, which covers Arch; see [Updating](Updating) |
+| `synpkg` | The package manager — `search`, `install`, `remove`, `upgrade`, `updates`, `installed`, `orphans`, `info`, `about`. Other sources are subcommands: `synpkg aur …`, `synpkg flatpak …`, `synpkg arsenal …`, `synpkg system …`. `synpkg tui` browses in the terminal, `synpkg gui [tab]` opens the window. See [Software](Software) |
+| `syn-update` | Update the SynapseOS components on an installed system — `check` (default, read-only), `apply`, `status`. **Not** a replacement for `synpkg upgrade`, which covers Arch; see [Updating](Updating) |
 | `synctl` | Talk to the running `synui` compositor over its control socket — `synctl clients`, `workspaces`, `outputs`, `activewindow`, `dispatch <action> [arg]` |
 | `syn-crypt` | Manage LUKS2 disk encryption on an installed system — `status`, `add-key`, `change-key`, `remove-key`, `backup-header` |
 | `syn-secureboot` | Enroll Secure Boot keys (checks for real Setup Mode first — see [Secure Boot](Secure-Boot)) |

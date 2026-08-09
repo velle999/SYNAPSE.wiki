@@ -2,13 +2,13 @@
 
 `syn-update` keeps an installed SynapseOS current with the project's own
 components — `synui`, `synapd`, `synguard` and the rest. It is separate from
-`pacman -Syu`, which updates Arch.
+`synpkg upgrade`, which updates Arch.
 
 You need both. They cover different halves of the system.
 
 | | Updates | Run it with |
 |---|---|---|
-| `pacman -Syu` (or **Update System** in the start menu) | Arch packages — kernel, Mesa, Qt, everything from the Arch repos | `sudo pacman -Syu` |
+| `synpkg upgrade` (or **Update System** in the start menu) | Arch packages — kernel, Mesa, Qt, everything from the Arch repos | `synpkg upgrade` |
 | `syn-update` (or **SynapseOS Updates** in the start menu) | The SynapseOS components themselves | `syn-update check` |
 
 > **If you installed from an ISO older than 0.2.3, your SynapseOS components
@@ -96,7 +96,6 @@ forever is the exact bug this tool exists to fix.
 | `linux-wallpaperengine` | Its build fetches a ~1.3 GB CEF blob and needs ~6 GB of scratch |
 | `chibi` | 371 MB of bundled voice models; the rebuild cost is all download, no source change |
 | `scenefx0.5`, `vibe`, `samsung-m2020` | No build rule for them yet |
-| `shelly-bin` | Its PKGBUILD downloads a pinned upstream release binary |
 
 These move with an ISO upgrade instead.
 

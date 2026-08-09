@@ -3,6 +3,7 @@
 **Using it**
 - [Installation](Installation)
 - [Updating](Updating)
+- [Software](Software)
 - [Keybindings](Keybindings)
 - [Commands](Commands)
 - [Nix](Nix)

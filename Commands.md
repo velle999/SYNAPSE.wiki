@@ -18,6 +18,7 @@ Every tool is prefixed `syn` and self-documents with `--help` (or `help`).
 | `syn-model` | Model manager — `download [mistral-7b\|phi3\|tiny]`, `list`, `status`, `remove` |
 | `syn-install` | Install SynapseOS to disk (the live-ISO installer) |
 | `synpkg` | The package manager — `search`, `install`, `remove`, `upgrade`, `updates`, `installed`, `orphans`, `info`, `about`. Other sources are subcommands: `synpkg aur …`, `synpkg flatpak …`, `synpkg arsenal …`, `synpkg system …`. `synpkg tui` browses in the terminal, `synpkg gui [tab]` opens the window. See [Software](Software) |
+| `synfiles` | The file manager — `list`, `info`, `find`, `trash`, `copy`, `move`, `rename`, `mkdir`, `compress`, `undo`, `places`, `recent`, `volumes`, `mount`. `synfiles gui [dir]` opens the window, `--rec` prints the records it parses. See [Files](Files) |
 | `syn-update` | Update the SynapseOS components on an installed system — `check` (default, read-only), `apply`, `status`. **Not** a replacement for `synpkg upgrade`, which covers Arch; see [Updating](Updating) |
 | `synctl` | Talk to the running `synui` compositor over its control socket — `synctl clients`, `workspaces`, `outputs`, `activewindow`, `dispatch <action> [arg]` |
 | `syn-crypt` | Manage LUKS2 disk encryption on an installed system — `status`, `add-key`, `change-key`, `remove-key`, `backup-header` |
@@ -43,7 +44,7 @@ there is one format and one place a setting can be wrong.
 | `synui-record` | Start / stop screen recording (`wf-recorder`) — constant 60 fps to `~/Videos`; `--edit` records a DNxHR `.mov` an editor reads directly, `--audio[=system\|mic]` adds sound | `Super`+`Shift`+`R` |
 | `synui-clock` | Formats the clock for the bar and the BigClock widget | `Super`+`Shift`+`T` |
 | `synui-game-run` · `synui-game-status` | Launch wrapper (MangoHud/gamemode/gamescope) and indicator — see **[Gaming](Gaming)** | `Super`+`G` |
-| `synui-wine-run` | Run-with-Wine wrapper (also a Dolphin context-menu action) | — |
+| `synui-wine-run` | Run-with-Wine wrapper (also a right-click action in [Files](Files), and in Dolphin — both read the same service menus) | — |
 | `synui-iso-mount` · `synui-iso-write` | Mount an ISO (udisks2, no root) / write one to a USB stick | — |
 | `synui-bar` | Launch the quickshell bar | — |
 

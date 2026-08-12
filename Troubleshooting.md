@@ -428,11 +428,43 @@ and — for X11 apps — root not being allowed to open the Xwayland display.
 **Reproduce it from a terminal** before concluding the launcher is broken; you
 will usually get the real error immediately.
 
+### A folder opens in the wrong application
+
+Which application opens a folder is decided by **`mimeapps.list`**, not by which
+programs are capable of it. SynapseOS ships its answer in
+`/usr/share/applications/mimeapps.list` — the *distribution* default, which is
+`synfiles` — and any choice of your own outranks it, because yours lands in
+`~/.config/mimeapps.list`.
+
+```bash
+xdg-mime query default inode/directory              # what actually runs
+xdg-mime default org.kde.dolphin.desktop inode/directory   # prefer Dolphin
+xdg-mime default synfiles.desktop inode/directory          # prefer Files
+```
+
+Deleting the `inode/directory` line from `~/.config/mimeapps.list` falls back to
+the system default rather than to nothing.
+
+If a folder opens in a *terminal*, that is the same mechanism with no entry
+anywhere: with nothing to consult, the winner comes from `mimeinfo.cache` — that
+is, "whichever installed program declared the type first" — and a terminal
+emulator that declares `inode/directory` can win it. Setting a default fixes it
+permanently.
+
 ### "Open With" is empty in Dolphin and every file opens the chooser
 
 KDE's application index is empty. SynapseOS ships
 `/etc/xdg/menus/applications.menu`; if it is missing or malformed the index can't
-build. Rebuild it with `kbuildsycoca6`.
+build. Rebuild it with `kbuildsycoca6`. **Files** does not use that index — it
+reads `mimeinfo.cache` itself — so a difference between the two menus is this,
+not a missing application.
+
+### A video shows no resolution in Properties
+
+Images, MP4 and MOV are read by **Files** itself. Matroska (`.mkv`), WebM and
+AVI are handed to `ffprobe`, which is an optional dependency: `synpkg install
+ffmpeg` and the row appears. Without it there is no row rather than a guessed
+one.
 
 ### A command in `~/.local/bin` isn't found in the session
 

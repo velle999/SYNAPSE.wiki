@@ -28,6 +28,7 @@ overview, see the [README](https://github.com/velle999/SYNAPSE#readme).
 | **[Installation](Installation)** | Boot the ISO, install to disk, try it in QEMU |
 | **[Updating](Updating)** | `syn-update` — keeping an installed system current. Not the same as a plain Arch upgrade |
 | **[Software](Software)** | `synpkg` — installing things, from the repositories, the AUR, Flathub or BlackArch |
+| **[Files](Files)** | `synfiles` — the file manager a folder opens in: trash, undo, split view, properties |
 | **[Keybindings](Keybindings)** | Every `synui` shortcut |
 | **[Commands](Commands)** | The `syn*` command-line surface, and the privileged desktop actions |
 | **[DaVinci Resolve](DaVinci-Resolve)** | Installing it, the OpenCL trap, and footage the free edition can read |

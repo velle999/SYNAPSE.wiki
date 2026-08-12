@@ -198,6 +198,26 @@ right-click menu (which persists across sessions).
 > saw the whole output and packed icons under where the bar was about to be. The
 > layout re-runs once the exclusive zone lands.
 
+Dropping a file onto the desktop from a file manager works, and it is a move
+within your own session or a copy from another application — never a silent
+delete of somebody else's data.
+
+---
+
+## The file manager
+
+A folder opens in **Files** (`synfiles`), SynapseOS's own — tabs, a split view,
+thumbnails from the shared cache, search, the XDG trash, undo of anything that
+changed files, and a properties pane that reports image and video resolution.
+It replaced Dolphin as the default in August 2026; Dolphin stays installed and
+is one command away.
+
+Both file managers read the same `kio/servicemenus`, so the Extract / Crop /
+Mount ISO / Run with Wine / **Set as Wallpaper** entries `synui` installs appear
+in either one. A helper written once shows up in both.
+
+Its own page: **[Files](Files)**.
+
 ---
 
 ## Themes

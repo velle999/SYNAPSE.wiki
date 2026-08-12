@@ -372,6 +372,79 @@ Short-lived children that finish while you still hold the lock are harmless.
 
 ---
 
+## Two renderings of one row are two places to forget
+
+A list view and an icon view of the same data are usually two separate
+delegates, and a feature added to one of them is simply **absent** from the
+other. Nothing warns: the menu entry still exists, the shortcut still fires, the
+state it sets is still set — and nothing is drawn to act on it, so the control
+reads as a dead button.
+
+This has now happened twice in the same file, to two different features:
+
+- drag-and-drop, wired into the list delegate only, so dragging did nothing at
+  all in icon view — which is the view anybody with thumbnails turned on is
+  looking at;
+- inline rename, the same omission, reached from both the right-click menu and
+  `F2`, both of which appeared to do nothing.
+
+**The rule: when two delegates render the same row, treat them as one feature
+with two renderings.** Anything added to one is unfinished until it is in the
+other, and the test that proves it has to be run in *each* view — a check that
+runs in whichever view is the default is a check that will pass while half the
+application is broken.
+
+The same shape appears one level down, in input handling: a full-size
+`MouseArea` declared **after** the controls it covers swallows their clicks,
+because Qt Quick delivers a press to the last matching child first. An editor,
+a small button or an eject glyph that "does nothing" is usually this. Give the
+control a `z` above the row, or declare the row-wide handler first.
+
+### Driving a quickshell app with no display
+
+`QT_QPA_PLATFORM=offscreen quickshell -p <file>` proves a QML file **loads**
+("Configuration Loaded" versus "Failed to load configuration"), which catches
+most breakage for free. It also does more than that: append a `Timer` to a
+**copy** of the file in a scratch directory, set the state you want to test, and
+print what became visible. That is a real functional test on a machine with no
+spare seat.
+
+Two gotchas cost time:
+
+- A window's visual tree hangs off **`contentItem`**. Walking `children` from
+  the window object itself finds nothing, which looks exactly like "the item
+  isn't there".
+- Run the probe against the **shipped** file as well as the fixed one. "The
+  editor is visible now" is only evidence when paired with "it was not visible
+  before" — otherwise a probe that never worked reports success.
+
+---
+
+## A bounds check turns a wrong answer into no answer, which is how you find it
+
+Reading a binary format means trusting offsets somebody wrote down. One of them
+was wrong by eight bytes — a video track header's dimensions were read from the
+wrong field and from four bytes of the *next* structure entirely.
+
+What made that a five-minute bug instead of a shipped one is that the parser
+validates before it believes: the garbage failed a plausibility check, so the
+feature reported **nothing** rather than a number that was merely odd. An
+offset that had landed a few bytes earlier, still inside the structure, would
+have produced a confident wrong answer that nobody would have questioned.
+
+Three rules for anything that parses a file it did not write:
+
+- **Validate the answer, not just the read.** A dimension of four billion is not
+  a dimension. Refusing it is what makes a mistake visible.
+- **A short read is normal.** Requiring a fixed-size header block up front broke
+  a ten-byte file that legitimately carries everything it needs in ten bytes.
+  Read what is there and check the length before each comparison.
+- **Decide the format by magic bytes, never by the extension.** It is not
+  politeness towards oddly-named files: it is what stops a text file with an
+  image's extension being parsed at all.
+
+---
+
 ## Compositor traps
 
 wlroots/scenefx-specific, and specific enough that they cost real days each.

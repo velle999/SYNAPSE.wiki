@@ -4,6 +4,7 @@
 - [Installation](Installation)
 - [Updating](Updating)
 - [Software](Software)
+- [Files](Files)
 - [Keybindings](Keybindings)
 - [Commands](Commands)
 - [Nix](Nix)

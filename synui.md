@@ -77,6 +77,10 @@ optional `linux-wallpaperengine` package. See [Wallpapers](Wallpapers).
 **Cursor themes** (`Super`+`Shift`+`P`) and **event sounds** (`Super`+`S`) —
 ten events, all silent until you turn them on.
 
+**Animations** — a window opening can be `off`, `fade` or `rise`; switching
+desktop can be `off`, `fade` or `slide`. Separate lengths, one shared easing
+curve. See [The Desktop → Animations](The-Desktop#animations).
+
 ### Hardware
 
 **Display** (`Super`+`D`) — per-output mode, position, scale, 10-bit colour, and

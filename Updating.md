@@ -95,12 +95,24 @@ forever is the exact bug this tool exists to fix.
 | `synapse-llama` | Packaged from a staging tree that only exists during an ISO build |
 | `linux-wallpaperengine` | Its build fetches a ~1.3 GB CEF blob and needs ~6 GB of scratch |
 | `chibi` | 371 MB of bundled voice models; the rebuild cost is all download, no source change |
-| `scenefx0.5`, `vibe`, `samsung-m2020` | No build rule for them yet |
 
 These move with an ISO upgrade instead.
 
-Components that are **not installed** are left alone. `syn-update` updates a
-system; it does not add software to it.
+**A component that is new since you installed is ADDED**, not skipped. That is
+what makes a suite work: `synfiles`, `synpkg`, `syn-settings`, `syn-disks`,
+`syn-edit` and `syn-confine` all arrived after some installed systems were
+built, and a machine that only ever updated what it already had would never see
+any of them.
+
+Two are deliberately excluded from that, and `syn-update` names them rather than
+skipping in silence:
+
+| Never added | Why |
+|---|---|
+| `syn-install` | The ISO's disk installer. An installed system is not meant to have a disk partitioner on `PATH` |
+| `limine-mkinitcpio-hook` | It writes limine boot entries. On any other bootloader it would pull limine in and override the mkinitcpio hook — a broken initramfs pipeline, delivered as an update. It reaches limine machines through the installer and the Settings Kernel pane instead |
+
+Both are still *updated* when present; they are only never introduced.
 
 ---
 

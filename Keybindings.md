@@ -22,13 +22,21 @@ Tapping **`Super`** alone opens the start menu.
 | `Super`+`Backspace` | **Ask the AI** |
 | `Super`+`A` | Neural activity overlay (live `synapd` feed) |
 | `Super`+`Escape` | Menu |
+| `Super`+`X` | **Calculator** — a whole expression (`(1440-32)*0.8`), not a four-function chain. `pi`, `e`, `ans` and `sqrt`/`ln`/`log`/`sin`… work, `Up`/`Down` recall the tape, `Ctrl`+`C` copies the answer, `Ctrl`+`V` pastes one in. `syn-calc` is the same evaluator on the command line |
+| `Super`+`semicolon` | **Emoji picker** — type to search, `Tab` for categories, `Enter` inserts |
 
 > **`Super`+`Space` is rofi**, the application launcher — it lists your installed
-> apps and starts one. It is *not* a toggle like the panels below it: pressing
-> the key again while rofi is up does nothing (rofi single-instances), and
-> clicking away does not dismiss it either, because rofi's Wayland backend
-> cannot see clicks outside its own surface. **`Escape` closes it.** A brief
-> flicker as it opens is upstream's — it detects the monitor scale late.
+> apps and starts one. **Pressing the key again while it is up closes it**, so it
+> behaves like the panels below it. Clicking away does not dismiss it, because
+> rofi's Wayland backend cannot see clicks outside its own surface; `Escape`
+> closes it too. A brief flicker as it opens is upstream's — it detects the
+> monitor scale late.
+>
+> The toggle is `spawn_toggle` in the bind table, and it is a general thing: any
+> bind written `spawn_toggle <command>` closes what it started if the key comes
+> back while it is still running. Plain `spawn` stays fire-and-forget, which is
+> what you want from the terminal bind — the second press should give you a
+> second terminal.
 >
 > The **command bar** (the one that takes synsh intents and shows command
 > output) used to be here and is now `Super`+`=`, next to `Super`+`Backspace`
@@ -65,8 +73,10 @@ rofi starts fresh on every keypress it picks the new colours up immediately.
 | `Super`+`Shift`+`N` | Restore the last minimized window |
 | `Super`+`Shift`+`F` | **Fullscreen** (forces it — for games that only do "borderless") |
 | `Super`+`Shift`+`D` | Toggle window decorations (titlebar) |
-| `Super`+`Tab` | **Cycle this desktop's layout** — tiling → floating → monocle → AI → niri |
+| `Super`+`Tab` | **Cycle this desktop's layout** — tiling → floating → monocle → AI → niri → spiral → cascade |
+| `Super`+`Shift`+`Y` | **Cascade** — straight to the overlapping-cards layout from wherever you are |
 | `Super`+`Shift`+`T` | **Retile** — back to tiling, and put every window back in it |
+| `Super`+`Shift`+`G` | **Arrange** without leaving the layout you are on — every window you have dragged goes back where the layout wants it. On a floating desktop that is the inset grid ("G for grid"), and it is the one tidy-up that leaves a floating desktop floating |
 | `Super`+`O` / `Super`+`Shift`+`O` | Move window to next / previous monitor |
 | `Super`+`1`–`9` | Switch workspace |
 | `Super`+`Shift`+`1`–`9` | Move window to workspace |
@@ -74,13 +84,13 @@ rofi starts fresh on every keypress it picks the new colours up immediately.
 > `Super`+`J`/`K` walk **stacking order**; `Alt`+`Tab` walks **MRU**. That
 > difference is the whole reason both exist.
 
-> `Super`+`Tab` does **not** switch windows — it switches *layouts*. The five
+> `Super`+`Tab` does **not** switch windows — it switches *layouts*. The seven
 > and what each one does are in [The Desktop → Layouts](The-Desktop#layouts).
 
-> `Super`+`,` and `Super`+`.` are the only two keys that do nothing on four of
-> the five layouts, and that is not a bug: the other four have no columns to
-> move a window between. On **niri** they are the whole point — everything else
-> is walking along the strip, which `Super`+`Shift`+`J`/`K` already does.
+> `Super`+`,` and `Super`+`.` are the only two keys that do nothing on six of
+> the seven layouts, and that is not a bug: the others have no columns to move a
+> window between. On **niri** they are the whole point — everything else is
+> walking along the strip, which `Super`+`Shift`+`J`/`K` already does.
 
 ## Look and feel
 
@@ -93,6 +103,7 @@ rofi starts fresh on every keypress it picks the new colours up immediately.
 | `Super`+`S` | **Event sounds** |
 | `Super`+`Shift`+`A` | **Desktop widgets** manager |
 | `Super`+`Shift`+`B` | Night light ("blue light") |
+| `Super`+`Shift`+`X` | **Crop an image** ("X for cut") — opens on your recent images from Pictures, Wallpapers and Downloads |
 
 See [The Desktop](The-Desktop), [Wallpapers](Wallpapers),
 [Window Effects](Window-Effects), [Cursor Themes](Cursor-Themes),

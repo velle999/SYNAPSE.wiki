@@ -18,6 +18,47 @@ launcher exists separately.
 
 ---
 
+## Steam, and CachyOS Proton
+
+Steam is an installer option, not something the ISO carries: taking it enables
+`[multilib]` and brings the 32-bit stack, `mangohud`, `gamemode` and
+`gamescope` with it.
+
+It also installs **`proton-cachyos-slr`** — Valve's experimental Proton branch
+plus the CachyOS patch set, built against the same Steam Linux Runtime Valve's
+own Proton uses. It lands in `/usr/share/steam/compatibilitytools.d/`, which is
+the directory Steam scans at start, so it appears in a game's
+**Properties → Compatibility** dropdown with nothing to copy into `~/.steam`.
+
+**Valve's Proton stays installed and stays the default.** This is an extra
+option per game, not a replacement — try it when a title misbehaves, leave it
+alone otherwise.
+
+Adding it means adding CachyOS's repository, and how that is done matters:
+
+- Only the generic `[cachyos]` repo, **appended last** in `/etc/pacman.conf`.
+  pacman takes the first repository in the file that carries a package name, so
+  at the end it can only supply names nothing else has — `proton-cachyos-*`.
+  `core` and `extra` keep every package they share. **SynapseOS stays Arch.**
+- CachyOS's own `cachyos-repo.sh` does the opposite: it inserts the v3/v4 repos
+  *above* `[core]` and installs their build of pacman, which re-sources the
+  whole system from CachyOS. **Do not run it here** — the installer adds the
+  repository by hand for exactly this reason.
+- The signing key is pinned by fingerprint and checked before anything imports
+  it.
+
+Already installed and want it?
+
+```bash
+sudo pacman -S proton-cachyos-slr      # ~340 MB down, ~1.6 GB installed
+```
+
+`proton-cachyos-native` is the same Proton outside the runtime container, for
+driving Proton without Steam. If `[cachyos]` is not in your `pacman.conf` — an
+install from before 0.2.8, or one where you declined Steam — add it as the
+installer does, or see
+[the CachyOS documentation](https://wiki.cachyos.org/features/optimized_repos/).
+
 ## Game mode
 
 ### What triggers it

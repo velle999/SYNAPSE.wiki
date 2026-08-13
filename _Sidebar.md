@@ -5,6 +5,8 @@
 - [Updating](Updating)
 - [Software](Software)
 - [Files](Files)
+- [Settings](Settings)
+- [Editor](Editor)
 - [Keybindings](Keybindings)
 - [Commands](Commands)
 - [Nix](Nix)

@@ -13,8 +13,9 @@ QEMU_RAM=8G ./archiso/build_scripts/qemu-test.sh   # auto-detects the newest ISO
 ```
 
 Uses KVM when available, boots UEFI via OVMF (falling back to BIOS), and attaches
-a persistent 20 GB test disk. **Give it 8 GB+ of RAM** when the model is embedded
-— it's a 7B model, and it will thrash or OOM below that. Kernel and boot output
+a persistent 20 GB test disk. **Give it 8 GB+ of RAM** if you install the 7B
+model — it will thrash or OOM below that. The ISO itself no longer carries one,
+which is part of why it boots in QEMU as comfortably as it does. Kernel and boot output
 are mirrored to the serial console: *View → serial0* in the QEMU window.
 
 ---
@@ -33,9 +34,25 @@ sha256sum -c SHA256SUMS          # if published alongside
 sudo dd if=SynapseOS.iso of=/dev/sdX bs=4M status=progress oflag=sync
 ```
 
-The default ISO embeds **Mistral 7B Instruct** (Q4_K_M, ~4.1 GB), so the AI is
-**live on first boot** with nothing to configure. Slim (`--no-model`) ISOs fetch
-the model on first boot via `syn-firstboot` — that one needs a network.
+**The ISO carries no AI model**, since 0.2.8. That is about 4 GB off the
+download, and it means the **installer asks which model you want** instead:
+
+| Choice | Size | Notes |
+|---|---|---|
+| **Mistral 7B Instruct** (Q4_K_M) | ~4.4 GB | The recommended one, and what everything is tuned against |
+| **Phi-3 Mini** | ~2.4 GB | Smaller; noticeably weaker answers in the apps built on it |
+| **Qwen2 0.5B** | ~0.4 GB | Tiny. Fine for a machine you are only trying out |
+| **None** | — | Nothing is downloaded; `syn model download` adds one later |
+
+It is asked on every preset except Minimal, needs a network, and runs near the
+end of the install so nothing else is stuck behind a 4 GB progress bar. A
+failed download **warns rather than failing the install** — the machine boots
+either way, with the same end state as choosing None.
+
+> **On the live ISO itself there is no model**, so `synapd` starts in
+> *shell-assist mode* with nothing to load and `syn status` reports
+> "model ✗ not installed". That is expected on live media, not a fault to chase.
+> Building with `archiso/build.sh --with-model` puts one back on the image.
 
 Then run the installer from the live session (`syn-install`).
 
@@ -204,7 +221,7 @@ syn-crypt backup-header /run/media/…/luks-header.img
 | | |
 |---|---|
 | **Arch** | x86-64 |
-| **RAM** | 8 GB minimum with the embedded model (it's a 7B) |
+| **RAM** | 8 GB minimum if you install the 7B model; less if you take a smaller one or none |
 | **Disk** | ~20 GB |
 | **GPU** | Optional. The ISO ships a **CPU** llama build so it starts anywhere. |
 

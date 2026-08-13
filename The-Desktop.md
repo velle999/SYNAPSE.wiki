@@ -244,10 +244,10 @@ own page, **[Wallpapers](Wallpapers)**.
 
 ## Layouts
 
-`Super`+`Tab` cycles the **current desktop** through five layouts, in this
+`Super`+`Tab` cycles the **current desktop** through seven layouts, in this
 order, and a toast names the one you land on:
 
-**tiling → floating → monocle → AI → niri →** back to tiling
+**tiling → floating → monocle → AI → niri → spiral → cascade →** back to tiling
 
 **niri** is scrollable tiling: one endless horizontal strip of columns per
 desktop and monitor, scrolled so the focused column is on screen. A new window
@@ -276,6 +276,8 @@ Enter cycles it exactly as `Super`+`Tab` does.
 | **Monocle** | One window at a time per monitor, filling the screen. See below. |
 | **AI** | Asks `synapd` where the windows should go, based on what they are. Falls back to tiling if the AI is unavailable. |
 | **niri** | Scrollable tiling: an endless horizontal strip of columns, scrolled to the focused one. A new window lengthens the strip instead of shrinking the others. See below. |
+| **Spiral** | Fibonacci tiling. Each window takes half of what is left, the cut alternating and the side rotating clockwise, so the windows wind inward. Past three windows it trades area for **shape**: master-stack's slots get shorter without getting narrower, the spiral's stay roughly between 1:1 and 2:1. Its smallest window is smaller, not bigger — pick it when you want windows you can use, not when you want the last one to be roomy. |
+| **Cascade** | Overlapping cards, each offset down-and-right so every titlebar stays reachable, dealt into several piles rather than one long slide off the desk. The only layout whose windows overlap on purpose. `Super`+`Shift`+`Y` goes straight there. |
 
 Floating, maximized and fullscreen windows sit outside all of this — every
 layout skips them. That is worth knowing because dragging a window to move it,
@@ -331,6 +333,36 @@ windows or ten. On tiling, every new window takes space off the stack.
   per-app geometry**.
 
 ---
+
+## Animations
+
+Two things animate, and each is its own setting — in the control panel under
+**Windows ▸ Animation**, or in `synuirc`.
+
+| Setting | Values | Default |
+|---|---|---|
+| `anim_window` | `off`, `fade`, `rise` (fades **and** glides up into place) | `fade` |
+| `anim_window_ms` | 0–1000 ms; `0` is off. Also times the niri strip slide | 140 |
+| `anim_rise_px` | how far a rising window travels | 24 |
+| `anim_workspace` | `off`, `fade` (cross-fade), `slide` | `fade` |
+| `anim_workspace_ms` | 0–1000 ms; a slide wants longer than a fade | 140 |
+| `anim_curve` | `ease-out`, `linear`, `ease-in-out`, `ease-in` — shared by both | `ease-out` |
+
+**Slide** sends both desks off in the direction you switched: going to a
+higher-numbered desktop sends the old one off to the left, the way a pager
+reads. The windows keep full opacity while they go — they are leaving, not
+dissolving.
+
+The curve is deliberately shared rather than per-event. Two easings on one
+desktop read as two different desktops, and the niri strip slide is on it too.
+
+> **A window *closing* is never animated**, and cannot be here: the client's
+> buffer is gone the moment it unmaps, so there is nothing left to fade. Nothing
+> resizes a window to animate it either — that would re-configure the client
+> every frame — so what moves, moves at a fixed size.
+
+`animation_ms` still works and sets both lengths at once; it is what these two
+replaced.
 
 ## Per-app window geometry
 

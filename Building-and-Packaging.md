@@ -11,8 +11,21 @@ sudo ./archiso/build.sh            # full ISO pipeline (see Cutting an ISO Relea
 ```
 
 **Prerequisites:** an Arch host with `archiso`, `base-devel`, `meson`, `ninja`,
-`wlroots0.20`, `scenefx0.5`, `quickshell`, `qemu`, `ovmf`. Budget ~9 GB free,
-or ~22 GB if you embed a model with `--with-model`.
+`wlroots0.20`, `scenefx0.5`, `quickshell`, `qemu`, `ovmf`.
+
+**Budget ~30 GB of free disk**, or ~45 GB with `--with-model`, and all of it
+has to be free at once:
+
+| Where it goes | Size |
+|---|---|
+| `archiso/work/` — mkarchiso's staging tree, then the squashfs | ~8.6 GB |
+| the ISO itself | ~7.6 GiB |
+| `archiso/build/` — llama.cpp plus one tree per backend | ~3.1 GB |
+| `airootfs/local-repo` — the built packages | ~0.45 GB |
+| `/var/tmp` at peak — `linux-wallpaperengine` fetches a ~1.3 GB CEF blob | ~6 GB |
+
+A model adds its 4.1 GB three times over: the overlay, the staging tree and the
+image.
 
 `build-all.sh` builds against the staged llama tree for whichever backend this
 host runs — `llama-staging-cpu`, `-cuda` or `-vulkan`, defaulting to the one

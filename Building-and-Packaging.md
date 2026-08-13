@@ -5,13 +5,21 @@ build paths: the **inner loop** (fast, for development) and the **ISO pipeline**
 (slow, for releases).
 
 ```bash
-bash build-all.sh                  # inner loop: every component against llama-staging/usr/
+./build-all.sh                     # inner loop: every component
+./build-all.sh synui               # or just one — the usual case
 sudo ./archiso/build.sh            # full ISO pipeline (see Cutting an ISO Release)
 ```
 
 **Prerequisites:** an Arch host with `archiso`, `base-devel`, `meson`, `ninja`,
-`wlroots0.20`, `scenefx0.5`, `quickshell`, `qemu`, `ovmf`. Budget ~22 GB free
-with the embedded model, ~9 GB without.
+`wlroots0.20`, `scenefx0.5`, `quickshell`, `qemu`, `ovmf`. Budget ~9 GB free,
+or ~22 GB if you embed a model with `--with-model`.
+
+`build-all.sh` builds against the staged llama tree for whichever backend this
+host runs — `llama-staging-cpu`, `-cuda` or `-vulkan`, defaulting to the one
+already installed, so a routine rebuild on a GPU box does not quietly try to
+replace the GPU package with a CPU one. Produce a staging tree with
+`sudo ./archiso/build.sh --gpu=cuda --llama-only`. It asks for `sudo` **up
+front** and then runs unattended.
 
 > **`scenefx` is built and installed before `synui`**, not alongside it — synui
 > links `libscenefx-0.5.so` and the build is red without it. It is also a **fork**
@@ -126,8 +134,10 @@ failures through and they showed up as "package not found" much later.
 
 ## llama.cpp
 
-Pinned at tag **`b8272`**, matching CI. The CUDA build needs a patch for CCCL 3.4
-(`cub`). Verified clean with **gcc 16 + nvcc 13.3**.
+Pinned at tag **`b10241`**, matching CI and `synapse-llama`'s `_llama_ref` —
+the two are separate constants and must be bumped together. The CUDA build needs
+a patch for CCCL 3.4 (`cub`). From b10241 the Vulkan build also requires
+**SPIRV-Headers**, which was not a dependency at b8272.
 
 `--no-clean` preserves `archiso/build/llama.cpp` so this doesn't get recompiled —
 it is by far the most expensive step. It is safe: `build.sh` always wipes

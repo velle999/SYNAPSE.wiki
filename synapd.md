@@ -12,9 +12,12 @@ systemctl status synapd
 
 ## The model
 
-The default ISO embeds **Mistral 7B Instruct** (Q4_K_M, ~4.1 GB), so the AI is
-live on first boot with nothing to configure. ISOs built `--no-model` are ~4 GB
-smaller and fetch it on first boot via `syn-firstboot`.
+**The ISO carries no model** since 0.2.8, so on live media `synapd` starts in
+*shell-assist mode* with nothing to load — `syn status` reporting
+"model ✗ not installed" there is expected, not a fault. The **installer** asks
+which model to download onto the target: Mistral 7B Instruct (Q4_K_M, ~4.4 GB,
+recommended), Phi-3 Mini, Qwen2 0.5B, or none. `archiso/build.sh --with-model`
+puts one back on the image.
 
 To drop one in by hand:
 
@@ -78,12 +81,12 @@ a system that lies to you consistently.
 
 ### Building CUDA
 
-llama.cpp pinned at **`b8272`**, with a **CCCL 3.4 `cub` patch** (CUDA 13 broke the
-API). Verified clean with **gcc 16 + nvcc 13.3**.
+llama.cpp pinned at **`b10241`**, with a **CCCL 3.4 `cub` patch** (CUDA 13 broke
+the API). Verified clean with **gcc 16 + nvcc 13.3**.
 
 > **The ISO ships a CPU build on purpose.** A CUDA-linked `synapd` needs
 > `libcuda.so.1`, which doesn't exist on a machine with no NVIDIA driver — it
-> would fail to start on most hardware. `build.sh --no-gpu` (the ISO default)
+> would fail to start on most hardware. `build.sh` with no `--gpu` flag (the ISO default)
 > builds CPU-only with `GGML_NATIVE=OFF` so it runs on baseline x86-64. See
 > [Building and Packaging](Building-and-Packaging).
 

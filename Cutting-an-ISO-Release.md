@@ -32,7 +32,9 @@ sudo ./archiso/build.sh --no-clean
 | `--gpu=vulkan` | AMD/Intel; portable, safe to ship broadly (needs `glslc`) |
 | `--gpu=cuda` | NVIDIA; **will not start on a machine without the driver** |
 | `--no-gpu` | Same as the default; kept for compatibility |
-| `--no-model` | slim ISO (~4 GB smaller); model fetched on first boot by `syn-firstboot` |
+| `--with-model` | embed a ~4.1 GB gguf. **Off by default since 0.2.8** — a release ships no model |
+| `--no-model` | the default; kept for compatibility, does nothing |
+| `--llama-only` | build and stage llama.cpp, then stop — no packages, no ISO |
 | `--no-clean` | reuse the previous llama.cpp build — **safe**, and saves the most time |
 
 Output: `archiso/out/SynapseOS-<ver>-x86_64.iso`.

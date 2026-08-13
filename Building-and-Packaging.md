@@ -13,19 +13,21 @@ sudo ./archiso/build.sh            # full ISO pipeline (see Cutting an ISO Relea
 **Prerequisites:** an Arch host with `archiso`, `base-devel`, `meson`, `ninja`,
 `wlroots0.20`, `scenefx0.5`, `quickshell`, `qemu`, `ovmf`.
 
-**Budget ~30 GB of free disk**, or ~45 GB with `--with-model`, and all of it
-has to be free at once:
+**Budget ~20 GB of free disk**, or ~32 GB with `--with-model`. Roughly where it
+goes:
 
-| Where it goes | Size |
+| Where | Size |
 |---|---|
-| `archiso/work/` — mkarchiso's staging tree, then the squashfs | ~8.6 GB |
-| the ISO itself | ~7.6 GiB |
 | `archiso/build/` — llama.cpp plus one tree per backend | ~3.1 GB |
+| `archiso/work/` — mkarchiso's staging tree, then the squashfs | the bulk of it |
+| the ISO itself | ~4 GB without a model |
 | `airootfs/local-repo` — the built packages | ~0.45 GB |
-| `/var/tmp` at peak — `linux-wallpaperengine` fetches a ~1.3 GB CEF blob | ~6 GB |
+| `/var/tmp` at peak — `linux-wallpaperengine` unpacks a ~1.3 GB CEF blob | several GB, transient |
 
-A model adds its 4.1 GB three times over: the overlay, the staging tree and the
-image.
+The `/var/tmp` scratch does not stack with the staging tree: packages are built
+and cleaned up before `mkarchiso` runs. A model costs its ~4.4 GB three times
+over — overlay, staging tree, image — which is most of the difference between
+the two figures.
 
 `build-all.sh` builds against the staged llama tree for whichever backend this
 host runs — `llama-staging-cpu`, `-cuda` or `-vulkan`, defaulting to the one

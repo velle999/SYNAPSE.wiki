@@ -445,6 +445,78 @@ Three rules for anything that parses a file it did not write:
 
 ---
 
+## A terminal program borrows the terminal, and may not get to give it back
+
+Anything that reads keys without waiting for `Enter` has to change the terminal's
+mode, and the terminal keeps that change after the program is gone. So the
+question to design around is not "what does this need on" — it is **what does a
+`kill -9` leave behind**.
+
+- **Mouse reporting is the one that does harm.** A program that enables it and is
+  killed mid-flight never sends the sequence that disables it, and the shell
+  underneath then reads every pointer movement as typed input — into the prompt,
+  and into the history file. Nothing here turns it on, so nothing here can leave
+  it on.
+- **The alternate screen throws away the scrollback** of what you were just
+  looking at, which for a browser is the most useful thing on the screen.
+  Redrawing in place is a cursor move and an erase — two escape sequences, no
+  mode change, nothing to restore.
+- **Keep `ISIG`**, or `Ctrl`+`C` becomes a keystroke the program has to
+  reimplement, badly, and stops working the moment it is stuck.
+- **Keep `OPOST`.** Full raw mode means every `\n` in the program must become
+  `\r\n`, which is a great many call sites to get right once and keep right.
+- **Restore from `atexit` *and* from `SIGINT`/`SIGTERM`/`SIGHUP`/`SIGQUIT`.**
+  Everything short of `SIGKILL` then puts it back, and what `SIGKILL` leaves is
+  echo turned off — recoverable with `reset`, and it spills nothing anywhere.
+
+Turning off canonical mode and echo, and **nothing else**, is a complete feature
+set for an arrow-key browser and has no cleanup story worth worrying about.
+
+---
+
+## A command written to exit cannot be called from a loop unchecked
+
+Reusing existing commands from a new interactive front-end is the right call —
+it is what stops the two disagreeing about which key trashes and which deletes.
+But commands built as one-shot processes report bad input by **exiting**, and
+that is a perfectly good design right up until something calls them in a loop:
+a typed destination with a typo then does not print an error, it **ends the
+session**, and to the person using it the program simply vanished.
+
+The fix is not to soften the commands. It is that the caller validates
+everything the command would exit over — does the destination exist, is it a
+directory, is it the folder the file is already in — **before** the call, and
+reports those itself. The command keeps its exit-on-bad-argument contract for
+every script that relies on it.
+
+The same applies to what the command *prints*: a long-running one writing to a
+terminal that is in a non-canonical mode needs that mode handed back first, or
+its output arrives without carriage returns and `Ctrl`+`C` never reaches it.
+
+---
+
+## A check on a name and an open of the same name are two different files
+
+A recursive size walk validated its argument with `lstat()` and then opened the
+same path — two resolutions of one name, with a window in between. That is the
+textbook race, and here it was not theoretical in the boring way: the check
+**did not** follow symlinks and the open **did**, so replacing the directory
+with a symlink between the two sent the entire walk somewhere else and reported
+that tree's numbers as this one's.
+
+**Let the open be the check.** `O_DIRECTORY` fails with `ENOTDIR` on anything
+that is not a directory, so it *is* the "is this a directory" test; `O_NOFOLLOW`
+refuses a symlink outright; and the size of the directory itself comes from
+`fstat()` on the descriptor you already have. One resolution, no window. The
+same substitution retires most of this class: `O_EXCL` is the "does it exist
+already" test, and `fchmod(fd)` is `chmod(path)` without the second lookup.
+
+The recursion below it had been doing this correctly all along — `openat()` and
+`fstatat()` relative to the parent's descriptor. It is nearly always the **entry
+point** that is still working with a name.
+
+---
+
 ## Compositor traps
 
 wlroots/scenefx-specific, and specific enough that they cost real days each.

@@ -9,6 +9,7 @@ the window can do has a command-line half.
 | Front-end | Command |
 |---|---|
 | The window | **Files** in the start menu, double-clicking a folder, or `synfiles gui [dir]` |
+| The terminal | `synfiles tui [dir]` — arrow keys, no desktop needed. See [In a terminal](#in-a-terminal) |
 | Command line | `synfiles list`, `synfiles find`, `synfiles trash`, … |
 
 It has **no dependency but libc**. File types come from shared-mime-info's data
@@ -56,8 +57,85 @@ front-end that already has it loaded.
 | `Ctrl`+`Z` | Undo the last thing that changed files |
 | `Ctrl`+`A` | Select all |
 | `Ctrl`+`N` | New folder |
-| `Ctrl`+`T` / `Ctrl`+`W` | New tab / close tab |
+| `Ctrl`+`T` / `Ctrl`+`W` | New tab / close tab — closing the last tab folds the split, or closes the window if there is no split |
 | `Escape` | Close a dialog, end a search, or clear the selection |
+
+---
+
+## In a terminal
+
+`synfiles tui [dir]` is the same file manager with a terminal for a front-end.
+It is the one to reach for over SSH, on a TTY, or on a machine whose desktop
+will not start — and it needs nothing installed that the window does not.
+
+```bash
+synfiles tui               # here
+synfiles tui ~/Downloads   # somewhere else
+```
+
+| Key | Action |
+|---|---|
+| `↑` `↓` | Move the highlighted row |
+| `→` or `Enter` | Open — a folder is entered, a file goes to `xdg-open` |
+| `←` or `Backspace` | Up one folder, landing **on** the folder you just left |
+| `PgUp` `PgDn`, `Home` `End` | Move a page, or to the ends |
+| `i` | Properties for this row |
+| `z` | Size of this row, walked (see [Sizes](#sizes)) |
+| `m` / `y` | Move / copy it somewhere, typed at a prompt |
+| `t` | Trash it |
+| `e` | The right-click menu — Open With and the service menus |
+| `/` | Filter what is on screen; empty clears it |
+| `c` | Type a path to go to |
+| `a` `s` `r` | Hidden files, sort, reverse |
+| `h` | Home |
+| `g` | Open the window on the folder you are in |
+| `q` or `Esc` | Quit |
+
+`y` is copy rather than `c`, which is already "cd" — two operations that ask the
+same question ("to:") should not be a shift away from each other.
+
+**It reimplements nothing.** The listing is the scan `synfiles list` prints,
+properties are `synfiles info`, sizes are `synfiles du`, moving and copying are
+`synfiles move` and `synfiles copy`. So a move made here is in the same journal
+as a move made in the window, and `Ctrl`+`Z` — `synfiles undo` — reverses it. A
+browser that walked directories itself would be a second set of answers about
+symlinks, broken links and sort order, and the two would drift on the first bug
+fixed in one of them.
+
+A path you type is relative to **what you are browsing**, not to the shell's
+working directory: typing `alpha` while looking at a folder that plainly
+contains an `alpha` goes there. `~` works. Only a leading `/` is absolute.
+
+`t` reaches the **trash**, never `synfiles delete` — the permanent one is gated
+behind `--yes` and no key here reaches it, exactly as in the window.
+
+### What it does to your terminal
+
+It turns off echo and line-buffering so that arrow keys arrive without `Enter`,
+and **nothing else**:
+
+- **No mouse reporting.** That is the one that does real harm: a full-screen TUI
+  killed mid-flight never sends the sequence that turns it off, and the shell
+  underneath then reads every pointer movement as typed input.
+- **No alternate screen.** What you browsed stays in the scrollback.
+- **`Ctrl`+`C` still interrupts**, rather than being swallowed as a keystroke.
+
+The settings are put back on exit, on `Ctrl`+`C`, and on `SIGTERM`, `SIGHUP` and
+`SIGQUIT`. The worst a `kill -9` can leave behind is a terminal with echo off,
+which `reset` fixes.
+
+### Piping to it
+
+If stdin is not a terminal, it runs a line protocol instead — the same browser
+driven a line at a time, which is what makes it scriptable and testable:
+
+```bash
+printf '1\nq\n' | synfiles tui        # open row 1, quit
+```
+
+There, a bare row number opens, and the actions take the row as an argument:
+`i 2`, `z 2`, `t 2`, `m 3 ~/dest`, `y 3 ~/dest`, `c ~/Pictures`, `/ report`,
+`n`/`p` for pages.
 
 ---
 
@@ -129,6 +207,35 @@ much.
 > Only `info` ever reads a file's content. A **listing** never does — opening
 > four thousand files to draw four thousand rows is what makes a file manager
 > hang on a network share.
+
+---
+
+## Sizes
+
+A folder's size is **its contents**, not the few hundred bytes of the directory
+entry that `stat` reports — which is the right answer to what `stat` was asked
+and the wrong answer to what anybody opening properties is asking.
+
+```bash
+synfiles du ~/Videos
+```
+
+It is a separate command from `info`, and deliberately: walking a large tree
+takes seconds, and folding it into `info` would freeze the properties panel on
+exactly the folders anyone would ask about. The panel draws first and the total
+arrives after, streaming as it counts, so there is a running number rather than
+"calculating…" and then a jump.
+
+Two totals, because they disagree and answer different questions: **bytes**
+(apparent size — what has to fit when you copy it) and **disk** (blocks — a tree
+of tiny files takes more, a sparse file less). Hard links are counted **once**: a
+4 GB file linked in twice is not 8 GB, and a package cache is full of them.
+Symlinks are never followed, which would double-count and hang on a cycle. Both
+totals agree with `du -sb` and `du -s` exactly, and the tests assert that against
+coreutils rather than against a remembered constant.
+
+Closing the properties panel stops the walk. One left running lands its records
+in whatever folder is asked about next.
 
 ---
 

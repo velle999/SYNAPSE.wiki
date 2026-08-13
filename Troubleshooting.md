@@ -180,6 +180,23 @@ translucent, so `transparency = on` is usually what you actually want first.
 
 Cosmetic, and it clears on the next repaint. Toggling blur off and on resets it.
 
+### I need to get at my files and the desktop will not start
+
+You do not need the desktop for that. From a text console (`Ctrl`+`Alt`+`F2`) or
+over SSH:
+
+```bash
+synfiles tui ~
+```
+
+Arrow keys move, `→` opens, `←` goes up, `t` trashes, `m` and `y` move and copy,
+`q` quits. It is the same file manager as the window — the same trash, the same
+journal, so `synfiles undo` afterwards reverses what you did here. It never turns
+on mouse reporting or an alternate screen, so a session interrupted halfway
+cannot leave your shell reading pointer movement as typed input.
+
+See **[Files ▸ In a terminal](Files#in-a-terminal)**.
+
 ---
 
 ## Wallpapers

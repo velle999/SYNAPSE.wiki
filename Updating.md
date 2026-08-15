@@ -100,9 +100,13 @@ These move with an ISO upgrade instead.
 
 **A component that is new since you installed is ADDED**, not skipped. That is
 what makes a suite work: `synfiles`, `synpkg`, `syn-settings`, `syn-disks`,
-`syn-edit` and `syn-confine` all arrived after some installed systems were
-built, and a machine that only ever updated what it already had would never see
-any of them.
+`syn-edit`, `syn-confine` and `syn-arcade` all arrived after some installed
+systems were built, and a machine that only ever updated what it already had
+would never see any of them.
+
+Adding software is a louder act than updating it, so new components are listed
+in their own section of `syn-update check` rather than mixed in with the
+upgrades.
 
 Two are deliberately excluded from that, and `syn-update` names them rather than
 skipping in silence:

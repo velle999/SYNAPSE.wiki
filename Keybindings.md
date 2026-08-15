@@ -118,10 +118,12 @@ See [The Desktop](The-Desktop), [Wallpapers](Wallpapers),
 | `Super`+`B` | Bluetooth |
 | `Super`+`P` | Power saving panel |
 | `Super`+`L` | Lock screen |
+| `Super`+`Z` | Screensaver — start it now (clock, starfield, slideshow or matrix) |
 | `Super`+`G` | [Game mode](Gaming) |
 | `Super`+`V` | Clipboard history |
 | `Super`+`R` | News feed (R for RSS — `Super`+`N` is minimize) |
 | `Super`+`Shift`+`R` | Start / stop screen recording |
+| `Super`+`Shift`+`M` | Do not disturb — no toasts, no chimes (its own confirmation still shows, so the key never looks dead) |
 | `Ctrl`+`Alt`+`Delete` | Task manager (processes, CPU/RAM/GPU) |
 | `Super`+`Shift`+`C` | Cat mode 🐈 |
 
@@ -183,6 +185,25 @@ in `synuirc`. Actions are the names the default table uses (`term`, `cmdbar`,
 > logs `DUPLICATE default bind` at startup for exactly this reason: adding
 > `night_light` on `super+shift+n` once killed `minimize_restore`, and it only
 > turned up because the table happened to get grepped.
+
+### Binds you can add, but that are not on by default
+
+The gaming overlay keys are the current example. They are **not** in the table
+above — nothing binds them until you ask:
+
+```bash
+syn-arcade binds install                     # Super+F11 toggles the FPS overlay
+                                             # Super+F12 moves it around
+syn-arcade binds install --toggle=super+u --cycle=super+y     # or pick your own
+syn-arcade binds remove
+```
+
+They land in `synuirc` as ordinary `bind =` lines, which is deliberate: it makes
+them defaults like any other, so the `Super`+`/` palette can rebind them and
+`Ctrl`+`Shift`+`R` does not wipe them the way it would a palette rebind.
+
+They toggle the overlay **inside a game that is already running** — see
+[Gaming](Gaming#the-overlay-is-hidden-until-you-ask) for why that is possible.
 
 ---
 

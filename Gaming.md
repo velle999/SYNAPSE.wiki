@@ -5,16 +5,20 @@ when you launch a game — the model pins around 4 GB of VRAM and a pile of work
 threads. **Game mode** (`Super`+`G`) is that negotiation, and `synui-game-run` is
 the launcher wrapper that goes with it.
 
-The two solve different halves of the problem and it is worth knowing which is
+These solve different halves of the problem and it is worth knowing which is
 which:
 
 | | When it applies | What it does |
 |---|---|---|
 | **Game mode** (`Super`+`G`) | a game that is **already running** | frees the GPU, holds off idle |
-| **`synui-game-run`** | at **launch** | FPS overlay, CPU/GPU governor, optional gamescope |
+| **`synui-game-run`** | at **launch** | loads the FPS overlay, CPU/GPU governor, optional gamescope |
+| **`syn-arcade`** | **any time** | shows/hides/moves the overlay, and sets up controllers |
 
-You cannot inject an overlay into a process that is already up, which is why the
-launcher exists separately.
+The overlay has to be *loaded* at launch — you cannot inject a Vulkan layer into
+a process that is already up, which is why the launcher exists separately. But
+once it is loaded, `syn-arcade` can turn it on, off and move it around from a
+keypress **without leaving the game**. See [the overlay](#the-overlay-is-hidden-until-you-ask)
+and [controllers](#controllers).
 
 ---
 
@@ -143,22 +147,184 @@ Flags: `--gamescope[=WxH[@R]]` · `--no-hud` · `--no-gamemode` · `--ensure-con
 
 **Every wrapper is optional and guarded.** A missing tool is dropped rather than
 being fatal, so the command still launches, just without that layer. `gamescope`
-ships on the ISO; `mangohud`, `lib32-mangohud` and `gamemode` are optdepends:
+ships on the ISO, `mangohud` arrives with `syn-arcade`, and `lib32-mangohud` and
+`gamemode` are optdepends:
 
 ```bash
-sudo pacman -S mangohud lib32-mangohud gamemode
+sudo pacman -S lib32-mangohud gamemode
 ```
 
 ### The overlay is hidden until you ask
 
-`/etc/MangoHud.conf` ships with `no_display`, so the overlay is loaded but
-invisible. **`Shift_R`+`F12`** toggles it — right Shift, not left.
+The overlay is loaded but invisible until something shows it. **`syn-arcade`** is
+what shows it, and it works *inside a game that is already running*:
 
-That file is in the package's `backup=` array, so your edits survive upgrades.
+```bash
+syn-arcade hud toggle        # show it or hide it
+syn-arcade hud cycle         # move it to the next corner
+syn-arcade hud position top-right
+syn-arcade hud set font_size 24
+```
+
+Put the first two on keys:
+
+```bash
+syn-arcade binds install     # Super+F11 toggles, Super+F12 moves it
+```
+
+That writes two ordinary `bind =` lines into your `synuirc`, so the `Super`+`/`
+shortcuts palette can rebind them like anything else. It is not done for you —
+nothing edits your compositor config until you ask. Pick your own combos with
+`--toggle=` and `--cycle=`, and `syn-arcade binds remove` takes them back out.
+
+`Shift_R`+`F12` — right Shift, not left — still works as MangoHud's own built-in
+toggle, handled inside the game process. It is deliberately a *different* key
+from the two above: two things toggling one setting on one keypress would cancel
+each other out.
 
 > **`MANGOHUD=1` only hooks Vulkan.** An OpenGL game needs the *wrapper*:
 > `mangohud %command%`, or `synui-game-run`, which does it for you. This is the
 > single most common reason the overlay "doesn't work".
+
+### Which config file the overlay actually reads
+
+This trips people up, so it is worth being exact. **MangoHud reads exactly one
+config file.** It has a list of candidates and returns on the first that opens —
+there is no merging, and the list is not in the order you would guess:
+
+```
+~/.config/MangoHud/wine-<exe>.conf     ← checked first
+<game directory>/MangoHud.conf
+~/.config/MangoHud/<program>.conf
+/etc/MangoHud.conf
+~/.config/MangoHud/MangoHud.conf       ← checked last
+```
+
+So `/etc/MangoHud.conf` **outranks your own file**, and on a stock setup nothing
+you put in `~/.config/MangoHud/MangoHud.conf` was ever read.
+
+SynapseOS pins `MANGOHUD_CONFIGFILE` to your own file (from
+`/etc/profile.d/syn-arcade.sh`), which collapses that whole list to one path you
+can write. Two commands tell you where you stand:
+
+```bash
+syn-arcade hud path      # which file is winning, and who outranks it
+syn-arcade hud adopt     # take ownership, keeping the settings already in effect
+```
+
+`hud adopt` copies whatever is currently in effect into your own file first, so
+taking ownership does not change how the overlay looks.
+
+Edit that file freely — `syn-arcade` only ever rewrites the individual lines it
+is asked to change, and keeps everything else, comments included.
+
+<details>
+<summary>Why a keybind can change the overlay in a game that is already running</summary>
+
+MangoHud is an implicit Vulkan layer living **inside the game's own process**.
+There is no socket and no signal to send it, and `mangohudctl` does not reach it
+— that speaks to the separate `mangoapp` process used by gamescope and SteamOS.
+
+What `libMangoHud` *does* do is watch its own config file with inotify and
+reparse on every change. So **rewriting that file is a live control channel into
+every running game at once**, which is what makes a plain compositor keybind
+possible.
+
+One consequence worth knowing, because it explains an otherwise baffling
+failure: the config file must **exist before the game starts**. MangoHud adds its
+watch once, at layer init, and if the path is missing at that moment the watch
+fails and *that process never sees a config change again* — the keys are dead in
+that game for as long as it runs, while working fine in the next one you launch.
+Your session runs `syn-arcade hud ensure` at login so this cannot happen.
+</details>
+
+---
+
+## Controllers
+
+Steam handles its own controller input. This is for everything outside it —
+emulators, native Linux games, and anything launched from outside a store.
+
+```bash
+syn-arcade pads                     # what is plugged in
+syn-arcade pads info <pad>          # buttons, axes, deadzones, live positions
+syn-arcade pads test <pad>          # watch buttons and sticks as you press them
+syn-arcade pads rumble <pad>        # check the motors
+```
+
+A `<pad>` is its event id (`event20`), its number in the list (`2`), or any
+unique part of its name (`dualsense`). An ambiguous fragment lists the
+candidates rather than picking one.
+
+`syn-arcade gui` puts all of this in a window.
+
+### Stick drift
+
+```bash
+syn-arcade pads calibrate <pad>
+```
+
+Measures how far each stick wanders while nobody is touching it, then sets the
+kernel's per-axis **deadzone** wide enough to cover it. **Let go of both sticks
+first** — a reading taken with one held is refused rather than believed, because
+believing it would give you a controller that ignores half its own range.
+
+The reason to do it this way: the deadzone lives in the kernel's description of
+the device, and SDL, evdev-based emulators and most native games read it from
+there. So one calibration fixes drift **everywhere at once**, instead of hunting
+for a deadzone slider in every game that has one.
+
+Other forms:
+
+```bash
+syn-arcade pads calibrate <pad> --deadzone=10   # skip measuring, set 10%
+syn-arcade pads calibrate <pad> --reset         # clear what this set
+```
+
+Deadzones live in the kernel's copy of the device, so they are **lost when the
+pad is unplugged**. Save them and your session puts them back at every login:
+
+```bash
+syn-arcade pads save <pad> --deadzone=10
+```
+
+They are remembered against the controller's USB ids, not its event number —
+`event20` is whatever number happened to be free when you plugged it in.
+
+### Buttons in the wrong places
+
+If A and B are swapped, the triggers act like buttons, or the right stick reads
+as a d-pad, the pad is missing from SDL's mapping database or is in it wrongly.
+No game has a setting for this, because from the game's side nothing is wrong.
+
+Build a mapping with `antimicrox` or the SDL project's gamepad tool, then:
+
+```bash
+syn-arcade map add '<the mapping string>'    # quote it
+syn-arcade map                               # what you have added
+syn-arcade map remove <guid or name>
+syn-arcade map path                          # is SDL actually reading them?
+```
+
+Every SDL2 and SDL3 game reads them, through `SDL_GAMECONTROLLERCONFIG_FILE`.
+
+> A mapping that says **`platform:Windows`** loads and is then silently never
+> applied — SDL only uses mappings matching the platform it is running on. This
+> is the single most common reason a mapping copied off a forum does nothing, so
+> `map add` refuses that one and tells you what to change.
+
+### It does not need root
+
+Rumble and deadzones write to the controller's device node, which is
+`root:input` — and you are not in the `input` group. It still works, and that is
+deliberate: `udev` tags **joysticks**, and *only* joysticks, for `uaccess`, so
+whoever is logged in at the machine is granted access to them. Keyboards and mice
+get no such rule, which is rather the point.
+
+So if you see *permission denied*, `sudo` is not the fix. It means one of two
+things: `udev` did not recognise the device as a joystick (check with
+`udevadm info /dev/input/eventN | grep ID_INPUT`), or this session is not the
+active seat — an SSH login, or another user switched to.
 
 ---
 

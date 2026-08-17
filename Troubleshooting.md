@@ -267,6 +267,25 @@ compositor it is fullscreen, so synui correctly tiles it. Either set true
 fullscreen in the game (Doom KEX: `v_windowmode=2`, not `1`), or force it with
 `Super`+`Shift`+`F`.
 
+### A window opens somewhere I cannot see it
+
+If a screen was switched off from `Super`+`D` rather than unplugged, windows
+whose saved position was on it could still be placed there — the application
+opened, took the keyboard, and was invisible. Fixed in synui 0.1.0-376: a
+disabled output is detached from the layout and anything on it is swept to a
+surviving screen.
+
+If it happens on an older build, re-enable the screen, move the window, and
+switch the screen off again — or delete the saved geometry for that application
+(`~/.config/synui/geom.state`).
+
+### An old game is a postage stamp in the middle of the screen
+
+It renders at 640×480 or 1024×768 and has no idea what a 1440p monitor is.
+`syn-arcade fit` wraps it in gamescope, which gives it a display of exactly the
+size it expects and upscales the result — see
+**[Gaming](Gaming#fitting-an-old-game-to-the-screen)**.
+
 ### A game window is the right size but renders nothing
 
 Usually the game, not the compositor. Unity titles persist a screen-resolution
@@ -436,6 +455,48 @@ synui-ai-backend cpu
 ---
 
 ## Apps and integration
+
+### `Super`+`Return` opens a terminal I do not recognise
+
+That is **`syntty`**, SynapseOS's own, and it has been the default since synui
+0.1.0-359 — see **[Terminal](Terminal)**. `kitty` and `foot` are both still
+installable; to go back, put `terminal = kitty` in `~/.config/synui/synuirc`.
+
+### Pressing `Ctrl`+`D` in a terminal opens another terminal
+
+Fixed in synui 0.1.0-374. The terminal key ran a fallback chain
+(`syntty || kitty || foot || …`) so that a machine whose terminal package failed
+to install still opens *something* — but `||` means "the previous one exited
+non-zero", and a terminal's exit status is the exit status of the shell inside
+it. Exiting a shell after a failed command therefore looked like a terminal that
+would not start, and the next one on the list opened.
+
+### The package manager will not remove `kitty`
+
+Fixed in synpkg 0.1.0-29 / synui 0.1.0-369. Two separate faults: `kitty` was
+still load-bearing months after it stopped being the default (synui's config, the
+`--hold` call sites), and the window swallowed the failed transaction instead of
+saying why. Both are gone — the last `--hold` pin moved to `syntty` in 0.1.0-370.
+
+### A USB stick will not format, or comes back read-only
+
+Three different things that look identical:
+
+- **The stick's write-protect switch is set.** `syn-disks` checks before the dry
+  run now and says so, instead of failing at `mke2fs` with "Read-only file
+  system while setting up superblock" — a sentence that reads like a dead stick
+  and means a switch on the side of one.
+- **The stick latched itself read-only mid-write.** Some cheap drives answer
+  "write protect off" at plug-in and flip after the first failed write. There is
+  no switch to look for; the drive is failing.
+- **It formatted fine and will not mount.** Check the filesystem is one *this
+  kernel* can mount — a stick formatted exFAT on a kernel with no exFAT support
+  is a perfect format that mounts nowhere. `syn-disks` only offers filesystems
+  it can both create and mount.
+
+A stick you format now also **belongs to you** afterwards: `mkfs` runs as root
+through polkit, so the new filesystem's root directory used to be root-owned and
+the drive came back mounted and unwritable to whoever had just formatted it.
 
 ### An app that needs root does nothing when launched from the menu
 

@@ -31,11 +31,13 @@ overview, see the [README](https://github.com/velle999/SYNAPSE#readme).
 | **[Files](Files)** | `synfiles` — the file manager a folder opens in: trash, undo, split view, properties |
 | **[Settings](Settings)** | `syn-settings` — displays, region, date and time, network, Bluetooth, power, kernels, default apps |
 | **[Editor](Editor)** | `syn-edit` — the modal text editor, in a terminal, a window, or a script |
+| **[Terminal](Terminal)** | `syntty` — the default terminal: tabs, images, prompt marks, and no GL |
 | **[Keybindings](Keybindings)** | Every `synui` shortcut |
 | **[Commands](Commands)** | The `syn*` command-line surface, and the privileged desktop actions |
 | **[DaVinci Resolve](DaVinci-Resolve)** | Installing it, the OpenCL trap, and footage the free edition can read |
 | **[Nix](Nix)** | The optional Nix + Home Manager layer, and installing from a profile |
-| **[Gaming](Gaming)** | Game mode, `synui-game-run`, MangoHud, Wine |
+| **[Gaming](Gaming)** | Game mode, `synui-game-run`, MangoHud, controllers, Proton |
+| **[Big Screen](Big-Screen)** | `syn-arcade` — the ten-foot interface for a television, and the music on it |
 | **[Architecture](Architecture)** | How the pieces fit and how they talk |
 | **[Secure Boot](Secure-Boot)** | Enrolling keys, Setup Mode, module signature policy |
 | **[Building and Packaging](Building-and-Packaging)** | Build from source; the `makepkg` traps |

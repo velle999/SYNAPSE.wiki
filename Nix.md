@@ -182,6 +182,12 @@ all-or-nothing, and a partial one is the normal case.
   preset = "custom";
   want   = { steam = false; blackarch = true; nix = true; };
 
+  # Since 0.2.9: every SynapseOS package is a `comp` key, and every program
+  # from the Arch repositories an `sw` one. Both are read only under
+  # preset = "custom"; omitted keys take the Standard default.
+  comp = { synui = true; chibi = false; tepris = false; };
+  sw   = { firefox = true; vlc = true; docker = true; };
+
   username = "syn";
   desktop  = "synui";
   timezone = "America/Chicago";
@@ -189,6 +195,11 @@ all-or-nothing, and a partial one is the normal case.
 ```
 
 `/usr/share/syn/nix/profile-example.nix` documents **every** key.
+
+> A profile written before 0.2.9 still installs. Its `want.chibi` / `core.synapd`
+> style app keys no longer answer anything, so they appear in the unused-key
+> report at the end — which is exactly where a stale profile is meant to
+> surface. The disk, region and option keys are unchanged.
 
 ### Three things worth knowing
 

@@ -16,7 +16,7 @@ Tapping **`Super`** alone opens the start menu.
 | `Super` (tapped alone) | Start menu (the bar's SYNAPSE badge) |
 | `Super`+`/` | **Shortcut palette** — every binding on this page, searchable |
 | `Super`+`C` | **Control panel** — every shortcut plus the settings |
-| `Super`+`Return` | Open a terminal |
+| `Super`+`Return` | Open a terminal — **[`syntty`](Terminal)** since synui 0.1.0-359 |
 | `Super`+`Space` | **Application launcher** ([rofi](https://github.com/davatorium/rofi)) |
 | `Super`+`=` | Command bar |
 | `Super`+`Backspace` | **Ask the AI** |
@@ -96,7 +96,7 @@ rofi starts fresh on every keypress it picks the new colours up immediately.
 
 | Key | Action |
 |---|---|
-| `Super`+`T` | **Theme manager** |
+| `Super`+`T` | **Theme manager** — thirteen: SYNAPSE, Dark, XP, 95, **macOS 26, Aqua, Platinum**, and six riced palettes |
 | `Super`+`W` / `Super`+`Shift`+`W` | **[Wallpaper picker](Wallpapers)** / reload wallpaper (`Tab` scopes it to one monitor, `m` cycles the scaling mode) |
 | `Super`+`E` | Visual effects panel (scanline / curvature / aberration / glitch / phosphor) |
 | `Super`+`Shift`+`P` | **Cursor theme picker** ("P for pointer") |
@@ -113,12 +113,12 @@ See [The Desktop](The-Desktop), [Wallpapers](Wallpapers),
 
 | Key | Action |
 |---|---|
-| `Super`+`D` | Display settings (`p` sets the **primary** output — see below) |
+| `Super`+`D` | Display settings (`p` sets the **primary** output — see below; `m` cycles `display_mode`: extend / mirror / external) |
 | `Super`+`I` | Network / Wi-Fi |
 | `Super`+`B` | Bluetooth |
 | `Super`+`P` | Power saving panel |
 | `Super`+`L` | Lock screen |
-| `Super`+`Z` | Screensaver — start it now (clock, starfield, slideshow or matrix) |
+| `Super`+`Z` | **Screensaver and lock-screen appearance** — five modes, off by default. `Up`/`Down` picks a row, `Left`/`Right` changes it, `p` previews, `s` saves |
 | `Super`+`G` | [Game mode](Gaming) |
 | `Super`+`V` | Clipboard history |
 | `Super`+`R` | News feed (R for RSS — `Super`+`N` is minimize) |
@@ -186,16 +186,24 @@ in `synuirc`. Actions are the names the default table uses (`term`, `cmdbar`,
 > `night_light` on `super+shift+n` once killed `minimize_restore`, and it only
 > turned up because the table happened to get grepped.
 
-### Binds you can add, but that are not on by default
+### The gaming keys
 
-The gaming overlay keys are the current example. They are **not** in the table
-above — nothing binds them until you ask:
+**They are there on a fresh install** as of 0.2.9 — your session runs
+`syn-arcade binds ensure`, which refreshes the block in `synuirc` if there is
+one and writes it if there is not. Before that they lived only in a `synuirc`
+somebody had run `binds install` against, so `Super`+`F10`, `F11` and `F12` did
+nothing at all on a machine nobody had configured.
+
+| Key | Action |
+|---|---|
+| `Super`+`F10` | **[Big screen mode](Big-Screen)** — the ten-foot interface |
+| `Super`+`F11` | Toggle the MangoHud overlay, inside a running game |
+| `Super`+`F12` | Move it |
 
 ```bash
-syn-arcade binds install                     # Super+F11 toggles the FPS overlay
-                                             # Super+F12 moves it around
+syn-arcade binds                             # are they installed, and which
 syn-arcade binds install --toggle=super+u --cycle=super+y     # or pick your own
-syn-arcade binds remove
+syn-arcade binds remove                      # and a block you removed stays removed
 ```
 
 They land in `synuirc` as ordinary `bind =` lines, which is deliberate: it makes

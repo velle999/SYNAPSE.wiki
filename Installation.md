@@ -56,6 +56,119 @@ either way, with the same end state as choosing None.
 
 Then run the installer from the live session (`syn-install`).
 
+---
+
+## Choosing what to install
+
+Four presets:
+
+| Preset | What you get |
+|---|---|
+| **Full** | Standard plus Steam, Nix, and a wider software shelf |
+| **Standard** *(default)* | the SynapseOS suite, Firefox, an AI model, Bluetooth, printing, Wine, phone pairing |
+| **Minimal** | the core daemons only — no apps, no software, no model |
+| **Custom** | tick every package yourself |
+
+### Custom is every package
+
+**Since 0.2.9 there is no unconditional SynapseOS package.** Eleven of them used
+to be installed whatever you answered — the package manager, the file manager,
+the terminal, Settings, Disks, the editor, `syn`, `syn-model`, `syn-firstboot`,
+`syn-confine` and `fetch` — and Custom could not decline any of them. All
+twenty-five are checkboxes on one page now:
+
+```
+  SynapseOS packages — everything the system is made of
+
+  [x]  1) SYNAPSE UI    the desktop     [x] 14) Models        fetch AI models
+  [x]  2) synapd        the AI daemon   [x] 15) First boot    first-run setup
+  [x]  3) synsh         the AI shell    [x] 16) Sandbox       Landlock jail
+  [x]  4) synguard      security watch  [x] 17) About OS      the OS readout
+  [x]  5) synnet        network policy  [x] 18) Arcade        pads + overlay
+  [x]  6) Software      package manager [x] 19) cliamp        music player
+  [x]  7) Files         file manager    [x] 20) Arsenal       BlackArch tools
+  [x]  8) Terminal      the terminal    [x] 21) Chibi         voice companion
+  [x]  9) Settings      system settings [x] 22) Vibe          AI coding help
+  [x] 10) Disks         disks + format  [x] 23) Wallpapers    animated, 317MB
+  [x] 11) Editor        the text editor [ ] 24) Nexus Chat    chat (+Firefox)
+  [x] 12) Updates       receives fixes  [ ] 25) TEPRIS        game (+Firefox)
+  [x] 13) syn           top-level CLI
+
+  Toggle [numbers, 'all', 'none', Enter = accept]:
+```
+
+Type the numbers you want to flip, `all` or `none` to sweep the page, and Enter
+to accept. The same pages appear as checkbox lists in the graphical installer.
+
+**What you cannot switch off is what something else you kept depends on.** Those
+are turned back on and *named* before anything is installed:
+
+| Turning this off | brings back | because |
+|---|---|---|
+| Terminal | — | `synui` hard-depends on `syntty` |
+| synapd | — | `synnet` and Vibe depend on it |
+| Sandbox | — | Vibe's shell tool runs inside `syn-confine` |
+| Models | — | `syn-firstboot` depends on it, and it is what downloads the model you chose |
+
+A checkbox that silently un-ticks itself would be worse than one that was never
+offered, so the installer prints what it re-ticked and why, before the summary.
+
+Two deselections it stops to warn about, because both cost something you only
+notice weeks later:
+
+- **`syn-update` off** — the machine has no way to receive another SynapseOS
+  package. Fixing that later means installing it by hand from the ISO.
+- **`synui` off** — SynapseUI is no longer offered on the Desktop page; the
+  answers are KDE, GNOME or no GUI. A profile that asks for both
+  `desktop = "synui"` and `comp.synui = false` is refused by name rather than
+  quietly resolved.
+
+### Ordinary software
+
+Five more pages, all of it from the Arch repositories and none of it ours:
+
+| Page | Some of what is on it |
+|---|---|
+| **Web and communication** | Firefox, Chromium, Vivaldi, Thunderbird, Discord, Telegram, Signal, KeePassXC, qBittorrent, Syncthing |
+| **Audio and video** | VLC, mpv, OBS Studio, Audacity, Kdenlive, HandBrake, Spotify |
+| **Office and graphics** | LibreOffice, GIMP, Inkscape, Krita, Blender, Calibre |
+| **Development and admin** | VS Code, Neovim, git-lfs, Docker, virt-manager, GParted, btop, FileZilla, Remmina, 7zip + unrar |
+| **Games, launchers and helpers** | Lutris, Prism, RetroArch, Dolphin, PPSSPP, ScummVM, DOSBox, MAME, Protontricks, Winetricks, GOverlay, AntiMicroX, OpenRGB, CoreCtrl |
+
+**Firefox is ticked by default** on every preset except Minimal. Before 0.2.9 an
+installed SynapseOS arrived with no web browser at all unless you picked Full,
+where Nexus Chat happened to pull one in as a dependency.
+
+Steam is *not* on those pages — it is one of the y/n options below, because it
+is the only item that turns on a second architecture (`[multilib]` and the lib32
+tree) and a third repository (`[cachyos]`, for Proton).
+
+The shelf installs **last, in its own transaction**, after the system is
+complete. A failure there warns and retries one package at a time, so a name
+that moved upstream fails alone and is named, instead of taking every SynapseOS
+package down with it. Anything that did not land is one
+`synpkg install <name>` away.
+
+Docker and Syncthing are the two whose units are enabled for you; everything
+else is inert until you open it.
+
+### The y/n options
+
+Not packages — a repository, an architecture or a service. Each is asked one at
+a time because each has a consequence too long for a checkbox:
+
+| Option | Default | What it does |
+|---|---|---|
+| Bluetooth | on | `bluez-utils`, and the radio enabled |
+| Printing | on | CUPS; the driver is `syn printer <vendor>` afterwards |
+| Wine | on | `wine` + `wine-mono`, and `.exe`/`.msi` become double-clickable |
+| KDE Connect | on | pair a phone |
+| Steam | off | + the game stack and CachyOS Proton; enables `[multilib]` and `[cachyos]` (~3.1 GB) |
+| BlackArch | on | the repo and keyring only — no tools installed |
+| Nix | off | Nix + Home Manager beside pacman (`syn nix`) |
+
+---
+
 ### Installing from a profile
 
 Every question the installer asks can be answered ahead of time in a file, so an

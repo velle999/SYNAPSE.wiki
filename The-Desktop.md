@@ -209,8 +209,9 @@ delete of somebody else's data.
 A folder opens in **Files** (`synfiles`), SynapseOS's own — tabs, a split view,
 thumbnails from the shared cache, search, the XDG trash, undo of anything that
 changed files, and a properties pane that reports image and video resolution.
-It replaced Dolphin as the default in August 2026; Dolphin stays installed and
-is one command away.
+It replaced Dolphin as the default in August 2026, and Dolphin came off the
+image entirely shortly after — `synpkg install dolphin` is one command for
+anyone who wants the KDE one back.
 
 Both file managers read the same `kio/servicemenus`, so the Extract / Crop /
 Mount ISO / Run with Wine / **Set as Wallpaper** entries `synui` installs appear
@@ -220,15 +221,147 @@ Its own page: **[Files](Files)**.
 
 ---
 
+## The terminal
+
+`Super`+`Return` opens **`syntty`**, SynapseOS's own, and the default since
+synui 0.1.0-359. It links no GL at all — which is why it is also the terminal
+that still opens on a machine whose GPU stack does not.
+
+Nothing in SynapseOS opens `kitty` any more; a `synuirc` written between synui
+215 and 358 still names it and that is treated as a real choice rather than
+overwritten.
+
+Its own page: **[Terminal](Terminal)**.
+
+---
+
+## The start menu
+
+Tap `Super`, or click the ◢ SYNAPSE badge. Applications by category, with search.
+
+**It lists applications, not everything with a `.desktop` file.** A Wine prefix
+invents new junk per installer — uninstallers, readmes, registration forms,
+"Visit SimCity Exchange", thirty-odd DirectX SDK tools — and on one machine the
+Wine page was 65 entries of which 15 were programs.
+
+Two filters do it, because the two problems are different shapes:
+
+- **Patterns**, for what cannot be enumerated: an `Exec` that opens a document
+  or a URL, uninstallers, SDK trees, and the vendor-shortcut vocabulary.
+- **A shipped list** (`menu-hidden.conf`), for what can: the diagnostic
+  satellites a library installs for its own developers and that arrive as
+  somebody else's dependency. Your own file is read second, so `!name` puts one
+  back. Qt Designer, Linguist, Assistant and CMake are development tools, not
+  satellites, and stay listed.
+
+> **Filtered entries are hidden from search as well as from the pages.** That is
+> the part that is more than tidying: typing "sims" and being offered *Uninstall
+> The Sims* one row above *The Sims* is a dangerous list to arrow through.
+
+---
+
+## Screensaver, lock screen and Do Not Disturb
+
+`Super`+`Z` is one panel for what the screen shows when nobody is at it — the
+screensaver, and the appearance of the lock and login screens.
+
+Five modes — `blank`, `clock`, `starfield`, `slideshow`, `matrix` — and it is
+**off by default**: with no timeout set, nothing about an existing install's
+idle behaviour changes until you ask.
+
+`Up`/`Down` moves between rows, `Left`/`Right` changes the value under the
+cursor, `p` previews the current mode straight away rather than making you wait
+out the timeout, `s` saves, `Escape` closes. The mouse does the same job — hover
+selects, left click steps a value on, right click steps it back.
+
+```ini
+screensaver          = starfield   # or blank / clock / slideshow / matrix, or off
+screensaver_timeout  = 300         # seconds; 0 = never
+screensaver_lock     = on          # lock the session when it is dismissed
+screensaver_dir      = ~/Pictures  # slideshow source (default: the wallpapers)
+screensaver_interval = 30          # slideshow seconds per image
+
+lock_background      = desktop     # or black, or image
+lock_dim             = 55          # percent
+lock_blur            = 16          # pixels
+lock_accent          = #00e5ff     # naming one stops it following the theme
+```
+
+The saver is the **fifth idle stage**, so the power panel arms it: with power
+saving off (`Super`+`P`) nothing here can fire, and an application holding an
+idle inhibitor — a video, mpv, Steam — holds it off exactly as it holds off the
+screen blanking. The panel says which of those is happening rather than showing
+a countdown that cannot run.
+
+The lock screen defaults to your **desktop wallpaper, blurred and dimmed**, and
+otherwise follows the desktop theme — the greeter inherits all of it, because
+**the greeter *is* the lock screen**. `lock_background = image` means the
+picture on the panel's **Lock image** row, which `Left`/`Right` walks through
+the same wallpapers `Super`+`W` browses.
+
+A pick in the panel writes `~/.config/synui/saver.state`, which overrides those
+keys the way `wallpaper.state` does; delete it to hand control back to
+`synuirc`.
+
+### Do Not Disturb
+
+`Super`+`Shift`+`M` hides the toasts **and** mutes the chime. Suppressing only
+the drawing would leave the half people actually notice. Its own confirmation
+still shows, so the key never looks dead.
+
+---
+
 ## Themes
 
 `Super`+`T` opens the theme manager. Themes are a full palette applied across the
-stack — synui's own chrome, the bar, GTK, Qt/KDE, `foot`, and Firefox — by
+stack — synui's own chrome, the bar, GTK, Qt/KDE, the terminal, and Firefox — by
 `synui-apply-theme`.
 
-Ships with SYNAPSE, Dark, XP and 95 plus six riced themes (gruvbox and friends,
-including a bubblegum pink). The 95 theme uses `SYN_CHROME_BEVEL` chrome, which
-returns a shadow of 0 — a Win95 window legitimately has no drop shadow.
+**Thirteen of them:**
+
+| Theme | `theme =` in synuirc |
+|---|---|
+| SYNAPSE *(default)*, Dark | `synapse`, `dark` |
+| Windows XP, Windows 95 | `winxp`, `win95` |
+| **macOS 26**, **Aqua**, **Platinum** — a Mac from three eras, new in 0.2.9 | `macos26`, `aqua`, `platinum` |
+| Catppuccin Mocha, Gruvbox, Tokyo Night, Nord, Dracula, Bubblegum | `catppuccin`, `gruvbox`, `tokyonight`, `nord`, `dracula`, `bubblegum` |
+
+**A theme is a *style*, not just a palette.** What makes a window read as a Mac
+is that its controls are on the **left** and its caption is **centred**; after
+that it is per-era — Tahoe's flat glass, Aqua's pinstripes and glossy traffic
+lights, Platinum's racing stripes. Same precedent as XP and 95: the 95 theme
+uses `SYN_CHROME_BEVEL` chrome, which returns a shadow of 0, because a Win95
+window legitimately has no drop shadow.
+
+### A clear bar
+
+`bar_opacity` is yours to set under **any** of the thirteen — it used to be the
+theme's to decide, so the only way to see through the bar was to run macOS 26
+and the only way to stop was to leave it.
+
+```ini
+# ~/.config/synui/synuirc
+bar_opacity = 0      # 0 = no background at all; `auto` = the scheme's default
+```
+
+With the strip gone, the bar's **ink is measured off the wallpaper** underneath,
+so the clock stays legible over a bright picture instead of being whatever the
+palette said. The dock and the desktop widgets render through the same
+compositor glass.
+
+> Two wallpaper choices paint no picture there is anything to measure — `none`
+> (a solid colour) and `matrix` (rendered into a GPU buffer the painter never
+> sees). The bar keeps a solid strip on those rather than guessing.
+
+### Text size
+
+Family **and** scale, desktop-wide, under **Control panel ▸ Appearance**. Both
+live in `font.state`, which `synui`, `synfiles`, `syntty` and the rest of the
+suite all read — there is deliberately no second copy in `synuirc`. Leaving a
+font row **applies** it; closing the panel is "I am done", not "I changed my
+mind".
+
+`synui-apply-font --size` / `--scale` is the same thing from a script.
 
 `Super`+`W` is the **wallpaper picker**: built-in Synapse (static) and Matrix
 (animated GLES2 rain), a browser for `~/Pictures`, per-monitor scoping on `Tab`,
@@ -239,6 +372,55 @@ own page, **[Wallpapers](Wallpapers)**.
 > with a scratch `XDG_CONFIG_HOME` will still re-theme the **live** desktop, so
 > stub it on `PATH` before any nested-session testing. See
 > [Development Notes](Development-Notes#testing-the-compositor-without-a-real-seat).
+
+---
+
+## Screens
+
+`Super`+`D` is the display panel: resolution, refresh rate, arrangement, `p` to
+set the **primary** output, and `m` to cycle the display mode.
+
+```ini
+display_mode = extend      # or mirror, or external
+hdmi_audio   = auto        # or on, or off
+```
+
+| Mode | What it does |
+|---|---|
+| `extend` | one desktop across every screen — the default |
+| `mirror` | every screen at the same origin **and** forced to the largest resolution they all share |
+| `external` | the built-in panel off and detached; refuses when there is no external screen |
+
+**Mirror forces the shared resolution on purpose.** Overlapping a 1080p laptop
+and a 720p projector without that is not duplication — it shows the projector a
+crop and calls it mirroring.
+
+**`external` re-runs itself on every hotplug**, so unplugging the television
+gives a laptop its own screen back rather than leaving a machine with nothing
+lit and no way to say so.
+
+> **A disabled output stays in the compositor's layout.** wlroots' "which screen
+> is at this point" answers for a dark screen as readily as a lit one, so saved
+> window geometry kept re-homing windows onto a blanked laptop panel — the
+> application opened, took focus, and was invisible. A detached output is
+> removed from the layout now, and the windows on it are swept to a surviving
+> screen, the same way an unplugged monitor's are.
+
+### Screen audio
+
+`hdmi_audio = auto` moves audio to a screen that can take it — on by default
+where it is wanted (a machine with a battery) and off where it is a nuisance (a
+desk whose monitors never leave). `synui-hdmi-audio(1)` does the graph work.
+
+**It keys off the ALSA ELD, never the sink name.** "Switch to the sink with
+*hdmi* in its name" is the obvious rule and it is wrong: a GPU advertises an
+HDMI sink per pin whether or not anything is plugged into it. A pin with a
+display that can take audio reports `monitor_present 1` and `eld_valid 1`, and
+carries the display's own name.
+
+It waits for the sink rather than checking once — the ELD fill and wireplumber's
+profile switch take a second or two after the connector appears — and it will
+not move audio off a sink you chose by hand since it last acted.
 
 ---
 

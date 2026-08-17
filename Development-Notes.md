@@ -718,6 +718,71 @@ So verify the output, not the input — run the generator and assert the unit
 exists. Most have a test mode that makes this cheap (`ZRAM_GENERATOR_ROOT` for
 zram-generator), and it works against a target tree during an install.
 
+### A checkbox that silently un-ticks itself is worse than one never offered
+
+Making every package optional means a user can now deselect something another
+package hard-depends on. pacman resolves that anyway — the install works — so
+the temptation is to leave it alone.
+
+Don't. The summary, the package count and the service enablement are all
+computed from the selection, so an unresolved dependency makes *those* describe
+a machine that was not installed, and the one place the user reads what they are
+about to get becomes the one place that lies. Resolve it before the read-back,
+and print what was added and why.
+
+The rules must come from the real `depends=` lines, not from memory, and a test
+should assert exactly that — read the dependent's PKGBUILD and check the rule
+matches. A rule that fires unconditionally is indistinguishable from no rule at
+all, so test the other direction too: with nothing that needs it, it stays off.
+
+### A helper that writes to a shell array cannot be called inside `$( )`
+
+Command substitution forks. A function that fills an associative array and is
+called as `out=$(resolve_deps)` has every write discarded the moment it returns,
+and the assertions after it read the values they started with — a test that
+reports the feature broken while the feature works, which costs more time than a
+real failure.
+
+Redirect to a file and read that back instead. The same trap applies to
+`printf … | interactive_function`: the right-hand side of a pipeline is a
+subshell too.
+
+### `%-15s` pads a short string and does nothing to a long one
+
+A fixed-width column built with `%-15s` is not a width limit — it is a minimum.
+A sixteenth character pushes the row past the terminal, the right-hand column
+wraps onto its own line, and the grid reads as a layout bug in a page nobody
+edited.
+
+`%-15.15s` truncates. Use the precision as well as the width whenever the
+content is a table someone will add a row to later, and assert the widths in a
+test so the next row cannot break the page.
+
+### A grep-based drift check breaks silently when the thing it greps for moves
+
+`tools/preflight.sh` read the installer's package set out of `SEL_CORE="…"`
+literals. When those became computed from a table, the same grep found `core)`
+and `app)` — the arms of the `case` that builds them — and reported every real
+package as undelivered.
+
+That failure was loud, which was luck. The same shape fails *quiet* just as
+easily: a matcher that matches nothing prints `ok`. Anything that scrapes source
+needs a self-test that plants the fault and proves the detector still fires, and
+a count in its success line (`27 installer packages`) so a scrape that suddenly
+finds nothing is visible without reading the code.
+
+### `parent.modelData` in a QML delegate resolves to undefined at run time
+
+A `Repeater`'s parent is the layout it fills, and a `QQuickItem` has no
+`modelData`. `model: parent.parent.modelData.rows` type-checks as an unqualified
+lookup, resolves to `undefined`, and renders an empty group with no error
+anywhere — no warning in the log, no exception, just a section of the page that
+is not there.
+
+Give the delegates `id`s and reference those. `qmllint` names it
+(`Member "modelData" not found on type "QQuickItem"`); nothing else does, and
+`/usr/bin/qmllint` is **not** Qt's — use `/usr/lib/qt6/bin/qmllint`.
+
 ---
 
 See also: [Building and Packaging](Building-and-Packaging),

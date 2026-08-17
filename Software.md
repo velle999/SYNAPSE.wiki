@@ -71,11 +71,36 @@ synpkg arsenal categories        # and: arsenal packages <category>, arsenal ins
 synpkg system check              # SynapseOS's own components (via syn-update)
 ```
 
+**SynapseOS's own components count as updates.** The Updates page used to see
+they were out of date and offer nothing that acted on them — it did not count
+them and "Upgrade all" skipped them — so the half of the system no other updater
+covers was the half with no way to update it.
+
 `synpkg upgrade` is the same engine `pacman -Syu` is, and `pacman` keeps
 working — use whichever you prefer. Both refresh the databases before they
 upgrade, which is what stops you from ending up with a **partial upgrade**: a
 system whose package databases are newer than its packages, where every later
 install fails on a filename the mirror has already rotated away.
+
+### Two things pacman has never done
+
+**An upgrade is gated on the Arch news.** Arch announces manual-intervention
+notices there and nowhere else — a package that needs a key imported, a config
+moved, a repository renamed — and a graphical Update button makes that matter
+more, not less: nobody reads a news feed before pressing a button. `synpkg`
+fetches the headlines, and an upgrade that would walk into one stops and shows
+it.
+
+**A kernel move offers a reboot.** The running kernel keeps its modules in a
+directory the upgrade has just replaced, so after a kernel upgrade the machine
+can no longer load a module it did not already have — a USB device plugged in
+afterwards, a filesystem mounted for the first time. `synpkg` says so at the end
+of the transaction rather than leaving it to be discovered.
+
+`synpkg status` reports the kernel **staged for boot** as well as the installed
+and running ones. Those are three different files and only one of them strands a
+machine: an entry can exist for a kernel whose modules are gone, and "installed"
+does not mean "bootable" does not mean "booted".
 
 ### Exit codes
 

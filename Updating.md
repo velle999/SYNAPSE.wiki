@@ -28,6 +28,13 @@ syn-update status    # source revision and installed versions
 `check` is the default, so bare `syn-update` is safe. It is also available as
 `syn update`.
 
+> **It asks for your password once.** `sudo`'s timestamp is five minutes and a
+> full rebuild is much longer, so an apply used to authenticate and then ask
+> again three or four times at unpredictable moments — `build-all.sh` ends every
+> component with a `pacman -U`, and the credential expired mid-run, leaving the
+> build stopped at a prompt long after anyone was still watching it. One
+> password now, with a keep-alive behind it.
+
 There is a GUI — **SynapseOS Updates** in the start menu. It owns the read-only
 half and hands `apply` to a terminal window, deliberately: `apply` needs to run
 `sudo pacman -U` partway through a build, and sudo with no controlling terminal
@@ -100,9 +107,20 @@ These move with an ISO upgrade instead.
 
 **A component that is new since you installed is ADDED**, not skipped. That is
 what makes a suite work: `synfiles`, `synpkg`, `syn-settings`, `syn-disks`,
-`syn-edit`, `syn-confine` and `syn-arcade` all arrived after some installed
-systems were built, and a machine that only ever updated what it already had
-would never see any of them.
+`syn-edit`, `syn-confine`, `syn-arcade`, **`syntty`** and **`cliamp`** all
+arrived after some installed systems were built, and a machine that only ever
+updated what it already had would never see any of them.
+
+> ⚠ **Adopting a brand-new component takes two applies.** `syn-update` computes
+> its build set from the component list in the `syn-update` that is *installed*,
+> so the first apply updates `syn-update` itself and the second one sees the new
+> component and offers it. A `check` that shows an update and then says
+> "everything is already current" is that, not a bug — run it again.
+
+`fetch` and `synapse-wallpapers` were the other half of this problem, in the
+opposite direction: both are in `packages.x86_64`, so they were on every
+installed machine and updatable on **none**, with nothing saying so. They are
+covered now.
 
 Adding software is a louder act than updating it, so new components are listed
 in their own section of `syn-update check` rather than mixed in with the

@@ -37,9 +37,32 @@ front-end that already has it loaded.
 - **Folder tree**, toggleable, expanded one level at a time.
 - **Address bar**: breadcrumbs, or `Ctrl`+`L` to type a path.
 - **Sidebar** — pinned places, Recent, Trash, and your disks with fill meters.
+  `F9` puts it away (Dolphin's key, and Nautilus'), and that is remembered.
 - **Drag and drop** — between panes, between windows, onto the desktop, and out
   to any other application. A drop from *another* application copies rather than
   moves: moving would delete another program's data on a guess.
+
+### Copying, moving and deleting
+
+Everything long says **how long is left**, in the unit that decides it. That is
+not decoration: emptying the trash of a folder off a USB stick is two or three
+minutes of work — an unlink there measures around 12 ms — and a GUI silent that
+long cannot be told from a hang.
+
+Recursive deletes report as they go rather than as one record at the end, and
+copies show a rate and an estimate.
+
+> **Copying used to be 147× slower than `cp`.** An `fsync` per file: 2000 small
+> files took 12.25 s against `cp -r`'s 0.08 s on an SSD, and on a USB stick,
+> where an fsync is tens of milliseconds, that was the whole of "copying seems
+> slow". It is 0.08 s now. The fsync was there for a reason — a cross-filesystem
+> *move* deletes the original — so the durability barrier stayed where it
+> belongs and left the copy path alone.
+
+A **USB stick with no partition table** — a filesystem written straight to the
+device — appears under Removable Devices. One was mounted, browsable and
+invisible in the sidebar because the scan expected every filesystem to sit on a
+partition.
 
 ### Keyboard
 

@@ -12,13 +12,51 @@ which:
 |---|---|---|
 | **Game mode** (`Super`+`G`) | a game that is **already running** | frees the GPU, holds off idle |
 | **`synui-game-run`** | at **launch** | loads the FPS overlay, CPU/GPU governor, optional gamescope |
-| **`syn-arcade`** | **any time** | shows/hides/moves the overlay, and sets up controllers |
+| **`syn-arcade`** | **any time** | shows/hides/moves the overlay, sets up controllers, wraps a low-resolution game in gamescope, and opens **[big screen mode](Big-Screen)** |
 
 The overlay has to be *loaded* at launch — you cannot inject a Vulkan layer into
 a process that is already up, which is why the launcher exists separately. But
 once it is loaded, `syn-arcade` can turn it on, off and move it around from a
 keypress **without leaving the game**. See [the overlay](#the-overlay-is-hidden-until-you-ask)
 and [controllers](#controllers).
+
+> **On a television, start here instead: [Big Screen](Big-Screen).**
+> `Super`+`F10` (or the pad's Guide button) puts up a ten-foot interface — your
+> Steam library with its cover art, media, music and the machine's own switches,
+> all drivable from a controller with the keyboard left on the table.
+
+---
+
+## Fitting an old game to the screen
+
+A game that renders at 640×480 or 1024×768 has no idea what a 2560×1440 monitor
+is, so it sits as a postage stamp in the middle of a black screen. gamescope
+fixes that, and the line is hard to remember:
+
+```
+gamescope -w 1024 -h 768 -W 2560 -H 1440 -f -F fsr -- wine Sims.exe
+```
+
+`syn-arcade fit` writes it, and gives it a menu entry:
+
+```bash
+syn-arcade fit new --name="The Sims" --exec="wine Sims.exe" --game=1024x768
+syn-arcade fit new --from=/usr/share/applications/thegame.desktop
+syn-arcade fit                  # the wrappers you have made
+syn-arcade fit command <id>     # the command line it builds, to check or copy
+syn-arcade fit run <id>         # what the menu entry runs
+syn-arcade fit remove <id>      # the wrapper, its menu entry and its desktop icon
+```
+
+> ⚠ **`--game` is what the GAME renders at (`gamescope -w/-h`); `--screen` is the
+> MONITOR (`-W/-H`).** The lower-case pair and the upper-case pair are one letter
+> apart and mean opposite things, and getting them the wrong way round produces a
+> wrapper that runs and looks worse than none.
+
+`--screen` defaults to your primary monitor and `--filter` to FSR;
+`--force-window`, `--grab`, `--overlay` and `--gamemode` are there for the games
+that need them, and `fit inspect <FILE>` shows what a wrapper made from an
+installed application *would* be without making one.
 
 ---
 
@@ -297,14 +335,20 @@ If A and B are swapped, the triggers act like buttons, or the right stick reads
 as a d-pad, the pad is missing from SDL's mapping database or is in it wrongly.
 No game has a setting for this, because from the game's side nothing is wrong.
 
-Build a mapping with `antimicrox` or the SDL project's gamepad tool, then:
+**`map learn` builds one for you** — press each control once and it writes the
+mapping. It exists because the Mappings tab could list a broken controller and
+not fix one: its answer to "my pad's buttons are in the wrong places" used to be
+the name of a program this desktop does not ship.
 
 ```bash
-syn-arcade map add '<the mapping string>'    # quote it
+syn-arcade map learn [<pad>]                 # press each control once
+syn-arcade map add '<the mapping string>'    # or paste one — quote it
 syn-arcade map                               # what you have added
 syn-arcade map remove <guid or name>
 syn-arcade map path                          # is SDL actually reading them?
 ```
+
+A mapping from `antimicrox` or the SDL project's gamepad tool still pastes in.
 
 Every SDL2 and SDL3 game reads them, through `SDL_GAMECONTROLLERCONFIG_FILE`.
 

@@ -7,8 +7,31 @@ The whole pipeline lives in `archiso/`. CI (`.github/workflows/build.yml`) only
 
 ## The steps
 
-**1. Pre-flight the tree.** Check for untracked *source* files, not just modified
-ones — a `git commit -a` can otherwise push a tree that doesn't build:
+**1. Pre-flight the tree.** One script now answers what used to be five manual
+checks:
+
+```bash
+tools/preflight.sh          # working tree + index, against HEAD
+tools/preflight.sh --staged # only what `git commit` would take
+tools/preflight.sh --self-test   # prove the checks can still fail
+```
+
+It refuses a commit that cannot ship, and every finding is a fact about the repo
+rather than a style opinion:
+
+| Check | The bug it catches |
+|---|---|
+| **pkgrel** | a source edit with no `pkgrel` bump. pacman compares `pkgver-pkgrel`, so nothing rebuilds and nothing installs, however different the file is — the edit is committed, pushed, applied, and absent |
+| **lists** | a component in `KNOWN=` with no build rule, or in one of the six lists and not the others |
+| **iso** / **installer** | a package built into the ISO's local repo but never installed onto the image, or on the image and delivered to no installed system |
+| **pkgver** | a `pkgver` composed from another variable, which a scraper reads back literally and `vercmp` then ranks above every real version |
+| **order** | a build order that does not respect an inter-component dependency — it only fails on a *fresh* host |
+
+Run `--self-test` if a finding surprises you: a matcher that matches nothing
+prints `ok`, so a broken check and a clean tree look identical.
+
+Still worth an eye by hand: untracked *source* files, since `git commit -a` can
+push a tree that does not build.
 
 ```bash
 git status --short --untracked=all -- synui synapd synguard synsh synnet synapse_kmod

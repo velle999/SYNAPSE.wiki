@@ -1,7 +1,8 @@
 # synsh
 
-The AI-native shell. SynapseOS boots into it. Type a command like any shell — or
-just say what you want, and it asks [`synapd`](synapd).
+The AI-native shell. Type a command like any shell — or just say what you want,
+and it asks [`synapd`](synapd). Start it with `synsh`, or make it your login
+shell with `chsh -s /usr/bin/synsh` — it is already in `/etc/shells`.
 
 ```
 ⚡ AI online — type naturally or use shell commands

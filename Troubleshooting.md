@@ -564,6 +564,34 @@ that `cups.service` is running. `journalctl -u cups` names the missing piece.
 
 ## Boot and Secure Boot
 
+### The USB stick does not boot, or the live session dies partway in
+
+If you downloaded the release on Windows, suspect the **join** before the stick
+or the machine. The ISO ships as `.part*` files and the two usual mistakes both
+produce a file that looks finished:
+
+- **`copy` without `/b`.** In text mode `copy` stops at the first `0x1A` byte,
+  a few hundred KB into the image. You get a short file and no error at all.
+- **A wildcard source** (`copy /b *.part* out.iso`). `copy` takes wildcards in
+  directory order, which is not guaranteed to be sorted. Parts joined out of
+  order give a file of exactly the right size that is corrupt throughout.
+
+Either way the stick may still start to boot and then fail once it reaches the
+squashfs, which reads as a broken image or bad hardware. Check the ISO against
+the published checksum before anything else:
+
+```powershell
+(Get-FileHash -Algorithm SHA256 .\SynapseOS-<ver>-x86_64.iso).Hash -eq (((Get-Content .\SynapseOS-<ver>-x86_64.iso.sha256) -split '\s+')[0]).ToUpper()
+```
+
+`False` means re-join it, naming every part in order — see
+[Installation](Installation). On Linux or macOS the same check is
+`sha256sum -c SynapseOS-<ver>-x86_64.iso.sha256`.
+
+If the checksum is **right** and it still will not boot, the next two things to
+try are writing with **DD Image mode** rather than ISO mode (Rufus asks; this is
+a hybrid image), and switching Secure Boot off — see below.
+
 ### Secure Boot key enrollment fails no matter how many times I reboot
 
 Keys can only be enrolled while the firmware is in **Setup Mode**, and

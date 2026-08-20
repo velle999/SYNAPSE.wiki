@@ -25,14 +25,89 @@ are mirrored to the serial console: *View → serial0* in the QEMU window.
 Grab the latest ISO from
 [Releases](https://github.com/velle999/SYNAPSE/releases/latest) and boot it.
 
-Releases are **split into `.part*` files** because GitHub caps release assets at
-2 GiB and the ISO is ~6.5 GB. Reassemble before writing:
+Releases are **split into `.part*` files** because GitHub caps a release asset at
+2 GiB and the ISO is just under 4 GB — two parts, as of 0.2.9. Download **every**
+`.part*` file plus `SynapseOS-<ver>-x86_64.iso.sha256` into one folder, then join
+them back into an ISO. The join is a plain byte-for-byte concatenation; the
+checksum is what tells you it worked.
+
+### Joining and writing: Linux / macOS
 
 ```bash
-cat SynapseOS-*.iso.part* > SynapseOS.iso
-sha256sum -c SHA256SUMS          # if published alongside
-sudo dd if=SynapseOS.iso of=/dev/sdX bs=4M status=progress oflag=sync
+cat SynapseOS-<ver>-x86_64.iso.part* > SynapseOS-<ver>-x86_64.iso
+sha256sum -c SynapseOS-<ver>-x86_64.iso.sha256    # shasum -a 256 -c on macOS
+sudo dd if=SynapseOS-<ver>-x86_64.iso of=/dev/sdX bs=4M status=progress oflag=sync
 ```
+
+Find `/dev/sdX` with `lsblk` first, and write to the **disk** (`/dev/sdb`), not a
+partition on it (`/dev/sdb1`). To check the parts before joining rather than the
+ISO after: `sha256sum -c SynapseOS-<ver>-x86_64.iso.parts.sha256`.
+
+### Joining and writing: Windows
+
+Whoever is installing a Linux distro is usually still on the OS they are
+leaving, so this is a supported path.
+
+**1. Join the parts.** In **Command Prompt**, in the folder you downloaded to
+(Shift+right-click the folder ▸ *Open in Terminal*, or `cd` to it):
+
+```bat
+copy /b SynapseOS-<ver>-x86_64.iso.part00 + SynapseOS-<ver>-x86_64.iso.part01 SynapseOS-<ver>-x86_64.iso
+```
+
+Name **every** part, in order, joined by `+`. Do not use a wildcard: `copy`
+takes wildcard sources in directory order, which is not guaranteed to be sorted,
+and parts joined out of order give you a file of the right size that is quietly
+corrupt.
+
+`/b` is **not optional**. Without it `copy` runs in text mode and stops at the
+first `0x1A` byte, which in this image is a few hundred KB in — you get a short
+file, no error message, and a stick that does not boot.
+
+If `copy /b` gives trouble, **PowerShell** can do the join instead, and it has no
+text mode to fall into:
+
+```powershell
+$out = [System.IO.File]::Create((Join-Path $PWD 'SynapseOS-<ver>-x86_64.iso'))
+Get-ChildItem 'SynapseOS-<ver>-x86_64.iso.part*' | Sort-Object Name | ForEach-Object {
+  $in = [System.IO.File]::OpenRead($_.FullName); $in.CopyTo($out); $in.Close()
+}
+$out.Close()
+```
+
+**2. Check it.** Do not skip this — a bad join is the single most common way a
+split download goes wrong, and every symptom of it looks like a broken ISO.
+
+```bat
+certutil -hashfile SynapseOS-<ver>-x86_64.iso SHA256
+```
+
+Compare what it prints against the contents of the `.sha256` file. Or have
+PowerShell compare them for you — it prints `True` when the join is good:
+
+```powershell
+(Get-FileHash -Algorithm SHA256 .\SynapseOS-<ver>-x86_64.iso).Hash -eq (((Get-Content .\SynapseOS-<ver>-x86_64.iso.sha256) -split '\s+')[0]).ToUpper()
+```
+
+(`Get-FileHash` prints uppercase hex where `sha256sum` writes lowercase — same
+bytes, which is what the `.ToUpper()` is for.)
+
+**3. Write it to the stick.** Any of these work:
+
+| Tool | What to do | Notes |
+|---|---|---|
+| **[Rufus](https://rufus.ie/)** | Pick the ISO, leave the defaults, START | When it asks *ISO Image mode* or *DD Image mode*, choose **DD Image mode**. This is a hybrid image; DD mode writes it unaltered, where ISO mode rebuilds the boot files and has no reason to get this one right |
+| **[balenaEtcher](https://etcher.balena.io/)** | Select image, select drive, Flash | Nothing to configure; it only ever writes raw |
+| **[Ventoy](https://www.ventoy.net/)** | Copy the `.iso` onto an existing Ventoy stick | Pick it from Ventoy's boot menu. Nothing is erased and other ISOs on the stick keep working |
+
+**Writing a stick erases it** — the image goes on as a raw disk, not as a file.
+Ventoy is the exception.
+
+Then boot the stick from your firmware's boot menu, usually `F12`, `F11`, `Esc`
+or `Del` at power-on. Secure Boot has to be off, or SynapseOS enrolled — see
+[Secure Boot](Secure-Boot).
+
+### The image carries no AI model
 
 **The ISO carries no AI model**, since 0.2.8. That is about 4 GB off the
 download, and it means the **installer asks which model you want** instead:

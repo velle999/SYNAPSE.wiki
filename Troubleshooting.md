@@ -562,6 +562,74 @@ that `cups.service` is running. `journalctl -u cups` names the missing piece.
 
 ---
 
+## Network
+
+### A container or virtual machine has no network
+
+Waydroid, libvirt, Docker and Podman all work the same way: they hang a bridge
+off this machine, run a DHCP and DNS server on it, and hand the guest an address
+in a private range. The firewall trusts private addresses, so everything the
+guest sends is accepted — **once it has one**. The request that asks for one is
+not: it is sent from `0.0.0.0`, before the guest has any address at all, and the
+default-drop policy eats it.
+
+The guest then comes up with no network, and nothing in any log mentions the
+firewall. It looks like a broken container, a DNS problem, or a bad bridge.
+
+Name the bridge and it works:
+
+```bash
+sudo synnet --trust-if waydroid0     # libvirt: virbr0 · Docker: docker0 · Podman: podman0
+synnet --status                      # lists what is trusted
+```
+
+That takes effect immediately and is remembered in `/etc/synnet/trusted-ifaces`.
+Settings ▸ Network shows the same list under **container links**.
+
+The bridge does not have to exist yet — these interfaces are only created when
+the container starts, and the rule is matched by name, so it starts working the
+moment the bridge appears.
+
+⚠ **The container runtime's own firewall rule does not cover this.** Waydroid, for
+one, inserts an `iptables` rule to accept DHCP on its bridge, and it makes no
+difference: that lands in a separate chain, and where two filters disagree the
+stricter one wins. Seeing the runtime's ACCEPT rule in `iptables -L` is not
+evidence the packet gets through.
+
+⚠ **Editing `/etc/synnet/trusted-ifaces` by hand does not change the running
+firewall.** The daemon only rebuilds a chain that has gone missing; one that is
+merely out of date looks healthy to it. Run `sudo synnet --firewall` after
+editing, or use `--trust-if`, which does it for you. Settings ▸ Network warns
+when the two have drifted apart.
+
+### Something on the local network cannot reach a server on this machine
+
+It can, and that is usually not the problem — the firewall accepts anything from
+a private address, which is every machine on a home or office network. Look at
+the service first.
+
+What it does drop is unsolicited traffic from a **public** address, which is the
+point: this machine answers nothing on café or hotel Wi-Fi that it did not ask
+for. There is no per-port rule to add for the LAN case, and no `ufw` to add it
+with — see [Commands](Commands#the-firewall).
+
+### I want to check the firewall is actually on
+
+```bash
+synnet --status
+```
+
+It answers without root, because the daemon publishes what it applied. Settings ▸
+Network reports the same thing, plus whether `synnet` itself is running — the
+rules outlive the daemon, so a stopped `synnet` leaves the last ruleset loaded
+and stops maintaining it.
+
+⚠ If it says **not asserted** on a machine that is otherwise fine, the running
+daemon is probably older than the installed binary: `syn-update` replaces the
+file but does not restart the unit. `sudo systemctl restart synnet`.
+
+---
+
 ## Boot and Secure Boot
 
 ### The USB stick does not boot, or the live session dies partway in

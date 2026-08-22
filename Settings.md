@@ -26,7 +26,7 @@ prints records, the window only renders them.
 | **Display** | Connectors, and what each can do: the kernel's view of a monitor beside what the compositor is actually driving. Set a mode, re-probe a connector the kernel has lost |
 | **Region** | Keyboard layout and locale — the console keymap and the desktop's XKB layout are separate rows, because they are separate settings |
 | **Date & Time** | Zone, network time, and how the desktop *writes* the time: 12- or 24-hour, seconds in the bar clock, and the date order |
-| **Network** | Interfaces, radios, whether a firewall is up; bring an interface up or down |
+| **Network** | Interfaces, radios, whether the firewall is up, and which container bridges it trusts; bring an interface up or down |
 | **Bluetooth** | Adapter, radio blocks, and what is paired |
 | **Power** | Sleep-critical units, sleep hooks, and the last suspend — what would stop this machine sleeping, before you find out by closing the lid |
 | **Kernel** | Every kernel on offer, which are installed, which one runs, and which one *boots*. See [Kernels](#kernels) |

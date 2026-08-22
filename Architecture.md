@@ -97,9 +97,20 @@ lsmod | grep synapse_kmod    # kernel module
 cat /sys/kernel/synapse/status
 ```
 
-**Dependency gotcha:** `synnet` has a `Requires=` on `synapd`. Stopping `synapd`
-(which [game mode](synui) does, to free VRAM) therefore **also stopped
-`synnet`** until that was fixed. Check `Requires=` before you stop a unit.
+**Dependency gotcha:** `synnet` used to carry a `Requires=` on `synapd`, so
+stopping `synapd` — which [game mode](synui) does, to free VRAM — **also stopped
+`synnet`**, and starting `synapd` again did not bring it back, because the
+dependency only points one way. It is a `Wants=` now: `synnet` reconnects to
+`synapd` in its poll loop and, with no connection, degrades to monitoring while
+keeping the firewall and the blocklist up. Check `Requires=` before you stop a
+unit.
+
+**`synnet` owns the firewall.** `nftables.service` and `iptables.service` are
+disabled and there is no firewalld and no ufw; the packet filter is a
+default-drop input chain in `synnet`'s own nftables table, applied at every
+daemon start and re-checked once a minute. Anything written for another
+distribution that tells you to open a port with `ufw` does not apply — see
+[Troubleshooting](Troubleshooting) for what does.
 
 See also: [synapd](synapd), [synui](synui),
 [synguard and synapse_kmod](synguard-and-synapse_kmod).

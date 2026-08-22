@@ -34,6 +34,35 @@ Every tool is prefixed `syn` and self-documents with `--help` (or `help`).
 | `synui-ai-backend` | Switch `synapd`'s inference device — `gpu` / `cpu` / `off` / `toggle` / `status` (see [synapd](synapd#switching-the-inference-device-gpu--cpu--off)) |
 | `synapd` · `synguard` · `synnet` · `synui` | The daemons and compositor — normally started by systemd, not by hand |
 
+### The firewall
+
+`synnet` is the packet filter as well as the network policy daemon. There is no
+`ufw` and no `firewalld` here, and `nftables.service` is disabled — advice written
+for another distribution will not apply.
+
+| Command | Does |
+|---|---|
+| `synnet --status` | What the firewall is, which container bridges are trusted, and — as root — the live ruleset |
+| `sudo synnet --firewall` | Load the input chain now, without restarting the daemon |
+| `sudo synnet --firewall on` / `off` | Turn ingress filtering on or off **and remember it**. Off is also a switch in Settings ▸ Network |
+| `sudo synnet --trust-if <iface>` | Accept DHCP and DNS on a container or VM bridge this machine is the gateway for — see [Troubleshooting](Troubleshooting#a-container-or-virtual-machine-has-no-network) |
+| `sudo synnet --untrust-if <iface>` | Take one back off the list |
+| `synnet --block <ip>` / `--allow <ip>` | Add or remove one address in the outbound blocklist |
+
+The default is a **default-drop input chain** that accepts loopback, replies to
+connections this machine started, ICMP and ICMPv6, anything from a private
+address (so the whole home network stays reachable without listing ports), and
+DHCP replies. Everything unsolicited from a public address is dropped, which is
+what makes this laptop safe on café Wi-Fi.
+
+⚠ **After a `syn-update` that brings a new `synnet`, restart it.** pacman replaces
+the binary but does not restart the unit, so the running daemon can be older than
+the file on disk — and `synnet --status` will report on the old one.
+
+```bash
+sudo systemctl restart synnet
+```
+
 ### Desktop helpers
 
 These are the command-line side of the `synui` panels. In every case the panel

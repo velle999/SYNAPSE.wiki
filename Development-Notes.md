@@ -785,6 +785,72 @@ Give the delegates `id`s and reference those. `qmllint` names it
 
 ---
 
+## Two packet filters compose as the stricter one, never the looser
+
+A container's guest could not get a DHCP lease. The runtime's own setup script
+inserts exactly the rule that would allow it — `iptables -I INPUT -i <bridge> -p
+udp --dport 67 -j ACCEPT` — and it made no difference, because that rule and
+ours are separate nftables base chains on the same hook. A packet traverses all
+of them; an `accept` only ends the chain it is in, while a `drop` is final. So
+one chain's `policy drop` overrides every other chain's ACCEPT, and reading
+`iptables -L` and seeing the rule present proves nothing at all.
+
+The rule: **when two filters are loaded, the effective policy is the intersection.
+Never conclude a packet is allowed from one of them.**
+
+The second half was subtler. The filter trusts private source addresses, which
+covers the guest's whole life on the network — except its first packet, a DHCP
+request sent from `0.0.0.0` before it has an address to be trusted by. A trust
+rule keyed on identity has a hole exactly where identity is being acquired:
+DHCP, DAD, ARP, anything that runs before the peer is addressable.
+
+### …and interface rules must match by NAME, not by index
+
+The fix adds per-bridge rules, and `iif "waydroid0"` is the obvious spelling. It
+resolves the name to an **ifindex when the rule is loaded** and errors with
+`Interface does not exist` otherwise — and container bridges are created when the
+container starts, hours after the firewall came up at boot. Because the chain is
+loaded in one atomic `nft -f`, that single line does not fail on its own: the
+whole transaction is rejected and **the machine ends up with no table at all**. A
+fix for one bridge that silently unfilters the box.
+
+`iifname` is a string match and is happy to name an interface that does not exist
+yet. Verified rather than assumed, which took one command:
+
+```bash
+unshare -rn sh -c "nft -f ruleset.nft && nft list chain inet synnet input"
+```
+
+The rule: **a rule that resolves a name at load time is a rule that can fail on a
+machine where that thing has not appeared yet — and inside an atomic load, one
+line's failure is every line's failure.**
+
+## One hardcoded colourway is wrong on half the themes
+
+The dendrite mark shipped as a single file in `#a78bfa`, a light violet drawn for
+dark grounds. It measures about 7.2:1 on a dark panel and about 2.4:1 on a pale
+one; the ink cut `#5b21b6` is the reverse, about 8:1 and 2.2:1. With thirteen
+themes, some light and some dark, **there is no single file that is right** —
+whichever is hardcoded is a smudge on half the installs.
+
+It showed up in three places at once on a light theme, and each was next to
+evidence: the start button's emblem sat beside a caret and a wordmark that both
+follow the theme, and the panel emblem beside a title that does. Everything
+around the mark was already solving this problem; only the mark opted out,
+because it was an image file rather than a colour.
+
+The fix is not a setting. Each caller asks the thing it *already* measures —
+the panel's own background against the same threshold its text ladder uses, the
+bar strip's own ink direction (so a transparent bar follows what is behind that
+span rather than the theme), the theme generator's existing contrast helper. No
+new threshold, and nothing extra to keep in step.
+
+The rule: **an asset with a colour baked into it is a theme decision you have
+opted out of. If everything around it adapts and it does not, that is the bug —
+and the surface that draws it has already worked out the answer.**
+
+---
+
 See also: [Building and Packaging](Building-and-Packaging),
 [Cutting an ISO Release](Cutting-an-ISO-Release), [synui](synui),
 [Troubleshooting](Troubleshooting).

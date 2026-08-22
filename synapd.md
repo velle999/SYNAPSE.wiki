@@ -100,7 +100,8 @@ the game. Two bugs worth knowing, both silent:
 - The stop **failed on polkit** — `synapd` is a *system* unit and the stop was a
   fire-and-forget spawn, so it silently did nothing and synapd kept the VRAM. Now
   uses `sudo -n` with a dedicated `/etc/sudoers.d/synapd-gamemode`.
-- Stopping `synapd` **also killed `synnet`**, which has `Requires=synapd`.
+- Stopping `synapd` **also killed `synnet`**, which carried `Requires=synapd`.
+  It is `Wants=` now, so `synnet` survives game mode and reconnects on its own.
 
 Per-process VRAM is visible in the [task manager](synui)
 (`Ctrl`+`Alt`+`Delete`), which reads NVML via `dlopen` — no CUDA headers needed at

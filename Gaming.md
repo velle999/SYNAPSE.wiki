@@ -412,9 +412,10 @@ Two traps worth knowing if you use Lutris or a prefix by hand:
 
 ### The AI came back and the network didn't
 
-`synnet` has a `Requires=` on `synapd`. Stopping `synapd` therefore used to stop
-`synnet` too. Fixed, but the shape is worth remembering: **check `Requires=`
-before you stop a unit.**
+`synnet` used to carry a `Requires=` on `synapd`, so stopping `synapd` stopped
+`synnet` too — and starting `synapd` again did not bring it back. It is a
+`Wants=` now. The shape is worth remembering: **check `Requires=` before you
+stop a unit**, and remember the dependency only points one way.
 
 ---
 

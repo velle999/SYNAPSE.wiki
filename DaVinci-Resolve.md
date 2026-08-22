@@ -10,10 +10,12 @@ sudo syn resolve setup          Apply the fixes: OpenCL runtime + launch environ
 syn resolve install [zip]       Build the AUR package from a downloaded zip
 syn resolve transcode <file>…   Rewrap footage the free edition can read
 syn resolve launch [args]       Run Resolve with the SynapseOS launch environment
+syn resolve gui                 The same, as a window (DaVinci Doctor)
 ```
 
 Start with `syn resolve doctor`. It is read-only and it answers, in order, every
-question people actually ask when Resolve misbehaves.
+question people actually ask when Resolve misbehaves. **DaVinci Doctor** in the
+start menu is the same thing as a window — see below.
 
 ---
 
@@ -214,9 +216,44 @@ See [The Desktop](The-Desktop) and
 
 ---
 
+## The DaVinci Doctor window
+
+Everything above as a window, for when you would rather not start from a command
+you have to already know exists. **DaVinci Doctor** in the start menu, or:
+
+```bash
+syn resolve gui
+```
+
+Drop the Blackmagic installer zip onto it, or point it at one, and it walks the
+rest: it reads the same checks `syn resolve doctor` prints, shows each as a card
+with what to do about it, and has **Re-check** and **Launch Resolve** buttons.
+
+It reads `syn resolve doctor --porcelain` — tab-separated `key`, `state`, `text`
+from the same emitter the terminal report uses, so the window and the command can
+never disagree about the state of the machine.
+
+⚠ **The steps that need root open a terminal instead of running in the window.**
+Building the AUR package and installing an OpenCL runtime mean `makepkg` and
+`pacman`, and `sudo` with no controlling terminal cannot prompt for a password —
+so doing it in-window would fail at the install step every time, minutes into a
+four-gigabyte build. The alternative, a passwordless `pacman` rule, is a hole
+rather than a convenience. So the window owns the read-only half and hands the
+rest to [syntty](Terminal), where `sudo` works and you can watch the build. Same
+split as SynapseOS Updates.
+
+It needs `quickshell`. Without it the window says so in a dialog and tells you
+to use `syn resolve doctor` in a terminal, rather than being a menu entry that
+does nothing when clicked.
+
+---
+
 ## Related
 
 - [Troubleshooting](Troubleshooting#screen-recording) — symptom-first entries for
   recordings that will not import
+- [Studio](Studio) — `synstudio`, the editor SynapseOS ships. It reads H.264
+  and AAC without any of this, so it is worth trying before a four-gigabyte
+  download
 - [Commands](Commands) — the rest of the `syn` command-line surface
 - [Gaming](Gaming) — the other place GPU drivers and OpenCL/Vulkan runtimes matter

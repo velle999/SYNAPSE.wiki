@@ -31,6 +31,7 @@ overview, see the [README](https://github.com/velle999/SYNAPSE#readme).
 | **[Files](Files)** | `synfiles` — the file manager a folder opens in: trash, undo, split view, properties |
 | **[Settings](Settings)** | `syn-settings` — displays, region, date and time, network, Bluetooth, power, kernels, default apps |
 | **[Editor](Editor)** | `syn-edit` — the modal text editor, in a terminal, a window, or a script |
+| **[Studio](Studio)** | `synstudio` — the photo darkroom and video editor: RAW develop, masks, looks, and a graded timeline |
 | **[Terminal](Terminal)** | `syntty` — the default terminal: tabs, images, prompt marks, and no GL |
 | **[Keybindings](Keybindings)** | Every `synui` shortcut |
 | **[Commands](Commands)** | The `syn*` command-line surface, and the privileged desktop actions |

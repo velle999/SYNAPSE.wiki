@@ -7,6 +7,7 @@
 - [Files](Files)
 - [Settings](Settings)
 - [Editor](Editor)
+- [Studio](Studio)
 - [Terminal](Terminal)
 - [Keybindings](Keybindings)
 - [Commands](Commands)

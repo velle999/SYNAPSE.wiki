@@ -94,6 +94,31 @@ give startup two answers.
 All of these go in `~/.config/synui/synuirc` (or `/etc/synui/synuirc`), and are
 the same values the panel above writes.
 
+### Turning all of it off
+
+If you do not want any of this, there is one press rather than a hunt:
+
+**Control panel** (`Super`+`C`) **▸ Appearance ▸ Make it all solid** — or
+`synctl dispatch solid`, or bind a key to the `solid` action.
+
+It switches window translucency off, sets Glass to Off, releases every glass pin
+and makes the bar and the dock opaque.
+
+The pins are the part worth knowing about even if you never use this row. Glass
+is a master slider and the five surfaces under it follow it — until you adjust
+one by hand, which **pins** that row so it keeps its own value. Setting Glass to
+Off after that leaves a pinned bar or dock exactly as see-through as it was, on
+a desktop whose glass control now reads Off. Switching **Sync all glass** off
+and on again releases them all; this row does it for you.
+
+⚠ Glass at Off does not by itself make the bar and dock fully opaque — the
+curve bottoms out at 0.95, so 5% of the wallpaper still shows through. That is
+why this row sets `bar_opacity` and `dock_opacity` outright, which pins both at
+1.00. `Delete` on either row hands it back to the slider.
+
+It is one-way: there is no button that puts your old numbers back. The rows
+themselves do, and `Delete` on a row restores the shipped default.
+
 ### Transparency and glass
 
 | Key | Default | Range | What it does |

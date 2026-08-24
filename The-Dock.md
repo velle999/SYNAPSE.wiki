@@ -72,10 +72,17 @@ at the **bottom**, under a rule.
 | `dock_magnify` | `on` | Icons under the pointer swell and the run slides apart to make room |
 | `dock_magnify_scale` | `1.60` | How big the one under the pointer gets (1.00–2.50) |
 | `dock_style` | `auto` `solid` `glass` | `auto` is glass on a glass theme and a tinted slab elsewhere |
-| `dock_opacity` | `0.72` | How much wallpaper shows through. `0.00` is a row of icons on the wallpaper — the icons are opaque whatever this says |
+| `dock_opacity` | `auto` | How much wallpaper shows through. **`auto` is the theme's own answer** — frosted (0.05) on the two Prisms, a 0.72 slab on the other thirteen. `0.00` is a row of icons on the wallpaper; the icons are opaque whatever this says |
 
 > **The house desktop ships `dock_radius = 64`**, which the clamp turns into a
-> capsule, at `dock_opacity = 0.05`. See [Glass](The-Desktop#glass).
+> capsule, and leaves the opacity on `auto` — which on Prism *is* 0.05.
+> See [Glass](The-Desktop#glass).
+>
+> ⚠ Until synui 467 the dock was the one surface with **no way to ask its
+> theme**: it kept its compiled `0.72` whatever was on screen, so a Prism
+> desktop came up with a see-through bar, see-through windows and a solid slab
+> of a dock. That is why the house desktop briefly had to write a glass level
+> down.
 
 ---
 

@@ -404,9 +404,8 @@ with everything else left at the compositor's defaults:
 
 ```ini
 theme            = prism
-glass_level      = 100        # bar and dock resolve to 0.05
+glass_level      = auto       # the theme's own answer — see below
 transparency     = on
-active_opacity   = 0.90       # the pair both Prisms were designed with
 bar_shape        = floating-pill
 dock_radius      = 64         # clamped to a capsule
 widget_glass     = on
@@ -415,12 +414,31 @@ scene_ink        = on
 wallpaper        = /usr/share/backgrounds/commons-st-louis-night.jpg
 ```
 
-> ⚠ **`glass_level = 100` is an explicit number, and an explicit answer survives
-> a theme switch.** Pick Gruvbox or Win95 later and it is handed Prism's glass
-> rather than the opacities that theme was tuned with. That is the cost of
-> shipping a glass desktop as the default — `auto` *is* the more solid desktop —
-> and the way out is one row: **Appearance ▸ Glass ▸ Auto** hands every surface
-> back to whatever theme is on screen.
+**`auto` is the whole point.** On Prism it resolves to the frosted 0.05 surface
+for the bar, the dock and the panels, and windows draw at the 0.90/0.84 pair the
+theme carries in its own preset. On Gruvbox, Win95 or any of the other twelve it
+resolves to whatever *that* theme was tuned with. Switch theme and the desktop
+follows, for ever, with nothing to undo.
+
+> **This shipped as `glass_level = 100` for one release, and that was a
+> workaround rather than a decision.** `auto` was not auto: a glass theme's
+> panels fell through to a tuned *ladder* where an explicit level returned an
+> absolute, and the dock had no way to ask its theme at all — so a Prism desktop
+> left on `auto` came up with a see-through bar, see-through windows and a solid
+> slab of a dock. Writing the number down was the only way to get the look the
+> theme was drawn for, at the cost of pinning that look onto every other theme.
+> Both halves are fixed in synui 467; `auto` and `glass_level = 100` now produce
+> the same desktop on Prism.
+
+The two exceptions are `bar_opacity` and `dock_opacity`, which a fresh install
+writes as `0.05`. They are **not** the glass level in disguise — the compositor
+resolves both from the theme and needs neither. The bar and the desktop widgets
+are a separate process (quickshell), and they read those keys out of
+`theme.state`, then `settings.state`, then `synuirc`. A machine that has only
+ever been *told* `theme = prism` has neither of the first two, because
+`theme.state` is written when somebody **picks** a theme. It is the same gap
+`widget_glass = on` works around, with the same way out: set them to `auto` once
+you have picked any theme from the manager.
 
 ### A clear bar
 

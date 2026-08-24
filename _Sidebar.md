@@ -11,6 +11,7 @@
 - [Terminal](Terminal)
 - [Keybindings](Keybindings)
 - [Commands](Commands)
+- [Configuration](Configuration)
 - [Nix](Nix)
 - [Gaming](Gaming)
 - [Big Screen](Big-Screen)

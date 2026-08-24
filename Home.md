@@ -51,6 +51,7 @@ overview, see the [README](https://github.com/velle999/SYNAPSE#readme).
 | Page | What it covers |
 |---|---|
 | **[The Desktop](The-Desktop)** | The two bars, the mixer, desktop widgets, desktop icons, themes and glass |
+| **[Configuration](Configuration)** | Every `synuirc` key the compositor accepts — keyboard, pointer, windows, blur, animation, effects |
 | **[The Dock](The-Dock)** | The icon row — edges, pins, the clock/apps/power cells, its right-click menu |
 | **[Bar Plugins](Bar-Plugins)** | Third-party bar widgets, in Omarchy's plugin format |
 | **[Wallpapers](Wallpapers)** | The picker, per-monitor wallpapers, Steam Workshop via `synui-wpengine` |

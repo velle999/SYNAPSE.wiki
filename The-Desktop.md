@@ -317,11 +317,12 @@ still shows, so the key never looks dead.
 stack — synui's own chrome, the bar, GTK, Qt/KDE, the terminal, and Firefox — by
 `synui-apply-theme`.
 
-**Thirteen of them:**
+**Fifteen of them:**
 
 | Theme | `theme =` in synuirc |
 |---|---|
-| SYNAPSE *(default)*, Dark | `synapse`, `dark` |
+| **SYNAPSE Prism** *(what a fresh install boots into)*, **Prism Light** | `prism`, `prism-light` |
+| SYNAPSE (neon), Dark | `synapse`, `dark` |
 | Windows XP, Windows 95 | `winxp`, `win95` |
 | **macOS 26**, **Aqua**, **Platinum** — a Mac from three eras, new in 0.2.9 | `macos26`, `aqua`, `platinum` |
 | Catppuccin Mocha, Gruvbox, Tokyo Night, Nord, Dracula, Bubblegum | `catppuccin`, `gruvbox`, `tokyonight`, `nord`, `dracula`, `bubblegum` |
@@ -333,21 +334,116 @@ lights, Platinum's racing stripes. Same precedent as XP and 95: the 95 theme
 uses `SYN_CHROME_BEVEL` chrome, which returns a shadow of 0, because a Win95
 window legitimately has no drop shadow.
 
+### SYNAPSE Prism
+
+The house theme, and the one a fresh install comes up in.
+
+**Prism has no colour of its own.** It is one dark, desaturated, near-neutral
+surface at low alpha, and **the wallpaper supplies the colour through it** —
+measured live, on every wallpaper change. That is the whole theme. A greyscale
+wallpaper has no hue to give, and Prism falls back to the house cyan and says so
+in the journal.
+
+Everything that is *not* the accent is fixed, and that is deliberate: a theme
+whose chrome colour also came off the wallpaper would be a different theme on
+every picture, and the glass would have nothing constant to be glass *against*.
+
+**Prism Light** is the same theme with the surface inverted and deliberately
+nothing else changed — the same glass, the same accent off the wallpaper. Two
+things could not simply be inverted: the fallback accent measures 1.7:1 on a
+near-white panel, so it drops four stops to the same hue at 5.0:1, and the
+surface is `#EEF1F6` rather than white so the contrast correctors have somewhere
+to work.
+
+> Dark is the default rather than light, and that is an argument about defaults
+> rather than a claim that light cannot work. Glass over an arbitrary photograph
+> is a contrast problem, and a pale glass over a white beach is a panel with no
+> edges.
+
+### Glass
+
+One slider for the whole desktop's see-through-ness, under
+**Control panel ▸ Appearance**, plus the switches around it.
+
+| Key | Values | What it does |
+|---|---|---|
+| `glass_level` | `auto` `off` `0`–`100` | How much you see through. `auto` lets the theme answer |
+| `glass_sync` | `on` (default) | Every surface below follows the slider. Change one by hand and it keeps its own until you switch this back on |
+| `glass_pinned` | `bar_opacity dock_opacity …` | The rows taken **off** the slider. Written for you when you drag a driven row |
+| `glass_legibility` | `on` (default) | A surface may raise its own alpha until its text clears AA against what is behind it. Off draws exactly what was asked, including nothing at all |
+| `scene_ink` | `on` (default) | Menus and panels ink themselves off the **window** behind them rather than the wallpaper it covers |
+| `wallpaper_accent` | `auto` `off` `on` | Take the accent off the wallpaper instead of the theme. `auto` is the two Prisms and nothing else |
+| `widget_glass` | `auto` `off` `on` | Desktop widgets take the dock's glass instead of the HUD panel |
+
+The slider drives five surfaces, each with the number that surface needs — the
+two window opacities, the terminal, the bar and the dock. They are not
+proportional to each other: the same alpha that is pleasant on a 1200px window
+makes a dense panel row unreadable.
+
+Two actions do the whole thing at once:
+
+- **Appearance ▸ Make it all solid** — glass off and windows opaque, in one
+  press. Doing it by hand was three controls and the third was invisible until
+  it bit.
+- **Appearance ▸ Make it all clear** — the mirror of it.
+
+> **The Glass slider no longer bottoms out at nothing.** At the top of the range
+> the bar and the dock land on the thinnest surface that is still a surface
+> (0.05), because the difference between 0.00 and 0.05 is not five percent of
+> anything — it is whether the surface *exists*. At 0.00 the backdrop blur has
+> nothing to mask and frosts each **glyph** instead of the strip; the legibility
+> walk has no alpha to walk from; and a strip you can see straight through is
+> one whose extent you cannot find. A genuinely clear bar is a thing to ask for
+> — the row, or *Make it all clear* — rather than something two of the three
+> glass themes handed you.
+
+### What a fresh install ships
+
+Since 0.2.9.4 a new install boots into the house desktop rather than into Prism
+with everything else left at the compositor's defaults:
+
+```ini
+theme            = prism
+glass_level      = 100        # bar and dock resolve to 0.05
+transparency     = on
+active_opacity   = 0.90       # the pair both Prisms were designed with
+bar_shape        = floating-pill
+dock_radius      = 64         # clamped to a capsule
+widget_glass     = on
+wallpaper_accent = on
+scene_ink        = on
+wallpaper        = /usr/share/backgrounds/commons-st-louis-night.jpg
+```
+
+> ⚠ **`glass_level = 100` is an explicit number, and an explicit answer survives
+> a theme switch.** Pick Gruvbox or Win95 later and it is handed Prism's glass
+> rather than the opacities that theme was tuned with. That is the cost of
+> shipping a glass desktop as the default — `auto` *is* the more solid desktop —
+> and the way out is one row: **Appearance ▸ Glass ▸ Auto** hands every surface
+> back to whatever theme is on screen.
+
 ### A clear bar
 
-`bar_opacity` is yours to set under **any** of the thirteen — it used to be the
+`bar_opacity` is yours to set under **any** of the fifteen — it used to be the
 theme's to decide, so the only way to see through the bar was to run macOS 26
 and the only way to stop was to leave it.
 
 ```ini
 # ~/.config/synui/synuirc
-bar_opacity = 0      # 0 = no background at all; `auto` = the scheme's default
+bar_opacity = 0      # 0 = no background at all; `auto` = the theme decides
+bar_shape   = full-width | rounded-ends | floating-pill
 ```
 
 With the strip gone, the bar's **ink is measured off the wallpaper** underneath,
 so the clock stays legible over a bright picture instead of being whatever the
 palette said. The dock and the desktop widgets render through the same
 compositor glass.
+
+`bar_shape` is what the bar does with the corner radius: `rounded-ends` curves
+the two corners facing the desktop, `floating-pill` also lifts it off the edge
+and insets it from both sides, closing it into a capsule. **All three are no-ops
+with the corners off** (radius 0, or a retro chrome) — it is "what shape when
+rounded", not a second switch.
 
 > Two wallpaper choices paint no picture there is anything to measure — `none`
 > (a solid colour) and `matrix` (rendered into a GPU buffer the painter never

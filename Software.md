@@ -25,11 +25,44 @@ another.
 
 | Tab | What it is | What actually installs it |
 |---|---|---|
+| **All sources** | Not a source — one search across every one of them at once | whichever source the row came from |
 | **Repositories** | Arch's `core`, `extra`, `multilib`, plus SynapseOS's own `[synapseos]` | `pacman`. Signed binaries, built by Arch or by us. |
 | **AUR** | The Arch User Repository — build *recipes*, not binaries | `makepkg`, on your machine. Opens a terminal so you can read the `PKGBUILD` first. |
 | **Flathub** | Sandboxed applications shipping their own runtimes | `flatpak`, with its own permission prompts. Installed alongside your system, not into it. |
 | **Arsenal** | ~5000 BlackArch security tools, browsable by category | `pacman`, once the BlackArch repo is enabled. |
 | **SynapseOS** | This system's own components | `syn-update`, which rebuilds them from git. See [Updating](Updating). |
+
+### Searching all of them at once
+
+**All sources** asks the repositories, BlackArch, the AUR and Flathub the same
+question and puts the answers in one list, each row badged with where it came
+from. It is the tab to reach for when you do not already know *which* source
+has the thing — which is most of the time.
+
+```bash
+synpkg search --all firefox      # the same list, on the command line
+```
+
+```
+extra/firefox 148.0-1 [installed]
+    Standalone web browser from mozilla.org
+blackarch/firefox-decrypt 1.1.1-2
+    Tool to extract passwords from Mozilla profiles
+aur/firefox-nightly 156.0a1-1 (412 votes)
+    Standalone web browser from Mozilla — nightly build
+flathub/org.mozilla.firefox  Firefox 154.0
+    Fast, Private & Safe Web Browser
+```
+
+The three single-source tabs stay, because "search only the AUR" is a real
+question and answering it out of four hundred rows from everywhere is not the
+same thing.
+
+> **Every source fails alone.** No network, no `flatpak`, no Flathub remote and
+> no BlackArch repo are all ordinary, and none of them stops the others
+> answering — the repository hits are on screen while the slow halves are still
+> working. If BlackArch is not enabled, `--all` says so rather than returning
+> nothing and letting you conclude it had nothing.
 
 **Two of these are off until you turn them on.** A source that is switched off
 looks exactly like a source with nothing in it, so `synpkg about` reports the
@@ -113,9 +146,17 @@ check broke" without parsing any output.
 ## The graphical browser
 
 **Software Manager** in the start menu, or `synpkg gui`. `synpkg gui <tab>`
-opens straight onto one tab (`updates`, `suggested`, `repo`, `aur`, `flathub`,
-`arsenal`, `system`, `about`).
+opens straight onto one tab (`updates`, `suggested`, `all`, `repo`, `aur`,
+`flathub`, `arsenal`, `system`, `about`).
 
+Every row carries its application's **icon**, or a monogram tinted by the row's
+source where there is none — most packages are not applications and have no
+icon at all, so a column that appeared for some rows and not others would read
+as icons failing to load rather than as a library not having one.
+
+- **All sources** searches every source at once, each row badged. Search-only:
+  "browse" would mean listing four repositories together, and "installed"
+  already has a page per source.
 - **Updates** is the union of all three updatable sources — repositories, AUR
   and Flathub — with each row badged, so you can see at a glance which half of
   the system is behind.

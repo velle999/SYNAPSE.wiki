@@ -24,6 +24,7 @@ Tapping **`Super`** alone opens the start menu.
 | `Super`+`Escape` | Menu |
 | `Super`+`X` | **Calculator** — a whole expression (`(1440-32)*0.8`), not a four-function chain. `pi`, `e`, `ans` and `sqrt`/`ln`/`log`/`sin`… work, `Up`/`Down` recall the tape, `Ctrl`+`C` copies the answer, `Ctrl`+`V` pastes one in. `syn-calc` is the same evaluator on the command line |
 | `Super`+`semicolon` | **Emoji picker** — type to search, `Tab` for categories, `Enter` inserts |
+| `Super`+`Shift`+`I` | **Image viewer** — also what a file manager opens a picture with |
 
 > **`Super`+`Space` is rofi**, the application launcher — it lists your installed
 > apps and starts one. **Pressing the key again while it is up closes it**, so it
@@ -71,6 +72,8 @@ rofi starts fresh on every keypress it picks the new colours up immediately.
 | `Super`+`,` / `Super`+`.` | **niri only** — pull the window into the column on its left / push it back out into its own column |
 | `Super`+`F` / `Super`+`M` / `Super`+`N` | Float / maximize / minimize |
 | `Super`+`Shift`+`N` | Restore the last minimized window |
+| `Super`+`Left` / `Super`+`Right` / `Super`+`Up` / `Super`+`Down` | **Move the window** left / right / up / down — or earlier / later in the layout |
+| `Super`+`Ctrl`+`Up` / `Super`+`Ctrl`+`Left` | **Fill the screen height / width**, and press again to put it back |
 | `Super`+`Shift`+`F` | **Fullscreen** (forces it — for games that only do "borderless") |
 | `Super`+`Shift`+`D` | Toggle window decorations (titlebar) |
 | `Super`+`Tab` | **Cycle this desktop's layout** — tiling → floating → monocle → AI → niri → spiral → cascade |

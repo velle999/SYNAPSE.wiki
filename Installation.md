@@ -266,7 +266,7 @@ Full key list and the Nix form: **[Nix → Install profiles](Nix#install-profile
 
 ## Install modes
 
-> **Everything below is in 0.2.5**, the current release. On **0.2.4 and
+> **Everything below has been in every release since 0.2.5.** On **0.2.4 and
 > earlier** the installer had **ERASE** and **ALONGSIDE** only, with an ext4
 > root and GRUB — no filesystem or bootloader choice, no snapshots, no
 > **ADVANCED** mode, and no swap of any kind.

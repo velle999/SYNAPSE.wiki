@@ -20,6 +20,8 @@
 
 **Customising it**
 - [The Desktop](The-Desktop)
+- [The Dock](The-Dock)
+- [Bar Plugins](Bar-Plugins)
 - [Wallpapers](Wallpapers)
 - [Window Effects](Window-Effects)
 - [Cursor Themes](Cursor-Themes)

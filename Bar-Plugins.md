@@ -19,11 +19,22 @@ on either desktop.
 ## Using them
 
 ```bash
+synui-plugins browse                # widgets you can install, and where from
+synui-plugins add omarchy.spacer    # install one of them
+synui-plugins add <git-url>         # install a plugin repository
 synui-plugins list                  # what is installed, and why anything is refused
 synui-plugins synapse.uptime on     # turn one on
-synui-plugins synapse.uptime toggle
+synui-plugins remove <id>           # delete one you installed
 synui-plugins scan                  # the TSV the bar reads
 ```
+
+`add` takes a catalogue id or a git URL. A catalogue id is **one widget out of a
+repository that holds many**, so it is a partial + sparse checkout of that path
+rather than a clone of somebody's whole desktop — and the repository's `LICENSE`
+comes with it.
+
+> `remove` only deletes out of `~/.config/synui/plugins`. The other two search
+> paths are Omarchy's and the package's — turn those off instead.
 
 ```
   synapse.uptime          off  How long this machine has been up
@@ -100,34 +111,51 @@ commented, shipped off, and the thing to copy.
 
 ---
 
-## What SynapseOS cannot host
+## Running Omarchy's own widgets
 
-**An arbitrary Omarchy widget will not run here**, and `synui-plugins` says so
-by name rather than leaving an empty space on the bar.
+Their widgets root at `BarWidget`, import `qs.Commons` for theming, and several
+import `Quickshell.Hyprland`. The first two are provided here; the third cannot
+be.
 
-Their shipped widgets root at `BarWidget` — that part is portable and is
-implemented here — but they also:
+| module | what you get |
+|---|---|
+| `qs.Ui` | `BarWidget` (a widget that reports something) and `WidgetButton` (one you can click) |
+| `qs.Commons` | `Style`, `Color`, `Util` — the same names, over **SynapseOS's own theme** |
 
-- **`import qs.Commons`**, Omarchy's own singletons. `Style.qml` alone is 23 KB
-  of API; reproducing it would be reimplementing their desktop.
-- **`import Quickshell.Hyprland`**, which talks to Hyprland's IPC socket. synui
-  is its own wlroots compositor and there is nothing to shim.
+Of the eight bar widgets Omarchy ships:
 
-Both are refused **before** the bar sees them, and `synui-plugins <id> on`
-refuses too — a state file claiming a plugin is enabled with nothing on screen
-is the failure the whole check exists to prevent.
+| | |
+|---|---|
+| Spacer, Active window, Indicators, Microphone, System update | **run** |
+| Keyboard layout, Workspaces | refused — `Quickshell.Hyprland` talks to a compositor socket synui does not have |
+| Tray | needs a `PopupCard` this desktop does not implement (and synui has its own tray) |
 
-> The check is asked of the **filesystem**: quickshell resolves `import qs.Foo`
-> to `<shell root>/Foo`, so `qs.Ui` passes because it is genuinely provided
-> (it is where `BarWidget` lives) and anything else fails because it genuinely
-> is not.
+```bash
+synui-plugins browse                # what you can install
+synui-plugins add omarchy.spacer    # one widget, straight out of their repo
+```
 
-Anything that gets past that is loaded in its own `Loader`, so a syntax error or
-a type that will not resolve costs that one widget rather than the bar — which
-is the thing you would use to fix it. The failure is logged with the plugin's
-id.
+> **`qs.Commons` is a shim, not a copy, and that is a design decision rather
+> than a licence one.** Omarchy is MIT, so vendoring their 23 KB `Style.qml`
+> would be perfectly legal — and it carries *their* spacing scale, *their* font
+> tokens and *their* palette, so a widget would come out looking like a piece of
+> Omarchy sitting on SynapseOS. What a widget actually asks `Style` is "how big
+> is body text here", which this desktop already answers. Same names, synui's
+> answers — so an Omarchy widget picks up your font, your spacing and your ink.
 
----
+### What is still refused
+
+Refusals happen **before** the bar sees the plugin, with the import named, and
+`synui-plugins <id> on` refuses too — a state file claiming a plugin is enabled
+with nothing on screen is the failure the whole check exists to prevent.
+
+The check asks the **filesystem**: quickshell resolves `import qs.Foo` to
+`<shell root>/Foo`, so `qs.Commons` became hostable the moment the shim existed,
+with no rule to edit.
+
+Anything that gets past it is loaded in its own `Loader`, so a syntax error or a
+type that will not resolve costs that one widget rather than the bar. The
+failure is logged with the plugin's id.
 
 ## See also
 

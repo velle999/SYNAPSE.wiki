@@ -467,6 +467,40 @@ rounded", not a second switch.
 > (a solid colour) and `matrix` (rendered into a GPU buffer the painter never
 > sees). The bar keeps a solid strip on those rather than guessing.
 
+### RGB lighting
+
+The desktop already decides one colour per wallpaper — synui measures the
+picture and the bar, the dock and the icons wear it. **`syn-rgb`** carries the
+same colour out to whatever [OpenRGB](https://openrgb.org/) can see: the RAM,
+the board, the keyboard.
+
+```bash
+syn-rgb on                # follow the wallpaper's accent
+syn-rgb colour 8B00FF     # or pin one
+syn-rgb follow theme      # or follow the theme instead of the picture
+syn-rgb status            # what it thinks, and whether openrgb is there
+syn-rgb dark              # lights off — a different thing from `off`
+```
+
+Control panel ▸ Appearance ▸ **RGB lights** is the same switch.
+
+It is a bridge and nothing more: read the colour this desktop already chose,
+hand it to OpenRGB, get out of the way.
+
+> **The watching is systemd's.** A path unit fires when the measured palette
+> changes, so there is no daemon, nothing polling, and nothing running at all
+> between one wallpaper and the next.
+
+`openrgb` is an **optional dependency** — a desktop with nothing in it that
+glows should not pull in a lighting daemon — and `syn-rgb` names the missing
+package rather than failing silently. A **fresh install has this on**; an
+existing machine keeps it off until asked, because hardware currently doing what
+its owner asked is not something an upgrade may take over.
+
+> A greyscale wallpaper is an *answer*, not a failure: there is no hue to
+> follow, so the lights keep the last colour they were given rather than
+> snapping to something invented.
+
 ### Text size
 
 Family **and** scale, desktop-wide, under **Control panel ▸ Appearance**. Both

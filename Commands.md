@@ -75,7 +75,7 @@ there is one format and one place a setting can be wrong.
 | `synui-sound` | Event sounds — `<event> on\|off`, `test`, `theme`, `sound`, `volume`, `install`, `remove`. See **[Sound Themes](Sound-Themes)** | `Super`+`S` |
 | `synui-cursor` | Cursor themes — `list`, `current`, `install`, `build`, `set`. See **[Cursor Themes](Cursor-Themes)** | `Super`+`Shift`+`P` |
 | `synui-widgets` | Desktop widgets — `<widget> on\|off\|toggle`, `all off`. See **[The Desktop](The-Desktop#desktop-widgets)** | `Super`+`Shift`+`A` |
-| `synui-plugins` | Third-party bar widgets, in Omarchy's plugin format — `list`, `scan`, `<id> on\|off\|toggle`. See **[Bar Plugins](Bar-Plugins)** | |
+| `synui-plugins` | Third-party bar widgets, in Omarchy's plugin format — `browse` what you can install, `add <id\|git-url>`, `<id> on\|off\|toggle`, `remove`, `list` (which says why anything is refused), `scan`. `tui` in the terminal, `gui` in a window. See **[Bar Plugins](Bar-Plugins)** | |
 | `syn-rgb` | The wallpaper's accent on RGB hardware — `on`, `off`, `status`, `devices`, `colour RRGGBB`, `follow accent\|theme\|fixed`, `brightness`, `dark`. Needs `openrgb` | |
 | `synui-apply-theme` | Apply a theme across synui, the bar, GTK, Qt/KDE, the terminals (`syntty`, and `kitty`/`foot` where present) and Firefox | `Super`+`T` |
 | `synui-apply-font` | The desktop-wide text setting — `--size` and `--scale`, written to `font.state` and applied to every window in the suite | Control panel ▸ Appearance |

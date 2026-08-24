@@ -18,6 +18,10 @@ on either desktop.
 
 ## Using them
 
+**Bar Plugins** in the start menu, or `synui-plugins gui` — browse, install and
+turn widgets on in a window. `synui-plugins tui` is the same list in the
+terminal with arrow keys. And the command line:
+
 ```bash
 synui-plugins browse                # widgets you can install, and where from
 synui-plugins add omarchy.spacer    # install one of them
@@ -25,7 +29,9 @@ synui-plugins add <git-url>         # install a plugin repository
 synui-plugins list                  # what is installed, and why anything is refused
 synui-plugins synapse.uptime on     # turn one on
 synui-plugins remove <id>           # delete one you installed
-synui-plugins scan                  # the TSV the bar reads
+synui-plugins tui                   # …in the terminal
+synui-plugins gui                   # …in a window
+synui-plugins scan                  # the TSV the window and the bar read
 ```
 
 `add` takes a catalogue id or a git URL. A catalogue id is **one widget out of a

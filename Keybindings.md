@@ -17,8 +17,8 @@ Tapping **`Super`** alone opens the start menu.
 | `Super`+`/` | **Shortcut palette** — every binding on this page, searchable |
 | `Super`+`C` | **Control panel** — every shortcut plus the settings |
 | `Super`+`Return` | Open a terminal — **[`syntty`](Terminal)** since synui 0.1.0-359 |
-| `Super`+`Space` | **Application launcher** ([rofi](https://github.com/davatorium/rofi)) |
-| `Super`+`=` | Command bar |
+| `Super`+`Space` | **Command bar** — `synsh` intents and output capture |
+| `Super`+`=` | **Application launcher** ([rofi](https://github.com/davatorium/rofi)) |
 | `Super`+`Backspace` | **Ask the AI** |
 | `Super`+`A` | Neural activity overlay (live `synapd` feed) |
 | `Super`+`Escape` | Menu |
@@ -26,7 +26,11 @@ Tapping **`Super`** alone opens the start menu.
 | `Super`+`semicolon` | **Emoji picker** — type to search, `Tab` for categories, `Enter` inserts |
 | `Super`+`Shift`+`I` | **Image viewer** — also what a file manager opens a picture with |
 
-> **`Super`+`Space` is rofi**, the application launcher — it lists your installed
+> **`Super`+`Space` is the command bar** — the one that takes `synsh` intents and
+> shows command output. It sits next to `Super`+`Backspace` so the two AI popups
+> are side by side on the keyboard.
+>
+> **`Super`+`=` is rofi**, the application launcher — it lists your installed
 > apps and starts one. **Pressing the key again while it is up closes it**, so it
 > behaves like the panels below it. Clicking away does not dismiss it, because
 > rofi's Wayland backend cannot see clicks outside its own surface; `Escape`
@@ -39,16 +43,17 @@ Tapping **`Super`** alone opens the start menu.
 > what you want from the terminal bind — the second press should give you a
 > second terminal.
 >
-> The **command bar** (the one that takes synsh intents and shows command
-> output) used to be here and is now `Super`+`=`, next to `Super`+`Backspace`
-> so the two AI popups sit side by side on the keyboard.
+> **Want them the other way round?** They are ordinary binds with one owner —
+> swap them in the shortcut palette (`Super`+`/`, then `F2` on each), or with two
+> `bind =` lines in `synuirc`. A bind on a combo that already has one replaces
+> it, so the swap is two lines.
 >
-> **Want them the other way round?** Control panel (`Super`+`C`) ▸ **Desktop** ▸
-> **Super+Space opens** flips the pair — whichever one you pick gets
-> `Super`+`Space`, the other gets `Super`+`=`. `super_space = launcher` or
-> `super_space = cmdbar` in `synuirc` is the same switch. If you rebind either
-> key yourself with a `bind =` line, the setting leaves both alone and your bind
-> wins.
+> ⛔ There used to be a **Super+Space opens** row in the control panel, and a
+> `super_space = launcher|cmdbar` key to go with it. Both are gone as of synui
+> 0.1.0-338: they were a *second* place a keybinding was declared and they beat
+> the first, re-seating the pair at the end of every config load — so a chord you
+> moved in the palette was put back at the next login. The key is still parsed,
+> only to log that it is ignored.
 
 rofi follows the desktop theme — a theme switch rewrites its palette, and since
 rofi starts fresh on every keypress it picks the new colours up immediately.

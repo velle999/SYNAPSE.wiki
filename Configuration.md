@@ -146,11 +146,21 @@ The desktop-wide glass slider and its switches are on
 
 `desktop_icons`, `desktop_icon_arrange` (`name` `type` `date` `size`),
 `welcome_at_startup`, `start_overlay`, `cat` + `cat_breed`,
-`widget_clock_face` (`minimal` `classic` `roman` `neon`), `notif_dnd`,
-`theme` (one of the fifteen), and `ui_font`.
+`widget_clock_face` (`minimal` `classic` `roman` `neon`), `notif_dnd`
+and `theme` (one of the fifteen).
 
-> ⚠ `ui_font` is the **compositor's own panels**. The desktop-wide font is
-> `font.state`, which every SynapseOS app reads — this is not that.
+> **The font is one setting, and it is not in this file.** Family, point size
+> and text scale live in `~/.config/synui/font.state`, which the compositor,
+> the bar, synfiles, syn-settings, syn-disks, syn-update, syn-arsenal and
+> synpkg all read. Set it from the font picker, from Control panel ▸
+> **Appearance**, or with `synui-apply-font`; whichever you use, the whole
+> desktop moves together.
+>
+> ⛔ `ui_font =` was synui's own copy of the family and is **obsolete and
+> ignored** as of 0.1.0-472 — it logs a line saying so. It was a second place
+> the font was declared, and it won at the next config load, so a font changed
+> from any other window in the suite moved every application and left the
+> compositor's own dock, panels and window titles on the old face.
 
 ## CRT effects
 

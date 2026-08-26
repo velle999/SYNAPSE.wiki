@@ -148,6 +148,7 @@ Bare keys, no modifier — they are dedicated keys and nothing else claims them.
 |---|---|
 | `XF86AudioRaiseVolume` / `LowerVolume` / `Mute` | Volume, with an OSD |
 | `XF86MonBrightnessUp` / `Down` | Backlight |
+| `XF86Display` | Cycle `display_mode` — extend / duplicate / built-in off. The laptop key with the two monitors on it (`Fn`+`F7` on a ThinkPad) |
 
 > Bare-key binds matter for hardware like USB volume knobs, which report plain
 > `KEY_VOLUMEUP`/`KEY_VOLUMEDOWN`/`KEY_MUTE` with no modifier held. Before synui

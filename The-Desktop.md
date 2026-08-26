@@ -576,6 +576,15 @@ crop and calls it mirroring.
 gives a laptop its own screen back rather than leaving a machine with nothing
 lit and no way to say so.
 
+So "switch the laptop panel off and use the television" is a mode you set
+once, not something to redo at each plug-in: `external` is remembered, and the
+hotplug re-run is what applies it to whatever you plug in next and takes it
+back off when you unplug. On a laptop the **display key** (`XF86Display` —
+`Fn`+`F7` on a ThinkPad) cycles the three, which is the one way in that does
+not make you open a menu on the screen you are trying to switch off. The
+control panel's *Display ▸ Screens* row and `synctl dispatch display_mode
+[name]` are the other two.
+
 > **A disabled output stays in the compositor's layout.** wlroots' "which screen
 > is at this point" answers for a dark screen as readily as a lit one, so saved
 > window geometry kept re-homing windows onto a blanked laptop panel — the
@@ -736,6 +745,15 @@ Two bugs are baked into the current design as guard rails:
    that has just mapped is not floating yet, so nothing ever restored. The
    floating state is persisted alongside the box (`floating=`) for exactly this
    reason.
+
+> **The table answers a question about *opening* a window, and only that.** Its
+> coordinates are absolute, so an entry names a **monitor** as much as a
+> position — and the entry is written when the app last *closed*. Leaving
+> fullscreen used to consult it, which on a laptop plugged into a television
+> meant un-fullscreening a video threw the window back onto the built-in panel,
+> because that is where the browser had last been shut down. A window coming out
+> of fullscreen now goes back to the box, and the screen, it had before it went
+> in — nothing is looked up.
 
 ---
 

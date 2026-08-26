@@ -50,6 +50,8 @@ did, and a `synuirc` line is a thing you set up.
 | Key | Values | |
 |---|---|---|
 | `accel_speed` | `-1.0`–`1.0` | 0 is the driver's own |
+| `accel_profile` | `default` `flat` `adaptive` | the acceleration **curve** — not the same question as the speed above |
+| `pointer_smoothing` | `0`–`10` | steadies a shaky or noisy pointer; 0 is off |
 | `natural_scroll` | `on` `off` | unset follows the device default |
 | `left_handed` | `on` `off` | swaps the buttons |
 | `tap` | `on` `off` | tap-to-click |
@@ -63,6 +65,27 @@ did, and a `synuirc` line is a thing you set up.
 > `focus_mode`: **Click** — only a click focuses. **Sloppy** and **Strict** both
 > follow the pointer; over the *desktop*, Strict drops focus and Sloppy keeps the
 > last window.
+
+> `accel_profile` vs `accel_speed`: **adaptive** moves the cursor further the
+> faster your hand goes, so one movement can be precise and the next can cross
+> the screen; **flat** is a constant 1:1, which is what a game wants; **default**
+> leaves whatever libinput picked for the device (for an ordinary mouse, already
+> adaptive). `accel_speed` only *scales* whichever curve is in use — turning the
+> speed up never turns acceleration on, and turning it down never turns it off.
+> A device that supports only one curve ignores the request rather than
+> half-applying it.
+
+> `pointer_smoothing` is synui's own; libinput has no smoothing to ask for. It
+> averages the cursor's path over the last few reports, for a pointer that will
+> not hold still — a low-DPI or worn sensor whose counts rattle, a cheap wireless
+> mouse, an unsteady hand. **A smoothed movement arrives late, never short:**
+> every delta is paid out eventually and a settle timer applies the remainder one
+> frame after the reports stop, so the pointer still lands exactly where you put
+> it. The cost is latency in proportion — 2–4 takes the wobble out without the
+> cursor feeling detached. The number is a *time constant*, not a per-report
+> fraction, so it means the same thing on a 125 Hz office mouse and a 1000 Hz
+> gaming one. It reaches the **cursor only**: a game holding a locked pointer
+> still reads raw motion, and a tablet stays under its stylus.
 
 ## Windows
 

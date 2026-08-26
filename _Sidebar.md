@@ -2,6 +2,7 @@
 
 **Using it**
 - [Installation](Installation)
+- [Welcome Guide](Welcome-Guide)
 - [Updating](Updating)
 - [Software](Software)
 - [Files](Files)

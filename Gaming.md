@@ -2,8 +2,8 @@
 
 SynapseOS runs a 7B model as a system service, which means something has to give
 when you launch a game — the model pins around 4 GB of VRAM and a pile of worker
-threads. **Game mode** (`Super`+`G`) is that negotiation, and `synui-game-run` is
-the launcher wrapper that goes with it.
+threads. **Game mode** (`Super`+`G`) is that negotiation, and `syn game` is the launcher
+wrapper that goes with it.
 
 These solve different halves of the problem and it is worth knowing which is
 which:
@@ -11,7 +11,7 @@ which:
 | | When it applies | What it does |
 |---|---|---|
 | **Game mode** (`Super`+`G`) | a game that is **already running** | frees the GPU, holds off idle |
-| **`synui-game-run`** | at **launch** | loads the FPS overlay, CPU/GPU governor, optional gamescope |
+| **`syn game`** | at **launch** | loads the FPS overlay, CPU/GPU governor, optional gamescope |
 | **`syn-arcade`** | **any time** | shows/hides/moves the overlay, sets up controllers, wraps a low-resolution game in gamescope, and opens **[big screen mode](Big-Screen)** |
 
 The overlay has to be *loaded* at launch — you cannot inject a Vulkan layer into
@@ -164,21 +164,26 @@ substring against the app id.
 
 ---
 
-## Launching a game: `synui-game-run`
+## Launching a game: `syn game`
 
 Wraps a command in `gamemoderun` (CPU/GPU governor), MangoHud (the overlay), and
 optionally gamescope (a nesting micro-compositor for clean scaling and a frame
 cap).
 
 ```bash
-synui-game-run -- ./game.x86_64
+syn game ./game.x86_64
+syn game steam                       # one wrap covers a whole library
+syn game -- wine some-game.exe
 synui-game-run --gamescope=2560x1440@60 -- steam -gamepadui
 ```
+
+`syn game` is the front door and `synui-game-run` is the same program under its
+own name — `syn game` supplies the `--` for you.
 
 In Steam, set it as a launch option — the `%command%` form:
 
 ```
-synui-game-run -- %command%
+syn game -- %command%
 ```
 
 Flags: `--gamescope[=WxH[@R]]` · `--no-hud` · `--no-gamemode` · `--ensure-config`
@@ -191,6 +196,33 @@ ships on the ISO, `mangohud` arrives with `syn-arcade`, and `lib32-mangohud` and
 ```bash
 sudo pacman -S lib32-mangohud gamemode
 ```
+
+### ⚠ The overlay comes from the launcher, and only from the launcher
+
+**`MANGOHUD=1` is no longer exported for the session**, and that is a deliberate
+change rather than an omission. MangoHud's Vulkan manifest declares
+`enable_environment MANGOHUD=1`, so that one variable loads
+`VK_LAYER_MANGOHUD_overlay` into **every Vulkan client on the machine** — a game,
+a browser, a video player, any Qt application that touches QtMultimedia, a test
+suite. On AMD the layer segfaults the client inside its own `vkCreateDevice`
+hook; on NVIDIA it never does. So it is a crash that follows the graphics card
+rather than the program, which is exactly the kind that gets blamed on four
+different applications in turn.
+
+Nothing can inject an overlay into a process that is already running anyway, so
+the launcher is the only place it could have come from. `syn game` wraps it, and
+everything started from that wrap inherits it.
+
+If your machine has never seen the crash and you want the old behaviour:
+
+```bash
+syn game hud on              # MANGOHUD=1 back in every Vulkan client, at next login
+syn game hud off             # …and back to games only
+syn game hud                 # which it is now
+```
+
+That writes `~/.config/synapseos/mangohud.conf`; the machine's own default lives
+in `/etc/synapseos/mangohud.conf` and ships **off**.
 
 ### The overlay is hidden until you ask
 
@@ -221,8 +253,8 @@ from the two above: two things toggling one setting on one keypress would cancel
 each other out.
 
 > **`MANGOHUD=1` only hooks Vulkan.** An OpenGL game needs the *wrapper*:
-> `mangohud %command%`, or `synui-game-run`, which does it for you. This is the
-> single most common reason the overlay "doesn't work".
+> `mangohud %command%`, or `syn game`, which does it for you. This is the single
+> most common reason the overlay "doesn't work".
 
 ### Which config file the overlay actually reads
 
@@ -275,6 +307,53 @@ fails and *that process never sees a config change again* — the keys are dead 
 that game for as long as it runs, while working fine in the next one you launch.
 Your session runs `syn-arcade hud ensure` at login so this cannot happen.
 </details>
+
+---
+
+## GeForce NOW
+
+`syn-gfn` — no arguments, or the **GeForce NOW** entry in the applications menu,
+or its tile in [big screen mode](Big-Screen).
+
+```bash
+syn-gfn
+syn-gfn --list-browsers      # what it found, and which one it would use
+```
+
+**It is a launcher, and the browser is the client.** That is not a shortcut
+taken: the Electron client cannot do either of the two things a game stream is,
+and both failures are silent.
+
+- Its Wayland branch hardcodes a GL implementation Chromium 142 removed, so the
+  GPU process dies at every launch and falls back to software compositing — in
+  which its Wayland surface never repaints at the size the compositor gave it.
+  synui sends `configure(2556, 1382)`, the client answers
+  `set_window_geometry(0, 0, 2556, 1382)` and acknowledges it, and then paints
+  800×600 into the corner with the desktop showing through the rest. A stream
+  negotiated against that viewport comes back 5:4.
+- It binds `zwp_pointer_constraints_v1` and **never calls `lock_pointer`**, so
+  nothing asks the compositor to hold the cursor and it leaves the window
+  mid-game onto the next monitor.
+
+Neither is synui's doing — a compliant client driven through the same
+maximise-then-fullscreen sequence in a nested headless synui is configured to the
+exact output box and fills it, and both pointer protocols are advertised and
+answered.
+
+Every hard part of a cloud-gaming client — pointer lock, keyboard lock,
+fullscreen, H.264/HEVC decode, WebRTC — belongs to the browser engine, already
+written and already tested against this service. So `syn-gfn` runs the first
+Chromium-family browser it finds, in **a profile of its own** (never your
+browsing one), with **keyboard lock, pointer lock and automatic fullscreen
+pre-granted for the site** — the permission prompt they replace is raised while
+the page is already fullscreen with the cursor captured, where nobody can see it.
+Keyboard lock is what makes `Escape` reach the game instead of being spent
+leaving fullscreen.
+
+> **No browser is a dependency.** GeForce NOW refuses Gecko, so the browser
+> SynapseOS ships cannot run it — and dragging a second one onto the ISO for a
+> service not everybody uses is the wrong trade. If `--list-browsers` comes back
+> empty, install any Chromium-family browser and it will be found.
 
 ---
 

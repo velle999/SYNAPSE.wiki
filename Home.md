@@ -26,6 +26,7 @@ overview, see the [README](https://github.com/velle999/SYNAPSE#readme).
 | Page | What it covers |
 |---|---|
 | **[Installation](Installation)** | Boot the ISO, install to disk, try it in QEMU |
+| **[Welcome Guide](Welcome-Guide)** | `Super`+`Escape` — the six pages a new desktop opens with, and how to turn them off |
 | **[Updating](Updating)** | `syn-update` — keeping an installed system current. Not the same as a plain Arch upgrade |
 | **[Software](Software)** | `synpkg` — installing things, from the repositories, the AUR, Flathub or BlackArch |
 | **[Files](Files)** | `synfiles` — the file manager a folder opens in: trash, undo, split view, properties |
@@ -37,7 +38,7 @@ overview, see the [README](https://github.com/velle999/SYNAPSE#readme).
 | **[Commands](Commands)** | The `syn*` command-line surface, and the privileged desktop actions |
 | **[DaVinci Resolve](DaVinci-Resolve)** | Installing it, the OpenCL trap, and footage the free edition can read |
 | **[Nix](Nix)** | The optional Nix + Home Manager layer, and installing from a profile |
-| **[Gaming](Gaming)** | Game mode, `synui-game-run`, MangoHud, controllers, Proton |
+| **[Gaming](Gaming)** | Game mode, `syn game`, MangoHud, GeForce NOW, controllers, Proton |
 | **[Big Screen](Big-Screen)** | `syn-arcade` — the ten-foot interface for a television, and the music on it |
 | **[Architecture](Architecture)** | How the pieces fit and how they talk |
 | **[Secure Boot](Secure-Boot)** | Enrolling keys, Setup Mode, module signature policy |

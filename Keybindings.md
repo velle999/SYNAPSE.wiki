@@ -14,14 +14,14 @@ Tapping **`Super`** alone opens the start menu.
 | Key | Action |
 |---|---|
 | `Super` (tapped alone) | Start menu (the bar's SYNAPSE badge) |
-| `Super`+`/` | **Shortcut palette** — every binding on this page, searchable |
+| `Super`+`/` | **Shortcut palette**, and the hotkey manager — not only the bindings on this page but every action with *no* key yet, and your installed applications. `F2` on a row gives one a key or moves it; `Delete` takes it away, and the row stays so you can put it back |
 | `Super`+`C` | **Control panel** — every shortcut plus the settings |
 | `Super`+`Return` | Open a terminal — **[`syntty`](Terminal)** since synui 0.1.0-359 |
 | `Super`+`Space` | **Command bar** — `synsh` intents and output capture |
 | `Super`+`=` | **Application launcher** ([rofi](https://github.com/davatorium/rofi)) |
 | `Super`+`Backspace` | **Ask the AI** |
 | `Super`+`A` | Neural activity overlay (live `synapd` feed) |
-| `Super`+`Escape` | Menu |
+| `Super`+`Escape` | **[Welcome guide](Welcome-Guide)** — six pages on what this desktop does and which keys do it. Also `synui-welcome`, and the *Welcome Guide* entry in the applications menu |
 | `Super`+`X` | **Calculator** — a whole expression (`(1440-32)*0.8`), not a four-function chain. `pi`, `e`, `ans` and `sqrt`/`ln`/`log`/`sin`… work, `Up`/`Down` recall the tape, `Ctrl`+`C` copies the answer, `Ctrl`+`V` pastes one in. `syn-calc` is the same evaluator on the command line |
 | `Super`+`semicolon` | **Emoji picker** — type to search, `Tab` for categories, `Enter` inserts |
 | `Super`+`Shift`+`I` | **Image viewer** — also what a file manager opens a picture with |
@@ -104,12 +104,12 @@ rofi starts fresh on every keypress it picks the new colours up immediately.
 
 | Key | Action |
 |---|---|
-| `Super`+`T` | **Theme manager** — thirteen: SYNAPSE, Dark, XP, 95, **macOS 26, Aqua, Platinum**, and six riced palettes |
+| `Super`+`T` | **Theme manager** — fifteen: **Prism** and **Prism Light** (the house theme, and what a fresh install boots into), SYNAPSE, Dark, XP, 95, **macOS 26, Aqua, Platinum**, and six riced palettes |
 | `Super`+`W` / `Super`+`Shift`+`W` | **[Wallpaper picker](Wallpapers)** / reload wallpaper (`Tab` scopes it to one monitor, `m` cycles the scaling mode) |
 | `Super`+`E` | Visual effects panel (scanline / curvature / aberration / glitch / phosphor) |
 | `Super`+`Shift`+`P` | **Cursor theme picker** ("P for pointer") |
 | `Super`+`S` | **Event sounds** |
-| `Super`+`Shift`+`A` | **Desktop widgets** manager |
+| `Super`+`Shift`+`A` | **Desktop widgets** manager — visualiser, sysmon, big clock, analog clock (four faces), music, quick-launch, post-it, Tuxagotchi |
 | `Super`+`Shift`+`B` | Night light ("blue light") |
 | `Super`+`Shift`+`X` | **Crop an image** ("X for cut") — opens on your recent images from Pictures, Wallpapers and Downloads |
 

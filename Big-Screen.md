@@ -20,6 +20,11 @@ so this is a separate interface rather than a scaled one.
   first
 - **Steam Big Picture**, optionally through gamescope for a TV that is not your
   desktop's resolution
+- **GeForce NOW**, wherever `syn-gfn` is installed — see [Gaming](Gaming). It
+  takes both a pointer and a keyboard, unlike the launchers beside it: those are
+  applications with their own controller support, and this is a web page until a
+  game starts, so choosing one takes a cursor and signing in the first time takes
+  letters
 - Whatever **launchers and media players** are actually on the machine
 - A **web browser**, a **terminal** and the controller window
 - **Music** — see below
@@ -29,6 +34,29 @@ so this is a separate interface rather than a scaled one.
 
 **Nothing is listed that is not installed.** A tile you can press is a tile that
 works.
+
+### The Recent bar
+
+Across the top, newest first, capped at eight — the last things this machine
+opened.
+
+It is the **desktop's** list, not big screen mode's. That distinction is the
+whole feature: a tally of what had been launched from the television is empty for
+anybody who opens big screen mode, looks at it and goes back to the desktop,
+which is what "recently opened" plainly does not mean. `synui` keeps it at the
+one moment every launch has in common — a window turns up — so the start menu,
+the dock, the app grid, a desktop icon, the file manager and a terminal all
+count, and no launcher can forget to remember one. `synctl recent` prints it.
+
+It stores **ids** and looks each one up when the shelf is drawn, so a tile whose
+program has been removed is simply not drawn, and returns to its place if it
+comes back. The way out (`desktop`) and the machine's own switches are
+deliberately not entries — a "recently opened" row whose first item is "go back
+to the desktop" is a row nobody reads twice.
+
+It is a **bar**, first among Play/Media/Apps, rather than a shelf of its own: a
+whole row of a television for four tiles is exactly the mistake the shelf order
+was rearranged to undo.
 
 The Steam library is read the way Steam stores it, which is three questions and
 not one: `libraryfolders.vdf` for **every drive** Steam has been pointed at (a
@@ -148,7 +176,10 @@ event cannot land in a window you left open, and stick drift cannot arrive as
 held arrow keys in every text field on the machine.
 
 A keyboard and a mouse work too, mapped onto the same words: the machine that is
-a television in the evening is a desktop in the afternoon.
+a television in the evening is a desktop in the afternoon. **The wheel is one of
+them** — it is accumulated into notches and sent as `up`/`down`, so it reaches
+the shelves, the Start menu, the media buttons and the on-screen keyboard without
+any of them knowing a wheel exists.
 
 **The one exception is a browser**, which takes pointer events and cannot be
 driven with words. So while one is on screen:

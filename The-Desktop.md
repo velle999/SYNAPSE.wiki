@@ -123,9 +123,10 @@ pale bar.
 
 ## Desktop widgets
 
-Four optional widgets: an audio **visualiser**, a **system monitor**, a **big
-clock**, and a **quick-launch** strip. They sit on the `Bottom` layer — wallpaper
-under them, any window over them.
+Nine optional widgets: an audio **visualiser**, a **system monitor**, a **big
+clock**, an **analog clock**, a **music** card, a **quick-launch** strip, a
+**post-it** note, a **pizza**, and **Tux**. They sit on the `Bottom` layer —
+wallpaper under them, any window over them.
 
 **All off by default**, and `~/.config/synui/widgets.state` does not exist until
 one is switched on. Decoration must not appear on an upgrade nobody asked for.
@@ -146,7 +147,23 @@ synui-widgets all off             turn everything off
 synui-widgets toggle              group flip (all off if any is on, else all on)
 ```
 
-Widgets: `visualizer` `sysmon` `clock` `launcher`.
+Widgets: `visualizer` `sysmon` `clock` `analog` `music` `launcher` `postit`
+`pizza` `tux`. `synui-widgets home <widget>` puts a dragged one back where it
+started.
+
+**The analog clock has four faces** — `minimal` (four strokes and six dots),
+`classic` (a full railway dial), `roman` (XII … IIII, the numerals real dials
+use) and `neon` (an accent glow ring with bloomed hands). Set it at Control panel
+▸ Desktop ▸ *Analog clock face*, and resize the widget by its corner.
+
+> It is deliberately **not** click-to-cycle. Taking clicks would make it
+> `interactive`, and a widget that takes clicks is one the desktop right-click
+> menu cannot be opened *through* — a price the quick-launch strip and the
+> post-it pay on purpose, and a clock has no business paying.
+
+**The music card** picks a source and starts the music rather than only reporting
+what is already playing, draws a YouTube playlist's tracks by name, and fetches
+their cover art.
 
 The visualiser needs **cava** (an optdepend); without it the widget stays dark
 however the state file is set.
@@ -501,13 +518,25 @@ its owner asked is not something an upgrade may take over.
 > follow, so the lights keep the last colour they were given rather than
 > snapping to something invented.
 
-### Text size
+### Text
 
 Family **and** scale, desktop-wide, under **Control panel ▸ Appearance**. Both
 live in `font.state`, which `synui`, `synfiles`, `syntty` and the rest of the
 suite all read — there is deliberately no second copy in `synuirc`. Leaving a
 font row **applies** it; closing the panel is "I am done", not "I changed my
 mind".
+
+> There *was* a second copy — `ui_font` in `synuirc`, which the compositor
+> applied to everything it drew itself. So a font changed from any other window
+> in the suite moved every application on the desktop and left the dock, the
+> control panel, the notifications and the window titles on the previous face
+> until the next login. It is retired: one setting, one file, every window.
+
+**Fifteen families ship with every install** — sans, serif and mono, all OFL or
+Apache. A picker is only a setting if there is something in it, and a stock
+install used to carry Noto, DejaVu and a console face, which made "choose the
+font this desktop is drawn in" a choice between two. Studio's title lettering
+reads the same list.
 
 `synui-apply-font --size` / `--scale` is the same thing from a script.
 

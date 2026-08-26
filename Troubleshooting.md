@@ -298,13 +298,30 @@ a compositor bug.
 
 ### MangoHud never appears
 
-`MANGOHUD=1` only hooks Vulkan. OpenGL games need the wrapper:
+Two reasons, and the first is new since 0.2.9.4.
+
+**`MANGOHUD=1` is no longer exported for the session.** It used to be, and that
+one variable loaded the overlay layer into every Vulkan client on the machine —
+a browser, a video player, any Qt application that touched QtMultimedia — where
+on AMD it segfaults the client inside its own `vkCreateDevice` hook. The overlay
+comes from the launcher now:
+
+```
+syn game ./game.x86_64          # or, as a Steam launch option:
+syn game -- %command%
+```
+
+`syn game hud on` puts the old session-wide behaviour back if your machine has
+never seen that crash; `syn game hud` says which it currently is.
+
+**And `MANGOHUD=1` only ever hooked Vulkan.** OpenGL games need the wrapper
+either way:
 
 ```
 mangohud %command%
 ```
 
-in the launcher's command-line options.
+in the launcher's command-line options — which is what `syn game` does for you.
 
 ### The display panel says a monitor isn't HDR
 

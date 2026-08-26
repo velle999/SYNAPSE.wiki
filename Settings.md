@@ -31,7 +31,7 @@ prints records, the window only renders them.
 | **Power** | Sleep-critical units, sleep hooks, and the last suspend — what would stop this machine sleeping, before you find out by closing the lid |
 | **Kernel** | Every kernel on offer, which are installed, which one runs, and which one *boots*. See [Kernels](#kernels) |
 | **Apps** | The default application for each role — and **which file decided it** |
-| **System** | Identity, and where configuration actually lives |
+| **System** | The machine's name, and where configuration actually lives |
 
 ## Two rules that shape it
 
@@ -98,6 +98,7 @@ syn-settings set keymap uk               # console keymap — a different settin
 syn-settings set timezone Europe/London
 syn-settings set ntp on
 syn-settings set time-format 24          # how the desktop writes the time
+syn-settings set hostname loft           # the machine's name (see below)
 syn-settings set app browser firefox     # a .desktop name; a command for `terminal`
 syn-settings unit restart synapd         # enable|disable|start|stop|restart
 syn-settings mode DP-1 1920x1080@60      # via wlr-randr
@@ -109,6 +110,27 @@ syn-settings mode DP-1 1920x1080@60      # via wlr-randr
 
 Most writes are performed by a systemd tool that does its own polkit check;
 the binary is not setuid and ships no polkit policy of its own.
+
+## Naming the machine
+
+Every SynapseOS install answers to `synapse`. Put two of them on one network and
+Avahi renames one `synapse-2.local` — with no say in which, and no promise the
+suffix survives a reboot, so the `.local` address stops being something anybody
+can rely on. Renaming used to be a `hostnamectl` one-liner, which is to say it
+was not in the settings application at all.
+
+The identity row on the **System** pane does it, and so does the command line:
+
+```bash
+syn-settings set hostname loft
+```
+
+The write goes through `hostnamectl`, which does its **own** polkit check — the
+same design every writing row here follows, so this binary stays not-setuid with
+no policy of its own. The name is validated here first, and more narrowly than
+most values (letters, digits, hyphen and dot; no leading or trailing punctuation;
+63 characters), because a refusal here can say what was wrong with what you typed
+where systemd can only say `hostnamectl exited 1`.
 
 ## Where the settings actually live
 

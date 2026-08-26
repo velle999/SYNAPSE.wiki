@@ -320,9 +320,9 @@ syn-gfn
 syn-gfn --list-browsers      # what it found, and which one it would use
 ```
 
-**It is a launcher, and the browser is the client.** That is not a shortcut
-taken: the Electron client cannot do either of the two things a game stream is,
-and both failures are silent.
+**It is a launcher, and the browser is the client**, because the Electron client
+cannot do either of the two things a game stream is — and both failures are
+silent.
 
 - Its Wayland branch hardcodes a GL implementation Chromium 142 removed, so the
   GPU process dies at every launch and falls back to software compositing — in
@@ -350,10 +350,9 @@ the page is already fullscreen with the cursor captured, where nobody can see it
 Keyboard lock is what makes `Escape` reach the game instead of being spent
 leaving fullscreen.
 
-> **No browser is a dependency.** GeForce NOW refuses Gecko, so the browser
-> SynapseOS ships cannot run it — and dragging a second one onto the ISO for a
-> service not everybody uses is the wrong trade. If `--list-browsers` comes back
-> empty, install any Chromium-family browser and it will be found.
+> **No browser is a dependency.** GeForce NOW refuses Gecko, so Firefox cannot
+> run it. If `--list-browsers` comes back empty, install any Chromium-family
+> browser and it will be found.
 
 ---
 

@@ -48,6 +48,45 @@ hundreds of releases behind.
 
 ---
 
+## Being told, instead of remembering to look
+
+A systemd **user** timer runs `syn-update ping` — the same check, quietly, with
+the answer written to a small file instead of printed as a report — and the bar
+grows an indicator showing how many updates are waiting. Click it and the
+Updates window opens. It is invisible when the machine is current: a row that
+reads "0 updates" all day is a row nobody reads on the day it says something
+else.
+
+```bash
+syn-update ping --every 6h    # 30m, 12h, 1d, 1week — systemd's own syntax
+syn-update ping --off         # stop checking
+syn-update ping --on          # start again
+syn-update ping               # check right now
+```
+
+It is on by default, every six hours, three minutes after login and with ten
+minutes of jitter so that every SynapseOS box does not fetch on the same tick.
+
+> ⚠ **Two switches, and neither is a copy of the other.** `ping --off` stops the
+> machine *asking upstream* — that is about network traffic. Hiding the bar
+> indicator is furniture, and lives with the rest of the bar's furniture:
+> right-click the bar ▸ **Update notifier**, per monitor, beside the clock and
+> the tray. You can have the checking on and the icon hidden, or the icon shown
+> and the checking off (it keeps whatever it last saw).
+
+The interval is stored as a systemd drop-in under `~/.config/systemd/user`,
+never in the unit the package ships. `/usr/lib` belongs to the package and every
+upgrade replaces it — and this particular package is the updater, so an interval
+written there would quietly revert to six hours the next time syn-update updated
+itself.
+
+**A check that fails says so.** If the source tree is not usable — most often
+left root-owned by an older run — `ping` refuses rather than reaching for a
+password it cannot ask for under a timer, and records the refusal. The indicator
+then shows `!` and the tooltip explains, instead of showing a stale count and
+implying the machine is up to date. Run `syn-update check` once in a terminal to
+clear it.
+
 ## How it works
 
 `syn-update` clones the project's git repository to `/var/lib/synapse-src`,

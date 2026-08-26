@@ -121,6 +121,8 @@ See [The Desktop](The-Desktop), [Wallpapers](Wallpapers),
 
 | Key | Action |
 |---|---|
+| `Super`+`Ctrl`+`=` / `Super`+`Ctrl`+`-` | **Scale the whole desktop** — panels, apps and cursor together |
+| `Super`+`Ctrl`+`0` | Back to 100% |
 | `Super`+`D` | Display settings (`p` sets the **primary** output — see below; `m` cycles `display_mode`: extend / mirror / external) |
 | `Super`+`I` | Network / Wi-Fi |
 | `Super`+`B` | Bluetooth |

@@ -552,6 +552,37 @@ own page, **[Wallpapers](Wallpapers)**.
 
 ---
 
+## Scale — making the whole desktop bigger
+
+`Super`+`Ctrl`+`=` and `Super`+`Ctrl`+`-`; `Super`+`Ctrl`+`0` returns to 100%.
+Also *Control panel ▸ Display ▸ Scale everything*, and
+`synctl dispatch display_scale 1.5`.
+
+This is an **output scale** — the same control GNOME puts under Display ▸ Scale
+and macOS under Displays. The compositor's own panels, every application and the
+cursor all grow **together**, drawn at the larger size rather than magnified,
+and synui advertises `wp_fractional_scale_v1` so 125% and 150% are as sharp as
+200%. It is remembered in `outputs.conf`, so it survives a login.
+
+It applies to **every screen at once**. Growing one monitor of three has not
+made the desktop bigger — it has made the desk inconsistent and left you to find
+the other two. Per-monitor scale is `−` and `+` in `Super`+`D`, where you are
+looking at one screen on purpose.
+
+> ⚠ **This is not *Text scale*.** That setting, under Appearance, sizes the
+> words inside SynapseOS's own windows; it cannot reach a panel the compositor
+> draws itself, and it cannot reach Firefox. Both are real settings and neither
+> is the other's spelling. If you want everything bigger, you want the scale on
+> this page.
+
+**A scale that would leave the screen too small is refused, out loud.** The
+Displays panel is 990px wide and the control panel 860, both laid out in
+columns — below about 1010 logical pixels they do not clip, they put their
+values and their key legend off the screen. Those are the panels you would use
+to undo a scale you regret, so the step is refused with the reason rather than
+doing nothing. On a 2560-wide monitor that allows up to 200%; on a 1366-wide
+laptop panel, up to 125%.
+
 ## Screens
 
 `Super`+`D` is the display panel: resolution, refresh rate, arrangement, `p` to

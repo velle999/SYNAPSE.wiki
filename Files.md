@@ -215,8 +215,21 @@ panel says what it is:
 | The name | In full — the icon view elides it to the cell, and this is usually why you hovered |
 | **Type** | Its real name: *Tar archive (gzip-compressed)*, not `application/x-compressed-tar` |
 | **Modified** | When it last changed |
-| **Size** | For files. A folder gets no size line — the number `stat` reports for one is the size of the directory *entry*, not of what is in it |
+| **Size** | For a file, its size. For a **folder**, what it costs **on disk** — measured, not reported |
+| **Contents** | Folders only: what the tree holds, and in how many files |
 | **Links to** | Where a symlink points |
+
+`stat` reports the size of the directory *entry* for a folder — a few hundred
+bytes for a tree holding an ISO — so the panel runs the same walk Properties
+does and shows the answer as it climbs. It starts when the panel appears rather
+than when the pointer arrives, so crossing a grid of folders costs nothing, and
+it stops when the panel goes. A finished measurement is remembered until the
+listing is next re-read; after a copy, a delete or `F5` it is measured again,
+because a remembered one would be wrong.
+
+The **disk** figure leads because it is the one that costs you something: a
+tree of small files takes a block each and occupies far more room than it
+contains.
 
 The type's name is **shared-mime-info's own**, read from the same database
 every other file manager on the machine reads, so a file is called the same
@@ -235,7 +248,8 @@ would be a strobe. Scrolling or clicking takes it down.
 over `synfiles info`, so the dialog and the command show the same list by
 construction — name, type, mime type and its human name, size, permissions,
 owner, the three timestamps, link target, and **resolution** for images and
-video.
+video. For a folder it also walks the tree and reports what it **costs on
+disk**, with what it contains beside it.
 
 ```bash
 synfiles info photo.jpg

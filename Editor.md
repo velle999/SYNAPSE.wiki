@@ -97,10 +97,39 @@ operation with the engine's own undo — the window holds no text, no selection
 and no undo stack of its own, which is why an edit made with the mouse and an
 edit made by a script cannot come to mean different things.
 
-Also here: a scrollbar you can drag, a right-click menu, a document list, and a
-task-list panel for `- [ ] ` lines. Scrolling moves the caret first and the view
-second — an editor whose view can drift away from its cursor is an editor that
-types in the wrong place.
+### The document list
+
+Down the left, full height, with a header of its own. Every open document is a
+row carrying its **name** and the **folder** it is in — which is what tells
+`config.json` in one project from `config.json` in another — with the current
+one marked by an accent bar, an amber dot for unsaved changes, and an `✕` on
+hover to close it.
+
+Closing something with unsaved changes **asks** rather than refusing: *save and
+close*, *discard*, or *cancel*. If the write then fails — a read-only file, a
+full disk — it says so and keeps the document open, rather than closing it or
+reporting the wrong problem.
+
+Drag the panel's right edge to size it. The width is written down, so a panel
+sized once stays sized; the **Documents** button in the toolbar hides it
+altogether. Closing the last document is not offered — that is what the
+window's own close button is for.
+
+```bash
+syn-edit config set treewidth 300     # the same width, typed
+syn-edit config set tree false        # start with the panel hidden
+```
+
+> A setting changed with a **button or a drag** in the window is written down.
+> A `:set` **typed** at the command line is not — that is vim's, and vim's
+> answer is "this session".
+
+### The rest of it
+
+A scrollbar you can drag, a right-click menu, tabs above the text, and a
+task-list panel for `- [ ] ` lines. Scrolling moves the caret first and the
+view second — an editor whose view can drift away from its cursor is an editor
+that types in the wrong place.
 
 > Vim keys are the *terminal* editor's. The window does not take them: `Ctrl`+`V`
 > pastes here rather than starting a block selection, and `Escape` drops the

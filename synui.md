@@ -61,8 +61,8 @@ See [The Desktop](The-Desktop#the-mixer).
 ### Look
 
 **Themes** (`Super`+`T`) — SYNAPSE / Dark / XP / 95 plus six riced palettes,
-applied across synui's own chrome, the bar, GTK, Qt/KDE, the terminal (`kitty`,
-and `foot` where present) and Firefox.
+applied across synui's own chrome, the bar, GTK, Qt/KDE, the terminals
+(`syntty`, and `kitty`/`foot` where present) and Firefox.
 
 **Window effects** — glass, backdrop blur, rounded corners, drop shadows with a
 `shadow_spread` knob, an optional `glass_halo` ring, and `clip_csd_margin` for

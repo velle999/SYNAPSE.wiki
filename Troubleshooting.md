@@ -476,8 +476,10 @@ synui-ai-backend cpu
 ### `Super`+`Return` opens a terminal I do not recognise
 
 That is **`syntty`**, SynapseOS's own, and it has been the default since synui
-0.1.0-359 — see **[Terminal](Terminal)**. `kitty` and `foot` are both still
-installable; to go back, put `terminal = kitty` in `~/.config/synui/synuirc`.
+0.1.0-359 — see **[Terminal](Terminal)**. `foot` ships alongside it as the
+rescue terminal. `kitty` is **not installed any more** (syn-install 0.1.0-100):
+`synpkg install kitty` puts it back, and `terminal = kitty` in
+`~/.config/synui/synuirc` then makes it the one `Super`+`Return` opens.
 
 ### Pressing `Ctrl`+`D` in a terminal opens another terminal
 

@@ -165,10 +165,23 @@ works here.
 
 ## What happened to kitty
 
-It is still packaged, still installable, and still works. Nothing in SynapseOS
-opens it any more — the last three call sites pinned to it (System Status,
-Update System, and syn-update's Install button) moved across when `--hold`
-landed — so `synpkg remove kitty` succeeds, which it did not before.
+**It is not installed any more.** From syn-install 0.1.0-100 it is off the base
+set and off the ISO: a fresh box was getting three terminals and opening one of
+them, and kitty was 65 MiB of the three that nothing opens and no fresh
+`synuirc` names. On the live image it was worse than dead weight — kitty needs a
+working OpenGL context, which is the one thing a rescue disk cannot count on.
+
+It is still packaged, still works, and is one command away:
+
+```bash
+synpkg install kitty
+```
+
+Everything that used to reach for it still names it. Every terminal fallback
+chain in the system reads `syntty || kitty || foot || …`, and the installer
+still writes `~/.config/kitty/kitty.conf` in the SynapseOS palette — so a kitty
+you add lands looking like the rest of the desktop, and **a machine installed
+before this keeps behaving exactly as it did.**
 
 A `synuirc` written between synui 215 and 358 still names `terminal = kitty`,
 and that is treated as a real choice rather than overwritten. To move:
@@ -178,7 +191,14 @@ and that is treated as a real choice rather than overwritten. To move:
 terminal = syntty
 ```
 
-`foot` is still on the image too, as the CPU-rendered fallback.
+## What ships instead: two, and the second one earns it
+
+`syntty` is the default. `foot` is the rescue — and the reason it is there
+changed when kitty left. It used to be "kitty needs OpenGL and foot does not",
+which stopped being the point the day syntty became the default, because syntty
+links no GL either. What `foot` is now is a **second implementation**: 793 KiB
+of somebody else's code, so a bug that stops `syntty` opening still leaves a way
+to get a prompt and fix it.
 
 ---
 

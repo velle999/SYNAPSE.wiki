@@ -302,6 +302,13 @@ lock_background      = desktop     # or black, or image
 lock_dim             = 55          # percent
 lock_blur            = 16          # pixels
 lock_accent          = #00e5ff     # naming one stops it following the theme
+
+lock_media           = on          # now playing, with ⏮ ⏯ ⏭
+lock_weather         = off         # ⚠ the only part of this screen that uses
+                                   #   the network
+lock_weather_unit    = auto        # auto reads the locale; or c / f
+lock_layout          = auto        # the keyboard-layout chip; auto = only when
+                                   #   xkb_layout names more than one
 ```
 
 The saver is the **fifth idle stage**, so the power panel arms it: with power
@@ -319,6 +326,54 @@ the same wallpapers `Super`+`W` browses.
 A pick in the panel writes `~/.config/synui/saver.state`, which overrides those
 keys the way `wallpaper.state` does; delete it to hand control back to
 `synuirc`.
+
+### What else is on that screen
+
+Three things sit on the lock panel besides the clock, and because the login
+screen *is* the lock screen, all three are on the login screen too.
+
+**Now playing** — title, artist, and ⏮ ⏯ ⏭, read over MPRIS from the same
+player the bar's media module and `playerctl` talk to. Click the buttons, or use
+the media keys on your keyboard: they reach the player while the screen is
+locked instead of typing invisible characters into the password field. Nothing
+is drawn when nothing is playing. `lock_media = off` removes it.
+
+**The weather** is **off** until you ask for it — it is the one thing here that
+goes to the network. On, it asks Open-Meteo (no account, no key) every twenty
+minutes and caches the answer, so a lock screen shows a temperature in its first
+frame; with no network it keeps showing the last reading, dimmed and labelled
+with its age rather than pretending to be current.
+
+There is **one location on this machine** and it is not set in `synuirc`. It is
+the file every weather widget here already reads:
+
+```bash
+omarchy-weather-location --set "Oslo" 59.9139,10.7522
+omarchy-weather-location                      # what it is now
+omarchy-weather-location --clear              # back to IP detection
+```
+
+**The keyboard-layout chip**, top right. This one is a fix rather than a
+feature:
+
+> A password typed in the wrong layout is rejected **exactly like a wrong
+> password**, and nothing on the login screen could say which had happened.
+> Worse, the login screen only ever had the *system* layout — so a password
+> needing your second layout could not be typed there at all.
+
+`xkb_layout = us,no` gives you two. Click the chip, or press `Super`+`Space`, to
+walk them; it appears on its own only when there is more than one to choose
+between. On the desktop the same walk is `synctl layout next`, or a bind:
+
+```ini
+xkb_layout = us,no
+bind = super+shift+space kbd_layout next   # ⚠ not layout_cycle — that tiles
+```
+
+Your session **publishes** your layouts for the login screen the same way it
+publishes the lock wallpaper: the greeter runs as another account and can read
+neither your config nor your home. A brand-new install therefore logs in once on
+the system layout before the login screen knows about the second one.
 
 ### Do Not Disturb
 

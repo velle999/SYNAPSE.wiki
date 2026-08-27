@@ -128,6 +128,7 @@ See [The Desktop](The-Desktop), [Wallpapers](Wallpapers),
 | `Super`+`B` | Bluetooth |
 | `Super`+`P` | Power saving panel |
 | `Super`+`L` | Lock screen |
+| `Super`+`Space` *(on the lock/login screen only)* | Walk the **keyboard layouts**. Compositor binds are off while locked, so this chord means only this there. Clicking the chip does the same. On the desktop it is `synctl layout next` or a `kbd_layout` bind |
 | `Super`+`Z` | **Screensaver and lock-screen appearance** — five modes, off by default. `Up`/`Down` picks a row, `Left`/`Right` changes it, `p` previews, `s` saves |
 | `Super`+`G` | [Game mode](Gaming) |
 | `Super`+`V` | Clipboard history |

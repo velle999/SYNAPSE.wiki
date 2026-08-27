@@ -33,7 +33,7 @@ did, and a `synuirc` line is a thing you set up.
 
 | Key | Values | |
 |---|---|---|
-| `xkb_layout` | `us` | The layout **synui** uses |
+| `xkb_layout` | `us` | The layout **synui** uses. A **comma-separated list** (`us,no`) is a keyboard with more than one: the lock and login screens grow a chip saying which is typing (`Super`+`Space`, or click it), and on the desktop it is `synctl layout next` or a `kbd_layout` bind. See [The Desktop](The-Desktop#what-else-is-on-that-screen) |
 | `xkb_variant` | `colemak` | |
 | `xkb_model` | `pc105` | |
 | `xkb_options` | `ctrl:nocaps` | Comma-separated |
@@ -152,6 +152,12 @@ The desktop-wide glass slider and its switches are on
 
 `lock_background` (`wallpaper` `colour` `blur`), `lock_blur` (0–64), `lock_dim`
 (0–100 %), `lock_accent`.
+
+`lock_media` (`on` `off` — now playing, with ⏮ ⏯ ⏭), `lock_weather`
+(**off** by default: the only part of that screen that uses the network; the
+place is `omarchy-weather-location`, not a key here), `lock_weather_unit`
+(`auto` `c` `f`), `lock_layout` (`auto` `on` `off` — the keyboard-layout chip;
+`auto` shows it only when `xkb_layout` names more than one).
 
 `screensaver` (`on` `off`), `screensaver_timeout` (idle seconds),
 `screensaver_interval` (5–600 s per slide), `screensaver_dir`,

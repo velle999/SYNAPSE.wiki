@@ -205,12 +205,37 @@ Three rules it follows:
 
 ---
 
+## Hovering over something
+
+Rest the pointer on a file or a folder, in the list or in the icon view, and a
+panel says what it is:
+
+| Line | What it says |
+|---|---|
+| The name | In full — the icon view elides it to the cell, and this is usually why you hovered |
+| **Type** | Its real name: *Tar archive (gzip-compressed)*, not `application/x-compressed-tar` |
+| **Modified** | When it last changed |
+| **Size** | For files. A folder gets no size line — the number `stat` reports for one is the size of the directory *entry*, not of what is in it |
+| **Links to** | Where a symlink points |
+
+The type's name is **shared-mime-info's own**, read from the same database
+every other file manager on the machine reads, so a file is called the same
+thing here as it is anywhere else. It travels on the listing row, so hovering
+costs nothing — no lookup happens when the pointer arrives.
+
+The panel waits half a second before it appears. Crossing a grid of icons to
+reach something else brushes a dozen of them on the way, and a panel on each
+would be a strobe. Scrolling or clicking takes it down.
+
+---
+
 ## Properties
 
 `Alt`+`Enter`, or **Properties…** in the right-click menu. The panel is a view
 over `synfiles info`, so the dialog and the command show the same list by
-construction — name, type, mime type, size, permissions, owner, the three
-timestamps, link target, and **resolution** for images and video.
+construction — name, type, mime type and its human name, size, permissions,
+owner, the three timestamps, link target, and **resolution** for images and
+video.
 
 ```bash
 synfiles info photo.jpg

@@ -1,9 +1,11 @@
 # Editor
 
-`syn-edit` is SynapseOS's text editor. It is **one modal engine** behind three
-front ends — a terminal editor, a graphical window, and a scripting mode with no
-terminal at all — so the same keystroke means the same thing whichever one you
-are using.
+`syn-edit` is SynapseOS's text editor. It is **one engine** behind three front
+ends — a terminal editor, a graphical window, and a scripting mode with no
+terminal at all — so an edit means the same thing whichever one you are using.
+
+The engine is **modal**, and so is the terminal editor. **The window is not**:
+it stays in insert and takes the keys every other program on the desktop takes.
 
 | Front-end | Command |
 |---|---|
@@ -15,7 +17,7 @@ It depends on nothing but libc.
 
 ---
 
-## It is modal
+## The terminal editor is modal
 
 Press **`i`** to start typing, **`Escape`** to stop, **`:w`** to write and
 **`:q`** to quit — vim's arrangement, because it is the one a text editor on a
@@ -26,6 +28,9 @@ If you have never used a modal editor: the keys do different things depending on
 which mode you are in. In *normal* mode `d` deletes and `i` starts inserting; in
 *insert* mode they type a `d` and an `i`. `Escape` always takes you back to
 normal mode, and `:q!` always leaves without saving.
+
+This is the terminal editor and the scripting mode. The window works the other
+way round — see [In the window](#in-the-window).
 
 ## Syntax highlighting
 
@@ -71,11 +76,35 @@ syn-edit ex -c '%s/\v(foo|bar)/baz/g'  -w app.c   # very-magic alternation
 
 ## In the window
 
-The window is the same engine with a mouse: a scrollbar you can drag,
-click-and-drag to select, `Shift`+arrows to extend a selection, and a right-click
-menu. Scrolling moves the caret first and the view second — a modal editor whose
-view can drift away from its cursor is a modal editor that types in the wrong
-place.
+**The window is not modal.** It is always ready to type, and the keys are the
+ones every other program on the desktop uses:
+
+| Key | What it does |
+|---|---|
+| `Ctrl`+`C` / `Ctrl`+`X` / `Ctrl`+`V` | Copy, cut, paste. The desktop clipboard, and the whole line when nothing is selected |
+| `Ctrl`+`Z` / `Ctrl`+`Shift`+`Z` | Undo, redo. `Ctrl`+`Y` redoes as well |
+| `Ctrl`+`A` | Select all |
+| `Ctrl`+`F` / `Ctrl`+`R` | Find, replace |
+| `Ctrl`+`S` / `Ctrl`+`O` / `Ctrl`+`N` | Save, open, new |
+| `Shift`+arrows | Extend the selection |
+| Click and drag, double click | Select, and select a word |
+| `Escape` | Drop the selection |
+| `Insert` | Overwrite instead of inserting |
+
+Typing with something selected replaces it, and **Backspace at the start of a
+line joins it onto the one above**. Every one of those is the engine's own
+operation with the engine's own undo — the window holds no text, no selection
+and no undo stack of its own, which is why an edit made with the mouse and an
+edit made by a script cannot come to mean different things.
+
+Also here: a scrollbar you can drag, a right-click menu, a document list, and a
+task-list panel for `- [ ] ` lines. Scrolling moves the caret first and the view
+second — an editor whose view can drift away from its cursor is an editor that
+types in the wrong place.
+
+> Vim keys are the *terminal* editor's. The window does not take them: `Ctrl`+`V`
+> pastes here rather than starting a block selection, and `Escape` drops the
+> selection rather than leaving insert.
 
 ## Settings
 

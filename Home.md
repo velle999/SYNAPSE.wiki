@@ -31,7 +31,7 @@ overview, see the [README](https://github.com/velle999/SYNAPSE#readme).
 | **[Software](Software)** | `synpkg` — installing things, from the repositories, the AUR, Flathub or BlackArch |
 | **[Files](Files)** | `synfiles` — the file manager a folder opens in: trash, undo, split view, properties |
 | **[Settings](Settings)** | `syn-settings` — displays, region, date and time, network, Bluetooth, power, kernels, default apps |
-| **[Editor](Editor)** | `syn-edit` — the modal text editor, in a terminal, a window, or a script |
+| **[Editor](Editor)** | `syn-edit` — the text editor: a modal one in a terminal, an ordinary one in a window, and a scriptable one with neither |
 | **[Studio](Studio)** | `synstudio` — the photo darkroom and video editor: RAW develop, masks, looks, and a graded timeline |
 | **[Terminal](Terminal)** | `syntty` — the default terminal: tabs, images, prompt marks, and no GL |
 | **[Keybindings](Keybindings)** | Every `synui` shortcut |

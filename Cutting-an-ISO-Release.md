@@ -37,8 +37,22 @@ push a tree that does not build.
 git status --short --untracked=all -- synui synapd synguard synsh synnet synapse_kmod
 ```
 
-**2. Bump `iso_version`** in `archiso/profiledef.sh` — **and nothing else**. Do
-**not** touch `SYNAPSEOS_VERSION` in `build.sh`; see
+**2. Bump the version.** `iso_version` in `archiso/profiledef.sh` is what the
+ISO's filename is built from — but the version is also written into the **boot
+menu text** in five more files, and nothing checks that they agree. Miss one and
+the image boots to a menu naming the previous release:
+
+```bash
+cd archiso
+sed -i 's/0\.2\.9\.4/0.2.9.5/g' profiledef.sh grub/grub.cfg grub/loopback.cfg \
+    syslinux/archiso_head.cfg syslinux/archiso_pxe-linux.cfg syslinux/archiso_sys-linux.cfg
+grep -rn '0\.2\.9\.4' --include='*.sh' --include='*.cfg' . | grep -v '^./work/'
+```
+
+The `grep` should print nothing. (`work/` is the previous build's tree and is
+regenerated.)
+
+Do **not** touch `SYNAPSEOS_VERSION` in `build.sh`; see
 [the version model](Building-and-Packaging#the-version-model-read-this-before-you-bump-anything).
 Bump the `pkgrel` of any component whose code changed.
 
@@ -46,8 +60,17 @@ Bump the `pkgrel` of any component whose code changed.
 mkarchiso):
 
 ```bash
-sudo ./archiso/build.sh --no-clean
+SYNAPSE_SIGNING_KEY=<fingerprint> sudo -E ./archiso/build.sh --no-clean --sign
 ```
+
+**`sudo -E`, not plain `sudo`** — the build needs root for mkarchiso, and
+without `-E` the environment does not survive into it, so `SYNAPSE_SIGNING_KEY`
+is unset and the signing step fails at the very end of a 30-minute build. The
+key's passphrase is prompted for there too, so this is not unattended.
+
+See [Signing a release](Cutting-an-ISO-Release#signing) below for the key
+itself. Building without `--sign` is fine for a test image; `publish-release.sh`
+warns rather than refuses.
 
 | Flag | Effect |
 |---|---|
@@ -91,6 +114,41 @@ it.**
 
 This splits the image into 1900 MiB `.part*` files and runs `gh release create
 v<ver>`. Recent ISOs are ~6.5 GB → 4 parts.
+
+It uploads `<iso>.asc` alongside them when the build was signed, and **verifies
+that signature before publishing** — a signature that does not check out stops
+the release rather than shipping. With no `.asc` it prints a loud warning and
+publishes anyway, because a test build is a legitimate thing to release.
+
+## Signing
+
+Releases from **0.2.9.5** carry a detached GPG signature. The checksum published
+in the same release proves the download is not corrupt and nothing more:
+whatever could alter the ISO could alter the checksum beside it. The signature
+is the part that says who built it, and the **public key is published on
+soslinux.org** rather than in the release, so the two reach people by different
+roads.
+
+The signing key is a **dedicated release key** — not a personal identity, so it
+can be rotated or revoked without touching anything else, and a compromised
+build host costs the release key rather than your name.
+
+```bash
+gpg --quick-generate-key "SynapseOS Release Signing <releases@soslinux.org>" \
+    ed25519 sign 3y
+gpg --list-secret-keys --keyid-format=long          # the fingerprint
+gpg --armor --export <fingerprint> > synapseos-release-key.asc
+```
+
+Give it a passphrase; keep the revocation certificate gpg writes to
+`~/.gnupg/openpgp-revocs.d/` somewhere that is not the build machine. The
+exported public half belongs in the website repo as
+`public/synapseos-release-key.asc`, with its fingerprint on the download page.
+
+`build.sh` signs as the **invoking** user rather than as root — the build runs
+under sudo and root's keyring holds no release key — and names the key
+explicitly, because `gpg --detach-sign` with no `-u` signs with whatever secret
+key comes first.
 
 ---
 

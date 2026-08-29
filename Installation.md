@@ -92,6 +92,35 @@ PowerShell compare them for you — it prints `True` when the join is good:
 (`Get-FileHash` prints uppercase hex where `sha256sum` writes lowercase — same
 bytes, which is what the `.ToUpper()` is for.)
 
+### Check who built it
+
+The checksum proves the download is not corrupt. It does not prove where the
+image came from — it sits in the same GitHub release as the ISO, so anything
+that could alter one could alter the other. The signature answers that, and the
+key is served from **soslinux.org** rather than from the release, so the two
+arrive by different roads.
+
+```bash
+curl -O https://soslinux.org/synapseos-release-key.asc
+gpg --import synapseos-release-key.asc
+
+gpg --verify SynapseOS-<ver>-x86_64.iso.asc SynapseOS-<ver>-x86_64.iso
+```
+
+A good signature names the key it matched; check that fingerprint against:
+
+```
+6548 9EF5 C20D 0BD9 4211  472B ED33 6DB7 952B 609E
+```
+
+GnuPG also says the key is *not certified with a trusted signature*. That is
+expected and is not a failure — it means you have not told GnuPG you trust this
+key, only that the signature matches it. Comparing the fingerprint is what
+closes that gap.
+
+Releases from **0.2.9.5** onward are signed; earlier ones are not. On Windows,
+[Gpg4win](https://gpg4win.org/) gives you the same three commands in PowerShell.
+
 **3. Write it to the stick.** Any of these work:
 
 | Tool | What to do | Notes |

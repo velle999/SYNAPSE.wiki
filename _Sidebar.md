@@ -7,6 +7,7 @@
 - [Software](Software)
 - [Files](Files)
 - [Settings](Settings)
+- [Calendar](Calendar)
 - [Editor](Editor)
 - [Studio](Studio)
 - [Terminal](Terminal)

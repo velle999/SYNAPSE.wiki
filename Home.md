@@ -73,7 +73,7 @@ overview, see the [README](https://github.com/velle999/SYNAPSE#readme).
 
 | Page | What it covers |
 |---|---|
-| **[Vibe](Vibe)** | Local AI coding assistant — an agentic tool-calling loop on `synapd`'s model |
+| **[Vibe](Vibe)** | The desktop assistant — a chat window and a terminal REPL, with the run of the desktop |
 | **[Chibi](Chibi)** | Voice companion with a security-sentinel aspect over `synguard`'s feed |
 | **[TEPRIS](Tepris)** | The bundled block game |
 | **[Nexus P2P](Nexus-Chat)** | Peer-to-peer chat |

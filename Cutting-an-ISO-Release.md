@@ -208,7 +208,7 @@ The default CPU build is already the right one for QEMU — and for release.
 
 | Version | Date | Notes |
 |---|---|---|
-| *(unreleased)* | — | wlroots 0.20 / scenefx 0.5 port, glass halo + `shadow_spread` + CSD clipping, HDR-from-EDID, desktop icon persistence, **event sounds**, the widget manager. Effects **off** by default |
+| *(unreleased)* | — | wlroots 0.20 / scenefx 0.5 port, glass halo + `shadow_spread` + CSD clipping, **HDR10 output**, desktop icon persistence, **event sounds**, the widget manager. Effects **off** by default |
 | **0.1.9** | 2026-07-24 | The desktop release: **quickshell bar replaces waybar**, start button and menu move into it, desktop widgets, **cursor theme manager**, six riced themes, LUKS2 full-disk encryption + `syn-crypt`, per-app window geometry |
 | 0.1.8 | 2026-07-19 | AMD/Vulkan + glass. Portable Vulkan llama.cpp backend, dual-boot install, scenefx glass migration, theme manager |
 | 0.1.7 | 2026-07-18 | Greeter, clock/calendar panel, Software Manager, Samsung M2020W driver |

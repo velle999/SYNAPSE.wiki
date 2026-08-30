@@ -123,7 +123,7 @@ See [The Desktop](The-Desktop), [Wallpapers](Wallpapers),
 |---|---|
 | `Super`+`Ctrl`+`=` / `Super`+`Ctrl`+`-` | **Scale the whole desktop** — panels, apps and cursor together |
 | `Super`+`Ctrl`+`0` | Back to 100% |
-| `Super`+`D` | Display settings (`p` sets the **primary** output — see below; `m` cycles `display_mode`: extend / mirror / external) |
+| `Super`+`D` | Display settings (`p` sets the **primary** output — see below; `m` cycles `display_mode`: extend / mirror / external; `d` 10-bit colour, `Shift`+`D` **HDR10 output**, `[` `]` SDR white) |
 | `Super`+`I` | Network / Wi-Fi |
 | `Super`+`B` | Bluetooth |
 | `Super`+`P` | Power saving panel |

@@ -678,6 +678,54 @@ control panel's *Display ▸ Screens* row and `synctl dispatch display_mode
 > removed from the layout now, and the windows on it are swept to a surviving
 > screen, the same way an unplugged monitor's are.
 
+### HDR
+
+`Shift`+`D` in the display panel drives the selected monitor in **HDR10**, on a
+monitor and a mode that will take it. The column beside each screen says which
+will:
+
+| Column | What it means |
+|---|---|
+| **HDR10 ON** | this screen is being driven in HDR right now |
+| **HDR10** | it can be, and is not |
+| **HDR10 (—)** | the panel advertises HDR, and this cable or refresh rate will not carry it |
+| *(blank)* | an SDR panel |
+
+`[` and `]` move the **SDR white level**, 203 cd/m² by default. HDR measures
+brightness in real units rather than as a fraction of what a panel can do, so
+the desktop has to be told where its white goes. It is not a brightness control:
+it decides only where ordinary windows sit inside an HDR signal, which is what
+makes the desktop look right beside an HDR video instead of washed out next to
+it. 203 is the broadcast reference level and a sensible place to start; move it
+if white looks dim or glaring against HDR content.
+
+Both the mode and the level are remembered per monitor, in `outputs.conf`, and
+restored at the next login only if that connector still accepts them.
+
+From a script:
+
+```bash
+synctl hdr                        # what every screen will accept
+synctl hdr on  DP-3               # drive it in HDR10
+synctl hdr off DP-3
+synctl hdr white DP-3 250         # cd/m², 80–600
+```
+
+Turning it on can fail — a cable, a refresh rate, or a monitor that will not
+carry the signal — and it answers with an error rather than a setting that
+quietly did nothing.
+
+**What is driven is the signal.** The display is told it is receiving HDR10 and
+the desktop is mapped into it correctly, with 10-bit colour switched on
+alongside so dark gradients do not band. The desktop itself is still composited
+in 8-bit sRGB, so an HDR video does not gain highlights it did not have — that
+needs colour management inside the renderer and is not here. On a monitor that
+will only accept a BT.2020 container, colours run wide; the line under the
+monitor list says so when that is what happened.
+
+Night light works on a screen in HDR, and warms it by the same amount as the
+screen next to it.
+
 ### Screen audio
 
 `hdmi_audio = auto` moves audio to a screen that can take it — on by default

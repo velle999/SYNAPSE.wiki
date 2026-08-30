@@ -326,8 +326,42 @@ in the launcher's command-line options — which is what `syn game` does for you
 ### The display panel says a monitor isn't HDR
 
 It reads the monitor's EDID rather than the plane's bit depth, so a 10-bit
-monitor that is not actually HDR is reported honestly. Full HDR10 output is not
-implemented yet.
+monitor that is not actually HDR is reported honestly. Plenty of 10-bit panels
+are not HDR panels.
+
+### HDR10 is greyed out on a monitor that says it is HDR
+
+The column shows **HDR10 (—)** when the panel advertises HDR over a link that
+will not carry it. `synctl hdr` says which part was refused:
+
+```
+DP-3  pq=yes bt2020=yes image_description=yes … pq_lut=yes sdr=yes capable=yes
+```
+
+`image_description` is whether the display can be told it is receiving HDR10,
+`pq_lut` whether the desktop can be mapped into it, and `sdr` whether it can be
+taken back out again — a monitor that fails the last one is never offered the
+mode, because a mode you cannot switch off is worse than one you never had.
+
+The usual cause is bandwidth: HDR10 also asks for 10-bit colour, and a
+DisplayPort link with the headroom for that at 1440p120 may not have it at
+4K144. Try a lower refresh rate, or a cable rated for the mode you are in.
+
+### The desktop looks over-saturated in HDR
+
+The colours are being stretched across a wider gamut than they were drawn for.
+This happens on a monitor that will only accept a BT.2020 container: the
+transfer curve is mapped in the display hardware and the primaries cannot be,
+so reds and greens run wide. The detail line under the monitor list says so when
+it is what happened. Switch HDR off with `Shift`+`D` if you would rather have
+correct colour than correct brightness.
+
+### The desktop looks washed out or blinding next to HDR video
+
+Move the SDR white level with `[` and `]` in the display panel, or
+`synctl hdr white <output> <cd/m²>`. It sets where an ordinary white window
+lands on HDR's absolute scale; 203 is the broadcast reference and the default,
+and the useful range is roughly 150–300 depending on the panel and the room.
 
 ---
 

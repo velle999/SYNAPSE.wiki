@@ -321,21 +321,34 @@ anything about the compositor.
 
 ## HDR and 10-bit
 
-The display panel tells an **HDR** monitor from a merely 10-bit one by reading
-the **EDID**, not by asking the plane. Every 10-bit plane used to be labelled
-"HDR-ready", which is wrong: plenty of 10-bit panels are not HDR at all.
+They are two different things and the panel keeps them apart. **10-bit colour**
+(`d`) is how many shades the link carries; **HDR10** (`Shift`+`D`) is a
+different signal entirely. Every 10-bit plane used to be labelled "HDR-ready",
+which is wrong: plenty of 10-bit panels are not HDR at all. What a monitor *is*
+comes from its EDID; whether it can be *driven* is asked of the connector.
 
-Real HDR10 output is **blocked on scenefx**, and scenefx is a fork of wlroots'
-scene graph — so the work is not "wait for wlroots", it is "port or patch the
-fork". `wp_color_management_v1` is exported as of the 0.20 port.
+**HDR10 output ships** — see [Screens](The-Desktop#hdr) for the controls. It is
+the signal, not the rendering: the display is told it is receiving HDR10 and the
+desktop is mapped into it, while the compositor still draws in 8-bit sRGB. An
+HDR video does not gain highlights it did not have.
 
-Two things the night-light work established, which apply to anything touching
-output colour:
+That last part is what is still blocked on scenefx, and scenefx is a fork of
+wlroots' scene graph — so the work is not "wait for wlroots", it is "port or
+patch the fork". `wp_color_management_v1` is exported as of the 0.20 port.
 
-- **Night light goes on the output *state*.** Setting it anywhere else is
-  ignored while window effects are on.
-- **A NULL gamma LUT must be *committed*, or it never turns off.** The witness is
-  `modetest`'s `GAMMA_LUT` property, not the compositor's own log.
+Three things about output colour, which anything touching it runs into:
+
+- **Colour goes on the output *state*.** Handed to the scene it is ignored while
+  window effects are on — scenefx's renderer declares that it does not do output
+  colour transforms, and then silently drops the field.
+- **A NULL transform must be *committed*, or it never turns off.** The witness
+  is `modetest`'s `GAMMA_LUT` property, not the compositor's own log. The same
+  is true of the HDR image description: a screen put into HDR has to be
+  explicitly told it is back to sRGB.
+- **There is one colour slot per screen.** Night light and HDR cannot both hold
+  it, so in HDR the warmth is folded into the HDR curve rather than applied
+  beside it — which is why a screen in HDR still goes warm at night, and by the
+  same amount as the screen next to it.
 
 ---
 

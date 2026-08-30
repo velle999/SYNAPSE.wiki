@@ -85,8 +85,10 @@ curve. See [The Desktop → Animations](The-Desktop#animations).
 ### Hardware
 
 **Display** (`Super`+`D`) — per-output mode, position, scale, 10-bit colour, and
-**HDR detected from the EDID** rather than from the plane's bit depth. Monitor
-grid with aligned columns; night light is part of the output state.
+**HDR10 output** (`Shift`+`D`) with an SDR white level (`[` `]`). What a monitor
+*is* comes from the EDID rather than from the plane's bit depth; whether it can
+be *driven* in HDR is asked of the connector. Monitor grid with aligned columns;
+night light and the HDR curve share the output state's single colour transform.
 
 **Power** (`Super`+`P`) — compositor-native dim, blank, lock and suspend, which
 retired `swayidle` entirely. Includes **media idle-inhibit**: it will not blank

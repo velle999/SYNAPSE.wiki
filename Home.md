@@ -36,6 +36,7 @@ overview, see the [README](https://github.com/velle999/SYNAPSE#readme).
 | **[Studio](Studio)** | `synstudio` — the photo darkroom and video editor: RAW develop, masks, looks, and a graded timeline |
 | **[Terminal](Terminal)** | `syntty` — the default terminal: tabs, images, prompt marks, and no GL |
 | **[Keybindings](Keybindings)** | Every `synui` shortcut |
+| **[Speech and dictation](syn-speak)** | `syn-speak` — the desktop out loud: the focused window announced, the selection read, and speech typed back |
 | **[Commands](Commands)** | The `syn*` command-line surface, and the privileged desktop actions |
 | **[DaVinci Resolve](DaVinci-Resolve)** | Installing it, the OpenCL trap, and footage the free edition can read |
 | **[Nix](Nix)** | The optional Nix + Home Manager layer, and installing from a profile |

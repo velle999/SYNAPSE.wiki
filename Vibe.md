@@ -29,7 +29,7 @@ confirmations.
 | `vibe gui` | the chat window |
 | `vibe provider [name]` | show or set the backend — `synapd`, `ollama`, `llama_cpp`, `anthropic`, `openai` |
 | `vibe key [provider]` | where each API key lives; `vibe key anthropic` prompts, `- ` reads stdin, `--forget` removes it |
-| `vibe voice` | read answers aloud, and take dictation |
+| `vibe voice` | read answers aloud, and take dictation — also what the [screen reader](syn-speak) speaks through, so the desktop has one voice |
 | `vibe wake on\|off` | listen for its name |
 | `vibe intents [line]` | what it answers directly, without a model — and which rule claims a line |
 

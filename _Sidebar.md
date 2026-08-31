@@ -12,6 +12,7 @@
 - [Studio](Studio)
 - [Terminal](Terminal)
 - [Keybindings](Keybindings)
+- [Speech and dictation](syn-speak)
 - [Commands](Commands)
 - [Configuration](Configuration)
 - [Nix](Nix)

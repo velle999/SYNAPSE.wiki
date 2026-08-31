@@ -148,10 +148,14 @@ See [The Desktop](The-Desktop), [Wallpapers](Wallpapers),
 > reader talking over you has to be stoppable with the key you just pressed, not
 > by remembering a different one.
 >
-> All three spawn `syn-speak` and [`vibe`](Vibe) rather than doing the talking
-> themselves — the speech stack lives there, and a compositor that grew its own
-> would be a third voice on the machine. On a box without them the key spawns a
-> command that is not there, which costs a log line and nothing else.
+> All three spawn [`syn-speak`](syn-speak) and [`vibe`](Vibe) rather than doing
+> the talking themselves — the speech stack lives there, and a compositor that
+> grew its own would be a third voice on the machine. On a box without them the
+> key spawns a command that is not there, which costs a log line and nothing
+> else.
+>
+> The voices, the rate, what to install where nothing speaks, and why this is an
+> announcer rather than a full screen reader: [Speech and dictation](syn-speak).
 
 > **`Super`+`T` used to be the task manager.** It is the theme manager now — the
 > task manager had two binds and needed one, and `Ctrl`+`Alt`+`Delete` is the one

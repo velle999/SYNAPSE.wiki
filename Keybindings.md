@@ -132,11 +132,26 @@ See [The Desktop](The-Desktop), [Wallpapers](Wallpapers),
 | `Super`+`Z` | **Screensaver and lock-screen appearance** — five modes, off by default. `Up`/`Down` picks a row, `Left`/`Right` changes it, `p` previews, `s` saves |
 | `Super`+`G` | [Game mode](Gaming) |
 | `Super`+`V` | Clipboard history |
+| `Super`+`Shift`+`U` | **Screen reader** — announce the focused window as focus moves, and press again to stop (`syn-speak toggle`). Also Control panel ▸ Sound ▸ *Screen reader* |
+| `Super`+`U` | Read whatever is **highlighted right now**, once (`syn-speak selection`) |
+| `Super`+`Shift`+`V` | **Dictate** — listen once, and type what you said where the cursor is (`vibe voice type`). V for voice; `Super`+`V` above is the clipboard |
 | `Super`+`R` | News feed (R for RSS — `Super`+`N` is minimize) |
 | `Super`+`Shift`+`R` | Start / stop screen recording |
 | `Super`+`Shift`+`M` | Do not disturb — no toasts, no chimes (its own confirmation still shows, so the key never looks dead) |
 | `Ctrl`+`Alt`+`Delete` | Task manager (processes, CPU/RAM/GPU) |
 | `Super`+`Shift`+`C` | Cat mode 🐈 |
+
+> **The three speech keys are the reason they are keys at all.** A screen
+> reader that can only be started from a terminal is not one — the person who
+> needs it is the person who cannot read the terminal to start it. And
+> `Super`+`Shift`+`U` **toggles** rather than having an off chord of its own: a
+> reader talking over you has to be stoppable with the key you just pressed, not
+> by remembering a different one.
+>
+> All three spawn `syn-speak` and [`vibe`](Vibe) rather than doing the talking
+> themselves — the speech stack lives there, and a compositor that grew its own
+> would be a third voice on the machine. On a box without them the key spawns a
+> command that is not there, which costs a log line and nothing else.
 
 > **`Super`+`T` used to be the task manager.** It is the theme manager now — the
 > task manager had two binds and needed one, and `Ctrl`+`Alt`+`Delete` is the one

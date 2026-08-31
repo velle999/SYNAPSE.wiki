@@ -46,7 +46,11 @@ GNOME instead of synui and the setting still has to be reachable:
   [vibe](Vibe)'s wake word, and it holds a microphone open — the bar shows a
   microphone icon while it does).
 - **[syn-settings](Settings) ▸ Speech** — the same two switches, plus the speech
-  rate, the volume, the wake words, and which engines this box actually has.
+  rate, the volume, the wake words, which engines this box actually has, and the
+  two **units** behind the switches: `syn-speak.service` (the announcer) and
+  `vibe-wake.service` (the listener). That last pair is the row to read when a
+  switch says On and nothing happens — a switch and the thing it switches are
+  two separate facts, and this is where the second one is visible.
 
 Neither reimplements anything. They read the state files and run the commands
 below, so there is one answer to "is the reader on" and not three.
@@ -129,7 +133,8 @@ nothing measurable.
 it, not once per poll.
 
 > **If the switch says On and nothing is announced**, check
-> `systemctl --user status syn-speak.service` first. Between synui 527 and 563
+> `systemctl --user status syn-speak.service` first — or
+> [syn-settings](Settings) ▸ Speech, which shows the same thing as a row. Between synui 527 and 563
 > that unit was not in the package at all: `syn-speak on` tried to enable it,
 > the failure was swallowed on purpose (so that a machine without systemd is not
 > a broken install), and all three surfaces reported On with nothing behind

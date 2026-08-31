@@ -1,9 +1,9 @@
-# Speech — `syn-speak`
+# Speech and dictation
 
-**The desktop, out loud.** Everything on this desktop says what it has to say in
-pixels; `syn-speak` is the other channel. It announces the window that has focus
-as focus moves, reads the text you have highlighted, and speaks any line handed
-to it.
+**The desktop, out loud — `syn-speak`.** Everything on this desktop says what it
+has to say in pixels; this is the other channel. It announces the window that
+has focus as focus moves, reads the text you have highlighted, and speaks any
+line handed to it.
 
 Shipped by the `synui` package as `/usr/bin/syn-speak`.
 

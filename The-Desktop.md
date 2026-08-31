@@ -846,14 +846,42 @@ Two things animate, and each is its own setting — in the control panel under
 | `anim_window` | `off`, `fade`, `rise` (fades **and** glides up into place) | `fade` |
 | `anim_window_ms` | 0–1000 ms; `0` is off. Also times the niri strip slide | 140 |
 | `anim_rise_px` | how far a rising window travels | 24 |
-| `anim_workspace` | `off`, `fade` (cross-fade), `slide` | `fade` |
-| `anim_workspace_ms` | 0–1000 ms; a slide wants longer than a fade | 140 |
+| `anim_workspace` | `off`, `fade` (cross-fade), `slide`, `cube` | `fade` |
+| `anim_workspace_ms` | 0–1000 ms; a slide wants longer than a fade, a cube longer again | 140 |
 | `anim_curve` | `ease-out`, `linear`, `ease-in-out`, `ease-in` — shared by both | `ease-out` |
 
 **Slide** sends both desks off in the direction you switched: going to a
 higher-numbered desktop sends the old one off to the left, the way a pager
 reads. The windows keep full opacity while they go — they are leaving, not
 dissolving.
+
+**Cube** turns the whole desk about a vertical axis. The desktop you are leaving
+and the one you are arriving at are two faces of a cube meeting at a right
+angle, on black, shaded so the corner between them reads, pulled back far enough
+that the turn fits on the screen. Give it 400–600 ms; at 140 it is over before
+the eye has followed it.
+
+It is a different kind of animation from the other three and works differently.
+They move each window's frame, which the scene graph can do; a cube has to turn
+the whole picture in perspective, which it cannot. So the compositor takes the
+frame instead: it photographs the desktop being left, renders the incoming one
+live, and draws both as two surfaces through a GLES2 program of its own. Two
+consequences worth knowing:
+
+- **The CRT filter is off for the length of the turn.** Both are full-screen
+  passes over the same buffer and only one can have it. It comes back when the
+  desk lands.
+- **A driver that cannot compile the shader gets an un-animated switch**, not a
+  broken one. Every failure path in the cube ends the turn and hands the frame
+  back to the ordinary path.
+- **A rotated monitor still turns about the axis you see as vertical.** The
+  compositor renders a 90°/270° screen into a buffer that is on its side, so a
+  cube built out of buffer coordinates would roll like a drum on a portrait
+  panel; the shader works in screen coordinates instead.
+
+The turn begins and ends at exactly the picture an un-animated switch would
+draw, corner for corner, which is what lets it run on every switch rather than
+only on some of them.
 
 The curve is deliberately shared rather than per-event. Two easings on one
 desktop read as two different desktops, and the niri strip slide is on it too.
@@ -865,6 +893,38 @@ desktop read as two different desktops, and the niri strip slide is on it too.
 
 `animation_ms` still works and sets both lengths at once; it is what these two
 replaced.
+
+## Desktops and monitors
+
+There are nine desktops, on `Super`+`1`–`9`, and `Super`+`Shift`+`1`–`9` sends
+the focused window to one. What that means on a desk with more than one monitor
+is a setting: **Windows ▸ Desktops span** in the control panel, `workspace_mode`
+in `synuirc`.
+
+| Value | What a switch moves |
+|---|---|
+| `shared` *(default)* | **The whole desk.** A desktop is one virtual desktop across every monitor, the way KDE, GNOME and Windows do it: `Super`+`2` changes every screen at once |
+| `per-monitor` | **One screen.** Each monitor remembers the desktop it is showing, and the switch moves only the monitor the focus is on |
+
+What does **not** change between them is what a desktop *is*. Its window list
+still spans the desk and each window still records the monitor it sits on, so
+`Super`+`O` (move to the next monitor) and `Super`+`Shift`+`2` (move to another
+desktop) stay the two independent axes they always were. `per-monitor` only
+removes the rule that every screen has to be looking at the same one.
+
+> Two monitors showing the same desktop is a perfectly good state under
+> `per-monitor`, each drawing its own share of it. That is what keeps the keys
+> honest: the desktop you ask for is never one another screen has claimed, so
+> `Super`+`2` always does what it says instead of finding the number taken.
+
+Switching the mode back to `shared` brings the desk together again — every
+monitor returns to the desktop the focused one is on, with nothing stranded on a
+screen that is no longer showing it.
+
+**The bar follows.** Each screen's row of desktop pills highlights the desktop
+*that* screen is showing, so a split desk reads correctly at a glance, and
+clicking a pill moves the monitor whose bar you clicked — the switch acts on the
+screen the pointer is on. Both shipped bars do this.
 
 ## Per-app window geometry
 

@@ -125,14 +125,18 @@ how far the blur reaches **past** the window).
 | `anim_window` | `fade` `rise` `scale` `none` |
 | `anim_window_ms` | 0 jumps straight to the end state |
 | `anim_rise_px` | `0`–`200` — Rise only |
-| `anim_workspace` | `fade` `slide` `none` |
-| `anim_workspace_ms` | a slide wants longer than a fade |
+| `anim_workspace` | `fade` `slide` `cube` `none` |
+| `anim_workspace_ms` | a slide wants longer than a fade, a cube longer again |
 | `anim_curve` | `linear` `ease-in` `ease-out` `ease-in-out` |
 
 > **Closing is not animated, and cannot be**: the client's buffer is gone the
 > moment it unmaps, so there is nothing left to animate.
 
 ## Layout
+
+`workspace_mode` — `shared` (one desktop across every monitor; the default) or
+`per-monitor` (each screen remembers its own, and a switch moves only the
+monitor the focus is on). See [The Desktop](The-Desktop#desktops-and-monitors).
 
 `gap` (0–128), `master_factor` (share the master window takes), `float_inset`
 (0–40 % kept clear at each edge by the floating grid), `float_gap` (0–256 px

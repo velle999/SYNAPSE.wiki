@@ -86,8 +86,8 @@ rofi starts fresh on every keypress it picks the new colours up immediately.
 | `Super`+`Shift`+`T` | **Retile** — back to tiling, and put every window back in it |
 | `Super`+`Shift`+`G` | **Arrange** without leaving the layout you are on — every window you have dragged goes back where the layout wants it. On a floating desktop that is the inset grid ("G for grid"), and it is the one tidy-up that leaves a floating desktop floating |
 | `Super`+`O` / `Super`+`Shift`+`O` | Move window to next / previous monitor |
-| `Super`+`1`–`9` | Switch workspace |
-| `Super`+`Shift`+`1`–`9` | Move window to workspace |
+| `Super`+`1`–`9` | Switch workspace — the **whole desk** by default; only the focused monitor under `workspace_mode = per-monitor`, see [The Desktop](The-Desktop#desktops-and-monitors) |
+| `Super`+`Shift`+`1`–`9` | Move window to workspace — it keeps the monitor it is on |
 
 > `Super`+`J`/`K` walk **stacking order**; `Alt`+`Tab` walks **MRU**. That
 > difference is the whole reason both exist.

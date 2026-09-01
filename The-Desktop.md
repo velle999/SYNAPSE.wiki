@@ -607,6 +607,64 @@ own page, **[Wallpapers](Wallpapers)**.
 
 ---
 
+## Language
+
+The desktop draws its own words in **fourteen languages**: English, Deutsch,
+Français, Español, Português, Italiano, Nederlands, Polski, Русский, 日本語,
+中文, 한국어, हिन्दी, العربية. It follows the locale — the language chosen at
+the boot menu or by the installer — and there is nothing to configure.
+
+**820 strings, complete in all thirteen catalogs.** What speaks: the control
+panel, the dock, the desktop right-click menu, the lock screen, the
+screensaver, the power and idle panels, the CRT and filter panels, and the
+widget panel (`Super`+`Shift`+`A`).
+
+**Still English:** the bar — it is a quickshell surface with a tree of its own,
+and so are the desktop widgets it draws — and a handful of compositor panels:
+Bluetooth, the wallpaper picker, notifications, the news reader, and the
+clock's date format.
+
+> The **dock** is translated and the **bar** is not, which is worth saying
+> plainly because they sit next to each other. The dock is drawn by the
+> compositor; the bar is a separate quickshell process.
+
+### Arabic and Hindi are shaped, not just translated
+
+`synui` draws its own text through cairo rather than handing it to a toolkit,
+so it carries the layout stage itself: **HarfBuzz** for joining, mark
+positioning and Indic reordering, **FriBidi** for reading order. Arabic joins
+and runs right-to-left; Devanagari matras sit before the consonants they belong
+to; conjuncts form. Hebrew reorders the same way.
+
+Latin, Cyrillic and CJK do not go near the shaper — they need no joining and no
+reordering, so they take the same drawing path they always did and lay out
+identically to before.
+
+> Both libraries were already on the system: `harfbuzz` under `librsvg`,
+> `fribidi` under `pango` and GTK. Shaping adds nothing to the ISO.
+
+### Changing it after installing
+
+The desktop reads the locale, so this is the same row as everything else that
+follows it — **Settings ▸ Region**, or:
+
+```bash
+syn-settings set locale ar_EG.UTF-8    # log out and back in
+```
+
+Catalogs install as `.mo` files, one per language:
+
+```bash
+ls /usr/share/locale/*/LC_MESSAGES/synui.mo
+msgunfmt /usr/share/locale/ar/LC_MESSAGES/synui.mo | head   # what one holds
+```
+
+They are keyed by the English sentence rather than by an identifier, so a
+string with no translation prints the English. A partial catalog is usable, and
+no panel can ever show an identifier.
+
+---
+
 ## Scale — making the whole desktop bigger
 
 `Super`+`Ctrl`+`=` and `Super`+`Ctrl`+`-`; `Super`+`Ctrl`+`0` returns to 100%.

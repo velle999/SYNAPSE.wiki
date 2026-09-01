@@ -58,6 +58,13 @@ See [The Desktop](The-Desktop#the-mixer).
 **System tray** (SNI), **clipboard history** (`Super`+`V`), **news reader**
 (`Super`+`R`), and an **ISO mounter** that uses udisks2 and needs no root.
 
+**Fourteen languages** — the control panel, dock, desktop menu, lock screen,
+screensaver and effect panels, 820 strings, complete in all thirteen catalogs
+and following the locale. Arabic and Hindi are shaped and reordered rather than
+merely translated: synui carries HarfBuzz and FriBidi because it draws its own
+text. The bar is still English.
+See [The Desktop → Language](The-Desktop#language).
+
 ### Look
 
 **Themes** (`Super`+`T`) — SYNAPSE / Dark / XP / 95 plus six riced palettes,

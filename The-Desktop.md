@@ -598,7 +598,8 @@ reads the same list.
 `Super`+`W` is the **wallpaper picker**: built-in Synapse (static) and Matrix
 (animated GLES2 rain), a browser for `~/Pictures`, per-monitor scoping on `Tab`,
 and Steam Workshop wallpapers when that package is installed — all of it on its
-own page, **[Wallpapers](Wallpapers)**.
+own page, **[Wallpapers](Wallpapers)**. `Super`+`Ctrl`+`W` browses
+**wallhaven.cc** for more, which is off until `synui-wallhaven on`.
 
 > **`synui-apply-theme` hardcodes `$HOME`.** A nested test compositor started
 > with a scratch `XDG_CONFIG_HOME` will still re-theme the **live** desktop, so

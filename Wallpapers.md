@@ -42,6 +42,61 @@ one screen can `fill` while another `fit`s.
 
 ---
 
+## Where more come from: wallhaven.cc (`Super`+`Ctrl`+`W`)
+
+The picker lists what is already on the disk. This is a grid of what is on
+**wallhaven.cc** — the same window opens from `Super`+`Ctrl`+`W`, from the
+**Wallhaven** row at the bottom of the picker's built-ins, and from
+`synui-wallhaven` at a prompt.
+
+- **Category chips** — general, anime, people. At least one stays on: `000` is a
+  query wallhaven answers with nothing, which on screen is indistinguishable
+  from a network that did not come back.
+- **Sorting** — popular, latest, most viewed, random.
+- `←` `→` page, `1` `2` `3` toggle categories, `S` cycles the sort, `Enter` sets
+  the highlighted one, `Esc` closes.
+
+Picking one downloads it into **`~/Pictures/Wallpapers`**, which is the first
+directory the `Super`+`W` picker scans, and then sets it through the same
+`wppick_set_path()` every other pick goes through. So a wallpaper taken from
+wallhaven is an ordinary local wallpaper from then on: it is in the picker's
+list afterwards, it survives this being uninstalled, and there is one definition
+of "make this the wallpaper" rather than two.
+
+> ⛔ **Off by default.** This is the only part of the wallpaper picker that
+> leaves your machine, and the second thing in the whole desktop that talks to
+> the internet at all — the weather is the other. Nothing here resolves a name
+> until you say so:
+>
+> ```bash
+> synui-wallhaven on
+> ```
+
+⚠ **Results are `sfw` and that is not a setting.** wallhaven's other two purity
+levels need an API key, which means pasting a credential into a wallpaper picker
+and keeping it in a config file that a screenshot of the settings window would
+leak. One filter, applied, is a smaller promise and a keepable one.
+
+### The command line
+
+```bash
+synui-wallhaven search --sort=toplist --categories=101   # general + people
+synui-wallhaven search --rec                             # the table the window reads
+synui-wallhaven get <id>                                 # download only, prints the path
+synui-wallhaven set <id>                                 # …and make it the wallpaper
+synui-wallhaven on | off | status
+```
+
+⚠ **The browser is a quickshell surface, not compositor code**, for the same
+reason the welcome guide is. A grid of remote thumbnails means HTTP, JSON and
+JPEG decoding, and the compositor's event loop is the one place on the machine
+where a slow DNS lookup is a frozen desktop — `weather.c` and `news.c` each pay
+for their network with a worker thread and a stop flag wired into libcurl's
+progress callback. A QML `Image` loads an https URL by itself, asynchronously,
+with its own cache.
+
+---
+
 ## Per-monitor wallpapers
 
 `Tab` in the picker is the whole feature. With the scope on:

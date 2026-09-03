@@ -106,6 +106,7 @@ rofi starts fresh on every keypress it picks the new colours up immediately.
 |---|---|
 | `Super`+`T` | **Theme manager** — fifteen: **Prism** and **Prism Light** (the house theme, and what a fresh install boots into), SYNAPSE, Dark, XP, 95, **macOS 26, Aqua, Platinum**, and six riced palettes |
 | `Super`+`W` / `Super`+`Shift`+`W` | **[Wallpaper picker](Wallpapers)** / reload wallpaper (`Tab` scopes it to one monitor, `m` cycles the scaling mode) |
+| `Super`+`Ctrl`+`W` | Browse **[wallhaven.cc](Wallpapers#where-more-come-from-wallhavencc-superctrlw)** for a wallpaper — off until `synui-wallhaven on` |
 | `Super`+`E` | Visual effects panel (scanline / curvature / aberration / glitch / phosphor) |
 | `Super`+`Shift`+`P` | **Cursor theme picker** ("P for pointer") |
 | `Super`+`S` | **Event sounds** |

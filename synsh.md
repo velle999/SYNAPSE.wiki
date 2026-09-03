@@ -14,6 +14,32 @@ If the banner doesn't say *AI online*, `synapd` isn't reachable: check
 
 ---
 
+## Language
+
+synsh **says** everything in fourteen languages and **understands** requests in
+all fourteen whatever it is set to — the phrase tables hold every language at
+once, so somebody working in German who types `list files` out of habit still
+gets it, and accents are optional in both directions (`wie spaet ist es`,
+`que hora es`).
+
+It follows the language the image was booted in and needs no configuration.
+`syn lang` says which one; `synsh --lang de` changes it for one run, and
+`set language de` in `~/.synshrc` for good.
+
+⚠ **The catalog is compiled in, not gettext.** synsh is on the ISO and runs
+before `/usr` is necessarily complete, and a shell that cannot find its `.mo`
+files must still be able to say why it cannot. The 91 messages, the English
+text and every catalog's shape are generated from one list, so a message cannot
+exist in one place and not another, and a translation cannot slide onto the
+wrong id.
+
+⛔ **What the language changes is what it says, never what it runs.** `ls` is
+`ls` in every language and so is every exit code — `synsh --lang ja -c 'false'`
+still exits 1. The language codes it lists (`en de fr …`) are tags you type, not
+words, and stay as they are.
+
+---
+
 ## Shell features
 
 Real GNU **readline** (line editing, history), aliases, built-ins that work

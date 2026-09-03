@@ -45,9 +45,6 @@ ISO after: `sha256sum -c SynapseOS-<ver>-x86_64.iso.parts.sha256`.
 
 ### Joining and writing: Windows
 
-Whoever is installing a Linux distro is usually still on the OS they are
-leaving, so this is a supported path.
-
 **1. Join the parts.** In **Command Prompt**, in the folder you downloaded to
 (Shift+right-click the folder ▸ *Open in Terminal*, or `cd` to it):
 

@@ -81,6 +81,50 @@ synpkg arsenal enable-repo       # bootstrap BlackArch (keys, mirrors)
 
 ---
 
+## AppImages — a verb, not a sixth source
+
+```bash
+synpkg appimage install ~/Downloads/thing.AppImage
+synpkg appimage list
+synpkg appimage remove <name>
+```
+
+`install` does the mechanical work nobody gets right by hand: puts the image in
+**`~/Applications`** (the directory `appimaged` and AppImageLauncher already
+watch), makes it executable, unpacks its `.desktop` and icons, rewrites `Exec`
+to an absolute path — inside the image it reads `AppRun …`, which resolves to
+nothing outside it — and records everything it placed so `remove` is a real
+uninstall.
+
+⚠ **The menu entry is named after the window's class, not the file.** A dock pin
+keys on the `app_id`, which for an Electron AppImage is its `StartupWMClass`.
+Filed under any other name the dock cannot resolve a `.desktop` for the running
+window: it draws a generic icon, offers no **New Window**, and a pin does not
+survive a restart.
+
+⛔ **It cannot search and it cannot update, and it tells you so.** This is
+deliberately not a sixth source beside the five above, because it could not keep
+their promises:
+
+- **No index.** Flathub has an API and the AUR has one. AppImages have no
+  authoritative catalogue — AppImageHub exists and is stale — so there is
+  nothing for `synpkg search` to reach, and it does not pretend there is.
+- **No update path.** Most images carry no zsync information, so an installed
+  one is invisible to `synpkg updates` for ever. Both `install` and `list` say
+  so on the spot. Replace one by installing a newer file over the top.
+- **No signature.** `pacman` verifies packages and Flatpak has ostree signing.
+  An AppImage is a file off the internet, and `install` says that before it
+  unpacks it — which it does by *running* it, because an AppImage is unpacked by
+  its own runtime.
+
+⚠ **Nothing outside `~/Applications`, `~/.local/share/applications`,
+`~/.local/share/icons` and the manifest is touched**, and `remove` deletes only
+what the manifest records. A remover that walked the icon theme looking for
+things that *might* have come from an AppImage would delete somebody else's file
+eventually.
+
+---
+
 ## Everyday use
 
 ```bash

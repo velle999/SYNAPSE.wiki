@@ -614,19 +614,25 @@ Français, Español, Português, Italiano, Nederlands, Polski, Русский, �
 中文, 한국어, हिन्दी, العربية. It follows the locale — the language chosen at
 the boot menu or by the installer — and there is nothing to configure.
 
-**820 strings, complete in all thirteen catalogs.** What speaks: the control
+**887 strings, complete in all thirteen catalogs.** What speaks: the control
 panel, the dock, the desktop right-click menu, the lock screen, the
 screensaver, the power and idle panels, the CRT and filter panels, and the
 widget panel (`Super`+`Shift`+`A`).
 
-**Still English:** the bar — it is a quickshell surface with a tree of its own,
-and so are the desktop widgets it draws — and a handful of compositor panels:
-Bluetooth, the wallpaper picker, notifications, the news reader, and the
-clock's date format.
+**And the bar, by a different road.** quickshell ships no translator at all —
+there is no `installTranslator` anywhere in the binary — so `qsTr()` compiles,
+looks up nothing, and hands back its own argument while looking exactly like a
+marked string in review. The same `.po` files are compiled a second time into
+JSON, and a singleton reads them: **265 strings**, one catalog per language,
+installed beside the singleton so it can find its own directory.
 
-> The **dock** is translated and the **bar** is not, which is worth saying
-> plainly because they sit next to each other. The dock is drawn by the
-> compositor; the bar is a separate quickshell process.
+**Still English:** the desktop **widgets** the bar draws, and a handful of
+compositor panels — the wallpaper picker, notifications, the clock's date
+format, and most of the Bluetooth and news panels, which have their headings
+translated and little else.
+
+> Every one of those is a screen somebody can reach, which is why they are
+> listed rather than rounded up to "translated".
 
 ### Arabic and Hindi are shaped, not just translated
 

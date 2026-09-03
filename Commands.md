@@ -9,6 +9,31 @@ the desktop is allowed to run without a password.
 
 Every tool is prefixed `syn` and self-documents with `--help` (or `help`).
 
+**They speak fourteen languages.** Fifteen of them carry catalogs — the disk
+utility, the file manager, the package manager, the settings app, the editor,
+the calendar, the terminal, the media player, the vault, the cleaner, the
+sandbox, the network daemon, the arcade, the studio and the compositor — about
+4,000 strings per language, following the locale with nothing to configure.
+`synsh` keeps its own compiled-in catalog rather than using gettext, on purpose:
+it runs on the ISO before `/usr` is necessarily complete, and a shell that
+cannot find its `.mo` files must still be able to say why.
+
+> ⚠ **`--rec` output never changes language, and neither does `--help`.**
+> A record is not writing: the first row names the columns a window parses, and
+> the values are matched on — a vault is `open` or `locked`, a cleanup category
+> is `browsercache`, a firewall is `active`. The word a person reads and the
+> word in the record are two separate strings even where they are spelled the
+> same. `--help` stays English too, in every one of them: it is a manual page in
+> one block, with each line's text aligned to a flag spelling.
+>
+> The same line runs through the rest: a journal stays English because
+> `journalctl -u synnet` is what you paste into a search; `[Y/n]` stays `[Y/n]`
+> because the script compares against those letters; and an exit status is a
+> number in every language, which is why `syn-confine`'s 78 can still mean "the
+> sandbox could not be built" rather than "the command failed".
+>
+> See [The Desktop → Language](The-Desktop#language).
+
 | Command | What it does |
 |---|---|
 | `syn` | Top-level CLI — `syn status`, `syn info`, `syn model/net/guard/nix …`, `syn shell`, `syn ui`, `syn install`, and `syn game <cmd…>` to launch something with the MangoHud overlay and gamemode (`syn game hud on\|off` decides whether the overlay loads in every Vulkan client or only in what the launcher starts). See [Gaming](Gaming) |

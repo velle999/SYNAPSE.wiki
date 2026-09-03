@@ -59,10 +59,11 @@ See [The Desktop](The-Desktop#the-mixer).
 (`Super`+`R`), and an **ISO mounter** that uses udisks2 and needs no root.
 
 **Fourteen languages** — the control panel, dock, desktop menu, lock screen,
-screensaver and effect panels, 820 strings, complete in all thirteen catalogs
+screensaver and effect panels, 887 strings, complete in all thirteen catalogs
 and following the locale. Arabic and Hindi are shaped and reordered rather than
 merely translated: synui carries HarfBuzz and FriBidi because it draws its own
-text. The bar is still English.
+text. The **bar** speaks them too, through a JSON bridge rather than gettext —
+quickshell has no translator, so `qsTr()` would return its own argument.
 See [The Desktop → Language](The-Desktop#language).
 
 ### Look

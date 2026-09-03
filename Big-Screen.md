@@ -193,6 +193,57 @@ driven with words. So while one is on screen:
 
 Both stop the instant big screen mode comes back.
 
+### A television remote
+
+A Media Center remote — CEC over HDMI, or infrared through a receiver — arrives
+as ordinary key presses: the kernel's `rc-core` turns each button into a `KEY_*`
+code and xkbcommon gives it a keysym. **There is nothing to configure for the
+remote as a device.** What was missing was that several of its buttons landed on
+nothing at all.
+
+| Button | What it does |
+|---|---|
+| **Green (Media Center)** | Opens big screen mode from the desktop, and steps it aside again from inside — the same toggle `Super`+`F10` is |
+| **OK** | Select |
+| **Back**, **Exit** | Up one level |
+| **Info** | The Start menu |
+| **Guide** | Out to the desktop, leaving big screen mode running |
+| **Arrows** | The selection; **channel up/down** jumps a shelf at a time |
+| **Play / Pause** | Play-pause, on whatever is making the noise |
+| **Stop**, **skip**, **rewind / fast-forward** | The transport |
+| **Record** | Starts or stops a **screen recording** |
+| **Power** | Opens a selector: Desktop, Quit, Sleep, Restart, Power off |
+
+⛔ **The Power button asks rather than acts.** Sleep, restart and power off are
+three irreversible things and a remote has one button for them; a key wired
+straight to any of them is a key that does the wrong one, from four metres away,
+with somebody's game still running. The selector opens with **Desktop**
+selected, which is the harmless row.
+
+⛔ **Back is not Escape.** Escape quits, deliberately — somebody at a keyboard
+has a way back that somebody on a sofa does not. Back is the most-pressed button
+on a remote and means "up one level"; folding the two together would mean the
+first press of it closed the interface, and the way back in is a key combination
+nobody holding a remote can press.
+
+⚠ **Three of those buttons are invisible to Qt.** OK, Info and Guide send
+`KEY_OK`, `KEY_INFO` and `KEY_EPG`, which xkeyboard-config names `XF86OK`,
+`XF86Info` and `XF86MediaSelectProgramGuide` — and Qt has no `Qt::Key` for any of
+them, so the key code a program receives is literally zero. `KEY_NEXT` and
+`KEY_PREVIOUS` have no keysym at all. Those five are matched on the hardware
+scancode instead, which is why they work here and do nothing in most
+applications.
+
+⚠ **Pause is not a media key.** `rc-core` sends `KEY_PAUSE` for it — the same
+code as a keyboard's Pause/Break — so it arrives as plain `Pause`, never as the
+`XF86AudioPause` a keyboard's play controls send. Play worked and Pause did
+nothing until 0.1.0-55 for exactly that reason.
+
+The green button's shortcut is written into `~/.config/synui/synuirc` by
+`syn-arcade binds install`, alongside `Super`+`F10`. If you already have
+`XF86AudioMedia` bound to something of your own, yours is left alone and the
+rest of the block still refreshes.
+
 ---
 
 ## Fitting an old game to the screen
@@ -227,7 +278,10 @@ that need them.
 
 ## Settings
 
-**Start ▸ Settings**, three pages, every row a press of **A**.
+**Start ▸ Settings**, three pages, every row a press of **A** — and the same
+list on the **Big screen** tab of `syn-arcade gui`, drawn for a mouse instead of
+a d-pad. Neither window keeps its own copy of what a setting can be: both draw
+whatever `syn-arcade big settings` reports, so the two cannot disagree.
 
 ### Shelves
 

@@ -629,10 +629,18 @@ marked string in review. The same `.po` files are compiled a second time into
 JSON, and a singleton reads them: **265 strings**, one catalog per language,
 installed beside the singleton so it can find its own directory.
 
-**Still English:** the desktop **widgets** the bar draws, and a handful of
-compositor panels — the wallpaper picker, notifications, the clock's date
-format, and most of the Bluetooth and news panels, which have their headings
-translated and little else.
+**And the applications name themselves.** A `.desktop` file carries its own
+translations (`Name[de]`, `Name[pt_BR]`, `Name[sr@latin]`) and most software
+ships them, so the application grid, the start menu and the desktop icons show
+each program's name in your language — matched on the spec's own candidate
+list, against the same locale the rest of the desktop is drawn in. A program
+that ships no translation keeps its English name, which is the right failure.
+
+**Still English:** SynapseOS's **own** entries in that list — the thirty
+launchers `synui` ships for its panels — plus the desktop **widgets** the bar
+draws, and a handful of compositor panels: the wallpaper picker, notifications,
+the clock's date format, and most of the Bluetooth and news panels, which have
+their headings translated and little else.
 
 > Every one of those is a screen somebody can reach, which is why they are
 > listed rather than rounded up to "translated".

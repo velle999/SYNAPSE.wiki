@@ -6,7 +6,7 @@ own display, wallpaper, dock, cursor, sound and control panels, renders an
 optional CRT post-process pass, and holds live subscriptions to `synguard`'s
 verdict feed and `synapd`'s activity.
 
-**Five layouts** — tiling, floating, monocle, AI and niri — with per-output
+**Seven layouts** — tiling, floating, monocle, AI, niri, spiral and cascade — with per-output
 workspaces, layer-shell, and XWayland for the X11-only apps that still need it.
 What each one does:
 [The Desktop → Layouts](The-Desktop#layouts). Every shortcut:

@@ -21,7 +21,7 @@ Tapping **`Super`** alone opens the start menu.
 | `Super`+`=` | **Application launcher** ([rofi](https://github.com/davatorium/rofi)) |
 | `Super`+`Backspace` | **Ask the AI** |
 | `Super`+`A` | Neural activity overlay (live `synapd` feed) |
-| `Super`+`Escape` | **[Welcome guide](Welcome-Guide)** — six pages on what this desktop does and which keys do it. Also `synui-welcome`, and the *Welcome Guide* entry in the applications menu |
+| `Super`+`Escape` | **[Welcome guide](Welcome-Guide)** — seven pages on what this desktop does and which keys do it, layouts included. Also `synui-welcome`, and the *Welcome Guide* entry in the applications menu |
 | `Super`+`X` | **Calculator** — a whole expression (`(1440-32)*0.8`), not a four-function chain. `pi`, `e`, `ans` and `sqrt`/`ln`/`log`/`sin`… work, `Up`/`Down` recall the tape, `Ctrl`+`C` copies the answer, `Ctrl`+`V` pastes one in. `syn-calc` is the same evaluator on the command line |
 | `Super`+`semicolon` | **Emoji picker** — type to search, `Tab` for categories, `Enter` inserts |
 | `Super`+`Shift`+`I` | **Image viewer** — also what a file manager opens a picture with |

@@ -2,7 +2,7 @@
 
 `Super`+`Escape`, and it comes up on your first login.
 
-Six pages on what this desktop is and which keys do it, with a rail down the
+Seven pages on what this desktop is and which keys do it, with a rail down the
 left that doubles as a contents page and a line under every row saying what the
 thing actually is:
 
@@ -10,6 +10,7 @@ thing actually is:
 |---|---|
 | **Welcome** | The terminal, the command bar, the control panel — and how the guide is driven |
 | **The keys** | The shortcut palette, the start menu, the application grid, the task manager, and the workspace and window keys |
+| **Layouts** | The seven window layouts, in the order `Super`+`Tab` walks them, with the keys that jump straight to tiling and cascade and the control-panel row that names all seven |
 | **Make it yours** | Appearance, wallpaper, display settings, desktop widgets, screen filters, screensaver |
 | **The AI** | The command bar, the neural overlay, which model is loaded, and the backend — GPU, CPU or off |
 | **Everything else** | Network, power, calculator, news, game mode, cat mode, lock screen |
@@ -23,7 +24,7 @@ so does the × in the corner — the guide is the first thing somebody meets, an
 ```bash
 synui-welcome              # toggle it — the default verb
 synui-welcome show         # …or on a named monitor: synui-welcome show DP-1
-synui-welcome page 2       # straight to the keys
+synui-welcome page 3       # straight to the layouts
 synui-welcome hide
 ```
 

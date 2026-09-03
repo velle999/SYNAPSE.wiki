@@ -26,7 +26,7 @@ overview, see the [README](https://github.com/velle999/SYNAPSE#readme).
 | Page | What it covers |
 |---|---|
 | **[Installation](Installation)** | Boot the ISO, install to disk, try it in QEMU |
-| **[Welcome Guide](Welcome-Guide)** | `Super`+`Escape` — the six pages a new desktop opens with, and how to turn them off |
+| **[Welcome Guide](Welcome-Guide)** | `Super`+`Escape` — the seven pages a new desktop opens with, and how to turn them off |
 | **[Updating](Updating)** | `syn-update` — keeping an installed system current. Not the same as a plain Arch upgrade |
 | **[Software](Software)** | `synpkg` — installing things, from the repositories, the AUR, Flathub or BlackArch |
 | **[Files](Files)** | `synfiles` — the file manager a folder opens in: trash, undo, split view, properties |

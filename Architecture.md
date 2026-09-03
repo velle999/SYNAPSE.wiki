@@ -33,7 +33,7 @@ No network calls, no API keys. The model lives on the machine.
 |---|---|
 | **`synapd`** | Local LLM inference daemon (llama.cpp). **Owns the model**; every other component is a client. |
 | **`synsh`** | AI-native shell. Type a command, or just say what you want. |
-| **`synui`** | Wayland compositor on wlroots 0.20, rendering through scenefx 0.5. Five layouts, per-output workspaces, layer-shell, and XWayland for the X11-only apps that still need it. |
+| **`synui`** | Wayland compositor on wlroots 0.20, rendering through scenefx 0.5. Seven layouts, per-output workspaces, layer-shell, and XWayland for the X11-only apps that still need it. |
 | **`synguard`** | Security monitor. Classifies syscall events, scores threats, publishes verdicts on a feed. |
 | **`synnet`** | Network policy daemon with nftables integration. |
 | **`synapse_kmod`** | Kernel module (DKMS). Syscall monitoring + AI scheduling hints via sysfs. |

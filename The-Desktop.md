@@ -833,6 +833,9 @@ moment you change it and read back at startup, per desktop.
 which is usually what you want instead of pressing `Super`+`Tab` three more
 times.
 
+The **[welcome guide](Welcome-Guide)** names all seven on its Layouts page
+(`Super`+`Escape`, or `synui-welcome page 3`), in the order the key walks them.
+
 It is also in the **control panel** (`Super`+`C` ▸ Desktop ▸ **Layout**), which
 is the easier way in if you have not memorised the key. The row reads the
 current layout and which desktop it belongs to — `tiling · desktop 1` — and

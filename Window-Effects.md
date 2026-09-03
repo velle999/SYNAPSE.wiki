@@ -123,7 +123,7 @@ themselves do, and `Delete` on a row restores the shipped default.
 
 | Key | Default | Range | What it does |
 |---|---|---|---|
-| `transparency` | `off` | on/off | Master switch for translucent windows |
+| `transparency` | `off` | on/off | Master switch for translucent windows. It also decides whether the shell's **menus** are glass: with it off — or with `blur` off — the start menu and the bar's panels draw solid, whatever `bar_opacity` says, because there is no frost behind them to make a 5% surface read as one. The bar itself keeps its own alpha; a clear bar picks its ink off the wallpaper and works without blur |
 | `active_opacity` | — | 0–1 | Focused window opacity |
 | `inactive_opacity` | — | 0–1 | Unfocused window opacity |
 | `foot_alpha` | — | 0–1 | The terminal's own alpha, **decoupled** from the slider above. Named for `foot`; applies to `kitty` too |

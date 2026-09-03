@@ -117,6 +117,17 @@ their promises:
   unpacks it — which it does by *running* it, because an AppImage is unpacked by
   its own runtime.
 
+### In the window
+
+**SYNAPSE Software** has an **AppImages** tab beside the five sources: *Install
+an AppImage…* opens a file chooser, each row offers **Remove**, and both the tab
+hint and the empty state say that synpkg cannot search for or update these. A
+row whose file has been deleted by hand says so, because the menu entry it left
+behind does nothing and this is the only place that can explain it.
+
+⚠ It is deliberately not a *source* tab — those carry a browse/search/installed
+toggle and a search box, all of which would be furniture with nothing to answer.
+
 ⚠ **Nothing outside `~/Applications`, `~/.local/share/applications`,
 `~/.local/share/icons` and the manifest is touched**, and `remove` deletes only
 what the manifest records. A remover that walked the icon theme looking for

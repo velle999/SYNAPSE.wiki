@@ -60,17 +60,26 @@ Bump the `pkgrel` of any component whose code changed.
 mkarchiso):
 
 ```bash
-SYNAPSE_SIGNING_KEY=<fingerprint> sudo -E ./archiso/build.sh --no-clean --sign
+sudo ./archiso/build.sh --no-clean
 ```
 
-**`sudo -E`, not plain `sudo`** — the build needs root for mkarchiso, and
-without `-E` the environment does not survive into it, so `SYNAPSE_SIGNING_KEY`
-is unset and the signing step fails at the very end of a 30-minute build. The
-key's passphrase is prompted for there too, so this is not unattended.
+**The ISO is signed by default.** Which key is named by
+`archiso/release-key.fingerprint`, so there is nothing to type and nothing to
+remember; the key's passphrase is prompted for near the end, so this is not
+unattended. `build.sh` proves the key is usable in its **preflight**, not at the
+end — a host without the key stops in the first ten seconds rather than after
+half an hour of building.
 
-See [Signing a release](Cutting-an-ISO-Release#signing) below for the key
-itself. Building without `--sign` is fine for a test image; `publish-release.sh`
-warns rather than refuses.
+Use `--no-sign` for a throwaway image. And if an ISO ends up unsigned anyway,
+**that never costs a rebuild** — the signature is detached, so the image is
+already the right one:
+
+```bash
+./archiso/sign-iso.sh 0.3.0        # or no argument for the newest in out/
+```
+
+See [Signing](Cutting-an-ISO-Release#signing) below for the key itself.
+`publish-release.sh` warns about an unsigned release rather than refusing.
 
 | Flag | Effect |
 |---|---|
@@ -82,6 +91,8 @@ warns rather than refuses.
 | `--no-model` | the default; kept for compatibility, does nothing |
 | `--llama-only` | build and stage llama.cpp, then stop — no packages, no ISO |
 | `--no-clean` | reuse the previous llama.cpp build — **safe**, and saves the most time |
+| `--no-sign` | do **not** sign — signing is the default; use for a throwaway image |
+| `--sign` | the default; kept so old invocations still work |
 
 Output: `archiso/out/SynapseOS-<ver>-x86_64.iso`.
 
@@ -145,10 +156,30 @@ Give it a passphrase; keep the revocation certificate gpg writes to
 exported public half belongs in the website repo as
 `public/synapseos-release-key.asc`, with its fingerprint on the download page.
 
-`build.sh` signs as the **invoking** user rather than as root — the build runs
-under sudo and root's keyring holds no release key — and names the key
-explicitly, because `gpg --detach-sign` with no `-u` signs with whatever secret
-key comes first.
+The fingerprint goes in `archiso/release-key.fingerprint`, which is committed:
+a fingerprint is public, and the file is what lets the key be *named* without
+anyone remembering to name it. `SYNAPSE_SIGNING_KEY=<fpr> sudo -E ./archiso/build.sh`
+still overrides it for a build that is not signing with the project key.
+
+Signing lives in one script, `archiso/sign-iso.sh` — `build.sh` calls it, and you
+run it directly to sign an image built without a signature:
+
+```bash
+./archiso/sign-iso.sh              # newest ISO in archiso/out/
+./archiso/sign-iso.sh 0.3.0        # by version
+./archiso/sign-iso.sh --check-key  # prove the key is usable; sign nothing
+```
+
+It signs as the **invoking** user rather than as root — the build runs under sudo
+and root's keyring holds no release key — and names the key explicitly, because
+`gpg --detach-sign` with no `-u` signs with whatever secret key comes first. It
+verifies the signature it just wrote, against the file that will actually ship;
+`publish-release.sh` verifies again before uploading, and refuses an `.asc` that
+does not check out.
+
+**0.3.0 shipped unsigned**, which is why signing is now the default rather than a
+flag: `--sign` and `sudo -E` and an environment variable were three things to
+remember at the end of a long build, and remembering is not a mechanism.
 
 ---
 

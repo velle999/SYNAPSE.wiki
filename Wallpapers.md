@@ -55,6 +55,12 @@ button on the same key, so one key flips between what is on the disk and what is
 not. Whichever window you leave closes — both are full-screen and both want the
 keyboard, and two of them at once is a picker nobody can drive.
 
+**One monitor: the one you are on.** synui names the focused screen when it
+opens the browser, because no Wayland protocol tells a layer-shell window where
+focus is — a browser that is never told opens on every monitor at once. Started
+from a prompt with no monitor to name, it opens on the first screen;
+`synui-wallhaven toggle DP-1` names one by hand.
+
 - **Category chips** — general, anime, people. At least one stays on: `000` is a
   query wallhaven answers with nothing, which on screen is indistinguishable
   from a network that did not come back.

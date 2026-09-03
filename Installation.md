@@ -26,10 +26,12 @@ Grab the latest ISO from
 [Releases](https://github.com/velle999/SYNAPSE/releases/latest) and boot it.
 
 Releases are **split into `.part*` files** because GitHub caps a release asset at
-2 GiB and the ISO is just under 4 GB — two parts, as of 0.2.9. Download **every**
-`.part*` file plus `SynapseOS-<ver>-x86_64.iso.sha256` into one folder, then join
-them back into an ISO. The join is a plain byte-for-byte concatenation; the
-checksum is what tells you it worked.
+2 GiB and the ISO is larger than that — **three parts, as of 0.3.0**, and the
+count grows with the image, so count the assets on the release page rather than
+trusting this sentence. Download **every** `.part*` file plus
+`SynapseOS-<ver>-x86_64.iso.sha256` into one folder, then join them back into an
+ISO. The join is a plain byte-for-byte concatenation; the checksum is what tells
+you it worked.
 
 ### Joining and writing: Linux / macOS
 
@@ -49,13 +51,17 @@ ISO after: `sha256sum -c SynapseOS-<ver>-x86_64.iso.parts.sha256`.
 (Shift+right-click the folder ▸ *Open in Terminal*, or `cd` to it):
 
 ```bat
-copy /b SynapseOS-<ver>-x86_64.iso.part00 + SynapseOS-<ver>-x86_64.iso.part01 SynapseOS-<ver>-x86_64.iso
+copy /b SynapseOS-<ver>-x86_64.iso.part00 + SynapseOS-<ver>-x86_64.iso.part01 + SynapseOS-<ver>-x86_64.iso.part02 SynapseOS-<ver>-x86_64.iso
 ```
 
-Name **every** part, in order, joined by `+`. Do not use a wildcard: `copy`
-takes wildcard sources in directory order, which is not guaranteed to be sorted,
-and parts joined out of order give you a file of the right size that is quietly
-corrupt.
+Name **every** part, in order, joined by `+` — that line is three parts because
+0.3.0 has three, and a release with four needs a fourth name on it. Copying the
+line as written for an image with more parts is the failure this section exists
+to prevent: it succeeds, and leaves a short ISO.
+
+Do not use a wildcard instead: `copy` takes wildcard sources in directory order,
+which is not guaranteed to be sorted, and parts joined out of order give you a
+file of the right size that is quietly corrupt.
 
 `/b` is **not optional**. Without it `copy` runs in text mode and stops at the
 first `0x1A` byte, which in this image is a few hundred KB in — you get a short

@@ -18,6 +18,7 @@ below.
 | `Tab` | Cycle the scope: **All monitors**, or one screen at a time |
 | `m` | Cycle the scaling mode |
 | `r` | Rescan for images |
+| `w` | **Where more come from** — opens the wallhaven browser below, and the header's **[w] Wallhaven** button is the same door |
 | `Enter` / `Esc` / `q` | Close |
 
 The rows are, in order:
@@ -45,16 +46,21 @@ one screen can `fill` while another `fit`s.
 ## Where more come from: wallhaven.cc (`Super`+`Ctrl`+`W`)
 
 The picker lists what is already on the disk. This is a grid of what is on
-**wallhaven.cc** — the same window opens from `Super`+`Ctrl`+`W`, from the
-**Wallhaven** row at the bottom of the picker's built-ins, and from
-`synui-wallhaven` at a prompt.
+**wallhaven.cc** — the same window opens from `Super`+`Ctrl`+`W`, from `w` or
+the **[w] Wallhaven** button in the picker, from the **Wallhaven** row at the
+bottom of the picker's built-ins, and from `synui-wallhaven` at a prompt.
+
+`w` goes back the other way too: the browser's header carries a **Wallpapers**
+button on the same key, so one key flips between what is on the disk and what is
+not. Whichever window you leave closes — both are full-screen and both want the
+keyboard, and two of them at once is a picker nobody can drive.
 
 - **Category chips** — general, anime, people. At least one stays on: `000` is a
   query wallhaven answers with nothing, which on screen is indistinguishable
   from a network that did not come back.
 - **Sorting** — popular, latest, most viewed, random.
 - `←` `→` page, `1` `2` `3` toggle categories, `S` cycles the sort, `Enter` sets
-  the highlighted one, `Esc` closes.
+  the highlighted one, `w` goes back to the picker, `Esc` closes.
 
 Picking one downloads it into **`~/Pictures/Wallpapers`**, which is the first
 directory the `Super`+`W` picker scans, and then sets it through the same
@@ -66,7 +72,10 @@ of "make this the wallpaper" rather than two.
 > ⛔ **Off by default.** This is the only part of the wallpaper picker that
 > leaves your machine, and the second thing in the whole desktop that talks to
 > the internet at all — the weather is the other. Nothing here resolves a name
-> until you say so:
+> until you say so, and the window opens on that question the first time: it
+> says what turning it on costs, carries the **Turn on** button, and asks
+> wallhaven.cc for nothing at all until it is pressed. The same switch from a
+> prompt:
 >
 > ```bash
 > synui-wallhaven on

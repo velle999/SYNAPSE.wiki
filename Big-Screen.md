@@ -30,7 +30,7 @@ so this is a separate interface rather than a scaled one.
 - **Music** — see below
 - **Headlines**
 - The machine's own switches — desktop, sleep, restart, power off — behind
-  **Start**
+  **Start**, along with **Settings**
 
 **Nothing is listed that is not installed.** A tile you can press is a tile that
 works.
@@ -225,14 +225,80 @@ that need them.
 
 ---
 
+## Settings
+
+**Start ▸ Settings**, three pages, every row a press of **A**.
+
+### Shelves
+
+A switch each for **Running, Games, Recent, Play, Media, Apps** and **News**. A
+machine used as a console does not need a headlines row; one wired to a stereo
+may want nothing but Media and Music.
+
+A shelf switched off is not drawn and is not navigable — the same state an empty
+one is already in, which is why nothing else had to be taught about it. The
+selection is remembered by name, so a shelf switched back on gets its place back.
+
+### Start menu
+
+Whether the menu offers the **Visualizer** row, and whether it offers **Sleep,
+restart and power off**. The second is for a machine other people can reach.
+
+⛔ **Desktop and Quit have no switch, deliberately.** They are the way out of a
+full-screen surface that owns the keyboard, and on a gamepad there is no key
+combination to fall back on — a setting able to hide them would be a setting
+able to trap somebody in front of their own television. The three power rows are
+safe to hide *because* leaving is still there when they are gone.
+
+### Power
+
+**Keep the screen awake** — `never`, `while playing`, or `always`.
+
+⚠ **Big screen mode has no timeouts of its own, and must not.** Dim, blank, lock
+and suspend are `synui`'s idle machine, and every stage of it asks first whether
+anything holds a Wayland idle inhibitor. This setting decides whether big screen
+mode is one of the things holding one. It is the same rule the Sleep tile
+follows in running `systemctl suspend` rather than reimplementing it — there has
+to be one definition of "suspend this machine", or the couch and the desk drift
+apart.
+
+`while playing` is the default because of two cases nothing else covers:
+
+- **Music through `cliamp` has no surface.** It is a headless player driven over
+  a socket — no window, no MPRIS inhibit, nothing for the compositor to notice —
+  so the desktop dims, blanks and eventually suspends in the middle of an album.
+  Firefox and mpv hold their own inhibitor through `org.freedesktop.ScreenSaver`;
+  this one cannot.
+- **A gamepad is not Wayland input.** A controller-only game is read from evdev
+  by `syn-arcade` itself; the compositor sees no pointer and no key for as long
+  as somebody plays, and counts the whole session as idle.
+
+`always` holds it for as long as big screen mode is up, which on a launcher left
+showing a menu all night is a machine that should have slept at midnight and is
+warm at eight. That is why it is not the default.
+
+The inhibitor is `synui`'s own helper and is released by the holder **exiting**,
+so whatever ends big screen mode — including a crash — releases it too.
+
+---
+
 ## Configuration
 
-`~/.config/syn-arcade/big.conf`:
+Everything on the settings pages is `~/.config/syn-arcade/big.conf`, and
+`syn-arcade big settings` is the same thing at a prompt:
+
+```bash
+syn-arcade big settings                    # every row, and what it is set to
+syn-arcade big settings show_news off
+syn-arcade big settings keep_awake next    # the next value round — what A does
+```
 
 ```ini
 output       = HDMI-A-1   # a connector name, `primary` or `focused`
 music        = cliamp
 music_source = plex
+show_news    = off
+keep_awake   = playing    # never | playing | always
 ```
 
 Without `output =` it opens on the **primary** screen. It used to resolve the

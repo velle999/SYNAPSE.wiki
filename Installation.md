@@ -165,6 +165,44 @@ Then run the installer from the live session (`syn-install`).
 
 ---
 
+## Picking a language
+
+**It is the first question the image asks.** The bootloader carries a
+**Language** submenu — fifteen entries, each written in its own language — and
+choosing one boots with the answer already given. Take the plain entry instead
+and the live image opens on the same list as its own first screen.
+
+One answer sets all of it: the console keymap, the desktop keyboard layout, the
+locale, the console font, the font packs that get installed, the language
+`synsh` speaks, and the installer's own words. The installer does not ask again
+twenty minutes later — it reads the answer back.
+
+Both keyboard halves are set, which is not the same as one. `KEYMAP=` names a
+file `loadkeys` must find and `xkb_layout` names a layout `xkbcommon` must
+compile, and they disagree on four of the fifteen rows — Swedish is
+`sv-latin1` to the console and `se` to the desktop. They can still be changed
+separately afterwards.
+
+**The installer speaks fourteen languages**: English, Deutsch, Français,
+Español, Português, Italiano, Nederlands, Polski, Русский, 日本語, 中文, 한국어,
+हिन्दी and العربية. Both installers do — the graphical one draws the same
+sentences as the text one, from the same catalog, and its own Language page
+re-translates the window in place if the image booted in the wrong one.
+
+> **Japanese, Chinese, Korean, Arabic and Hindi cannot be drawn on a text
+> console.** A Linux virtual terminal holds at most 512 glyphs and does no text
+> shaping, so the **text** installer keeps English prose for those five and says
+> so in one line. Everything else about the choice still applies — the locale,
+> both keyboards, the fonts and the installed system are the ones asked for —
+> and the **graphical** installer and the installed desktop draw all thirteen
+> properly.
+
+What is never translated: the answer keys. `[Y/n]`, `[y/N]` and typing `yes` to
+confirm a disk wipe stay those letters in every language, because the installer
+compares against them.
+
+---
+
 ## Choosing what to install
 
 Four presets:

@@ -184,12 +184,66 @@ new one with `syn-remote trust <name> --renew`.
 
 Three different problems wear the same word:
 
-1. **The screen is asleep.** Handled above — the wrapper wakes it.
-2. **The machine is suspended.** That needs Wake-on-LAN: a magic packet to a NIC
-   that is configured to listen for one. Many NICs drop the setting across a
-   reboot, so it wants `ethtool -s <iface> wol g` from a boot-time unit.
+1. **The screen is asleep.** Handled above — the wrapper wakes it when somebody
+   connects.
+2. **The machine is suspended.** It has no server, no port and nothing
+   listening, so nothing can be woken by connecting to it. That needs a magic
+   packet, and both ends are below.
 3. **Nobody has logged in.** There is no compositor, so there is nothing to
    capture. A machine meant to be reached this way wants autologin.
+
+### On the machine that sleeps
+
+```
+syn-remote wakeable          # what it is now
+syn-remote wakeable on       # arm the wired card for a magic packet
+```
+
+`wakeable` reports the interface, its hardware address, whether the card can be
+woken at all, whether it is armed **right now**, and whether it will still be
+armed after the next reboot. Those last two are separate questions on purpose:
+arming the card and remembering to arm it again are two different things, and a
+machine that is armed today and forgotten at the next boot reads as working
+right up until the reboot nobody connects to it after.
+
+So `wakeable on` writes both. NetworkManager **remembers** the setting and
+re-applies it every time the connection is activated — a reboot, a replugged
+cable, a driver that clears the flag on link-down. A small helper **applies** it
+immediately, without activating anything, because activating the connection you
+are reaching the machine over drops the link underneath you.
+
+> [!NOTE]
+> Reading the flag needs privilege, not just writing it: the same kernel call
+> can return a card's SecureOn password, so it is guarded like a write. At the
+> machine's own keyboard this is granted without a password; over SSH it is
+> not, which is deliberate — reaching in from the network to change whether
+> a machine can be woken from the network asks for an administrator.
+
+### On the machine you are sitting at
+
+```
+syn-remote wake sosdesk      # send the packet and wait for it
+syn-remote connect sosdesk   # does that by itself if it is not answering
+```
+
+The hardware address is read off the network when the connection is saved, so
+`syn-remote add` while the other machine is still awake needs nothing else.
+`--mac` gives it explicitly for a machine that was already asleep when it was
+saved, and `syn-remote wakeable` on that machine prints the address to use.
+
+Nothing acknowledges a magic packet — there is no reply, and no error — so
+`wake` watches the port instead and reports what actually happened. `connect`
+does the same before it opens anything, rather than handing a viewer a machine
+that is not there.
+
+> [!IMPORTANT]
+> **A magic packet is a broadcast, and a broadcast does not cross a router.**
+> The machine sending it has to be on the same network as the machine being
+> woken. Reaching a sleeping machine from outside needs something on that
+> network to send the packet — the VPN endpoint above, or a router that can be
+> asked to send one. And a machine that was **shut down** rather than suspended
+> needs Wake-on-LAN enabled in its own firmware setup as well; the operating
+> system is not running to arm anything.
 
 `syn-remote on` starts the server at every login, and it waits for the desktop
 rather than racing it — the unit is started before the compositor exists, so

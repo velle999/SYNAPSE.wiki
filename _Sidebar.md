@@ -13,6 +13,7 @@
 - [Terminal](Terminal)
 - [Keybindings](Keybindings)
 - [Speech and dictation](syn-speak)
+- [Remote Desktop](Remote-Desktop)
 - [Commands](Commands)
 - [Configuration](Configuration)
 - [Nix](Nix)

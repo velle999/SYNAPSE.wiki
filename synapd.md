@@ -121,6 +121,37 @@ Three bugs worth knowing, all silent:
   was never the GPU pressure — so chibi's memory went dark for the length of
   every game, while three comments in two files promised it could not.
 
+### RAM and the cores, too
+
+The same watcher looks at the machine as well as the card, because the VRAM
+policy **relieves the GPU by spending the other two** — a shed layer is reloaded
+into system RAM and computed on the CPU. A machine short of memory cannot be
+helped by that, and shedding into a memory shortage deepens it. So when the
+shortage is RAM or cores there is no layer count to reach for, and synapd
+releases the model instead, taking it back when the machine is quiet again.
+
+| Flag | Default | What it means |
+|---|---|---|
+| `--offload-ram MIB` | `1536` | Release below this much **MemAvailable** |
+| `--offload-psi PCT` | `40` | Release above this stall percentage (`some avg60`) |
+
+Either at `0` switches that half off and leaves the VRAM policy alone.
+
+> **⚠ Pressure, not free bytes.** "Free memory" on Linux is not a measure of
+> shortage — the page cache keeps it small on a machine with nothing whatever
+> wrong. `/proc/pressure` answers the question actually being asked: how much of
+> the last minute real tasks spent *stalled* waiting for memory or for a core.
+> A kernel built without PSI falls back to the MemAvailable floor alone, and
+> says so in the journal at startup.
+
+> **⚠ The CPU half buys less than it looks.** An idle model costs no CPU at all
+> — llama.cpp computes only while it is answering — so releasing during a build
+> hands that build no cycles it was not already getting. What it does is take
+> synapd out of the running as a *future* competitor and give back the RAM at
+> the same time. And it never fires while synapd is the one using the cores: a
+> generation saturates its threads and looks exactly like a build, so releasing
+> then would unload the model out from under whoever asked the question.
+
 Per-process VRAM is visible in the [task manager](synui)
 (`Ctrl`+`Alt`+`Delete`), which reads NVML via `dlopen` — no CUDA headers needed at
 build time.

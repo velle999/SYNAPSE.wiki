@@ -88,6 +88,23 @@ the same claim as what `nftables` currently holds.
 Nothing in the `mac` or `ip` rows is editable. An address is read, not set —
 NetworkManager owns setting it.
 
+### Addresses are hidden until you ask
+
+Every `mac` and `ip` value reads `••:••:••:••:••:••` until you ask for it, so a
+screenshot or a stream does not carry them. The Bluetooth pane's adapter address
+and every paired device's are masked the same way.
+
+**Reveal addresses**, at the top right of the window, shows them. The button
+reads **Hide addresses** while they are showing, and moving to another pane
+hides them again.
+
+The command line does the same with a flag:
+
+```bash
+syn-settings --rec network              # masked
+syn-settings --rec network --reveal     # in full
+```
+
 ## Kernels
 
 The Kernel pane installs and removes kernels (through [`synpkg`](Software)) and

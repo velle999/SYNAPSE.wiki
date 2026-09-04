@@ -179,7 +179,7 @@ place is `omarchy-weather-location`, not a key here), `lock_weather_unit`
 
 `desktop_icons`, `desktop_icon_arrange` (`name` `type` `date` `size`),
 `welcome_at_startup`, `start_overlay`, `cat` + `cat_breed`,
-`widget_clock_face` (`minimal` `classic` `roman` `neon`), `notif_dnd`
+`widget_clock_face` (`minimal` `classic` `roman` `neon` `monster`), `notif_dnd`
 and `theme` (one of the fifteen).
 
 > **The font is one setting, and it is not in this file.** Family, point size

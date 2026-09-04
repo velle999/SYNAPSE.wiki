@@ -110,7 +110,7 @@ rofi starts fresh on every keypress it picks the new colours up immediately.
 | `Super`+`E` | Visual effects panel (scanline / curvature / aberration / glitch / phosphor) |
 | `Super`+`Shift`+`P` | **Cursor theme picker** ("P for pointer") |
 | `Super`+`S` | **Event sounds** |
-| `Super`+`Shift`+`A` | **Desktop widgets** manager — visualiser, sysmon, big clock, analog clock (four faces), music, quick-launch, post-it, Tuxagotchi |
+| `Super`+`Shift`+`A` | **Desktop widgets** manager — visualiser, sysmon, big clock, analog clock (five faces), music, quick-launch, post-it, Tuxagotchi |
 | `Super`+`Shift`+`B` | Night light ("blue light") |
 | `Super`+`Shift`+`X` | **Crop an image** ("X for cut") — opens on your recent images from Pictures, Wallpapers and Downloads |
 

@@ -151,10 +151,18 @@ Widgets: `visualizer` `sysmon` `clock` `analog` `music` `launcher` `postit`
 `pizza` `tux`. `synui-widgets home <widget>` puts a dragged one back where it
 started.
 
-**The analog clock has four faces** — `minimal` (four strokes and six dots),
+**The analog clock has five faces** — `minimal` (four strokes and six dots),
 `classic` (a full railway dial), `roman` (XII … IIII, the numerals real dials
-use) and `neon` (an accent glow ring with bloomed hands). Set it at Control panel
-▸ Desktop ▸ *Analog clock face*, and resize the widget by its corner.
+use), `neon` (an accent glow ring with bloomed hands) and `monster` (a pink
+animal holding the dial in its belly). Set it at Control panel ▸ Desktop ▸
+*Analog clock face*, and resize the widget by its corner.
+
+> `monster` is the one face that is **not** the theme's ink. The other four are
+> chrome and follow the accent; this one is a character, and a character whose
+> colour changes with the theme is a different character on every desktop — the
+> same reason Tux is black and white wherever he is drawn. Its dial brings its
+> own white face with it, so the time stays readable on a dark theme where
+> light ink on a light belly would not be.
 
 > It is deliberately **not** click-to-cycle. Taking clicks would make it
 > `interactive`, and a widget that takes clicks is one the desktop right-click

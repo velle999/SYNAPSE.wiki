@@ -26,7 +26,7 @@ prints records, the window only renders them.
 | **Display** | Connectors, and what each can do: the kernel's view of a monitor beside what the compositor is actually driving. Set a mode, re-probe a connector the kernel has lost |
 | **Region** | Keyboard layout and locale — the console keymap and the desktop's XKB layout are separate rows, because they are separate settings |
 | **Date & Time** | Zone, network time, and how the desktop *writes* the time: 12- or 24-hour, seconds in the bar clock, and the date order |
-| **Network** | Interfaces, radios, whether the firewall is up, and which container bridges it trusts; bring an interface up or down |
+| **Network** | Interfaces and their addresses — a MAC row per interface and the IP addresses it holds, with one gateway and one nameserver row — plus radios, whether the firewall is up, and which container bridges it trusts; bring an interface up or down. See [The Network pane](#the-network-pane) |
 | **Bluetooth** | Adapter, radio blocks, and what is paired |
 | **Power** | Sleep-critical units, sleep hooks, and the last suspend — what would stop this machine sleeping, before you find out by closing the lid |
 | **Kernel** | Every kernel on offer, which are installed, which one runs, and which one *boots*. See [Kernels](#kernels) |
@@ -45,6 +45,48 @@ single most annoying thing a settings app can be.
 one that came from a distribution fallback read identically everywhere else on a
 Linux desktop. Here the Apps pane names the file, so "why does this open in
 *that*" is a question with an answer on screen.
+
+## The Network pane
+
+Four kinds of row, in this order.
+
+**`device`** — every interface NetworkManager knows about, its type, its state
+and the connection on it. Selecting one offers *up* and *down*; loopback is the
+exception, because there is nothing there to switch.
+
+**`mac`** — the hardware address of each interface. This is the one you need in
+order to wake this machine from another: a magic packet is addressed to a
+hardware address, not an IP, so `syn-remote wake` on the far machine needs what
+this row prints. Only a wired card can be woken that way, and the row for a
+Wi-Fi card says so rather than leaving you to arm something that cannot work —
+a Wi-Fi card does not stay associated through a suspend. A bridge is named as a
+bridge, so a `docker0` or `br-…` row is not mistaken for a network card.
+
+**`ip`** — the addresses each interface holds right now, IPv4 first, followed by
+one `gateway` row and one `nameservers` row. Those two are one row each rather
+than one per interface: every device carries the fields and only the one holding
+the default route fills them in, so a row per interface would be a column of
+blanks around the answer.
+
+⚠ The `fe80::` link-local address that every interface always has is left out.
+It is as long as a real address and cannot reach anything without an interface
+named alongside it, so listing it widens the row to say nothing. An interface
+whose only IPv6 address is link-local shows no IPv6 address here.
+
+**`firewall`** — three separate things, because they answer differently:
+
+| Row | What it is |
+|---|---|
+| **input filtering** | The *preference* in `/etc/synnet/firewall`, and the *state* synnet last published to `/run/synnet/firewall.state` |
+| **container links** | The bridges named in `/etc/synnet/trusted-ifaces`. A Waydroid or libvirt guest asks for its address from `0.0.0.0`, which a default-drop policy eats — the symptom is "the container has no internet" and nothing says firewall. Add one with `sudo synnet --trust-if <iface>` |
+| **rebuilt** | Only when it has happened: how many times the ruleset has gone missing and been re-asserted since synnet started |
+| **synnet.service** | The daemon that applies all of the above. Rules outlive it, so a stopped synnet leaves the last ruleset in place and stops maintaining it |
+
+⚠ None of this reads the kernel. It reports what synnet *asserted*, which is not
+the same claim as what `nftables` currently holds.
+
+Nothing in the `mac` or `ip` rows is editable. An address is read, not set —
+NetworkManager owns setting it.
 
 ## Kernels
 

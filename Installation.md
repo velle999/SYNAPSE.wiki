@@ -1,7 +1,8 @@
 # Installation
 
-> **Status: alpha (0.2.x).** Actively developed and daily-driven by the author,
-> but early and fast-moving. **Try it in a VM before you give it a disk.**
+> **Status: beta (0.3.x).** Actively developed and daily-driven by the author,
+> and ready for you to do the same. It still moves fast — QEMU below is the
+> quickest way to look around before you commit a disk.
 
 ---
 

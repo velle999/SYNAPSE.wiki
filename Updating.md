@@ -11,10 +11,6 @@ You need both. They cover different halves of the system.
 | `synpkg upgrade` (or **Update System** in the start menu) | Arch packages — kernel, Mesa, Qt, everything from the Arch repos | `synpkg upgrade` |
 | `syn-update` (or **SynapseOS Updates** in the start menu) | The SynapseOS components themselves | `syn-update check` |
 
-> **If you installed from an ISO older than 0.2.3, your SynapseOS components
-> have never been updated.** See [Why this exists](#why-this-exists) below —
-> this is worth reading once, because the old behaviour failed silently.
-
 ---
 
 ## Quick start

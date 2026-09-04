@@ -11,13 +11,8 @@ to cut a release, and — most usefully — the failure modes we have already hi
 you don't have to rediscover them. For the project pitch and the component
 overview, see the [README](https://github.com/velle999/SYNAPSE#readme).
 
-> **Status: alpha (0.2.x).** Actively developed and daily-driven by the author,
-> but early and fast-moving. Try it in a VM before you give it a disk.
-
-> **Upgrading from an ISO older than 0.2.3?** Your SynapseOS components have
-> never received an update — `pacman -Syu` only ever covered the Arch half, and
-> it failed silently. **[Updating](Updating)** explains what happened and how
-> `syn-update` fixes it.
+> **Status: beta (0.3.x).** Actively developed and daily-driven by the author,
+> and ready for you to do the same. It still moves fast.
 
 ---
 

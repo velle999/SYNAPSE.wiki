@@ -229,7 +229,10 @@ syn-remote connect sosdesk   # does that by itself if it is not answering
 The hardware address is read off the network when the connection is saved, so
 `syn-remote add` while the other machine is still awake needs nothing else.
 `--mac` gives it explicitly for a machine that was already asleep when it was
-saved, and `syn-remote wakeable` on that machine prints the address to use.
+saved. Two places on that machine print the address to use: `syn-remote
+wakeable`, and Settings ▸ **Network**, which lists a hardware address for every
+interface beside the addresses it holds — see [The Network
+pane](Settings#the-network-pane).
 
 Nothing acknowledges a magic packet — there is no reply, and no error — so
 `wake` watches the port instead and reports what actually happened. `connect`

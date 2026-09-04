@@ -93,6 +93,44 @@ self-signed, made once, and lives in `~/.config/syn-remote/`.
 
 ---
 
+## Reaching another machine
+
+The other half of the package: `syn-remote-gui`, or the same thing from a
+terminal. A connection is saved once and opened by name.
+
+```
+syn-remote add sosdesk 192.168.40.153:5900 velle
+syn-remote trust sosdesk     # check the certificate — once, before the first connection
+syn-remote saved sosdesk set # remember the password (optional)
+syn-remote connect sosdesk
+```
+
+> [!IMPORTANT]
+> **The certificate has to be checked before the first connection, and nothing
+> else will tell you so.** wayvnc offers exactly one security type this viewer
+> speaks — VeNCrypt X509Plain — so the server's certificate is the first thing
+> in the exchange. Until it has been trusted, the TLS session comes up and is
+> dropped, and there is no error on the machine you are sitting at. The only
+> trace is on the **server**:
+>
+> ```
+> ERROR: ../neatvnc/src/server.c: 2374: Client handshake timed out
+> ```
+>
+> which reads like a firewall and is not one. `syn-remote trust <name>` shows
+> the fingerprint and waits for a yes; compare it against `syn-remote
+> fingerprint` on the machine you are dialling before answering.
+
+The window's **Check the certificate** button does the same thing in a
+terminal, because the fingerprint is a question for a person. A connection that
+has not been checked says so in the list rather than failing quietly.
+
+A re-issued certificate — which happens by itself when the server's address
+moves — is correctly refused by everything that trusted the old one. Accept the
+new one with `syn-remote trust <name> --renew`.
+
+---
+
 ## Waking the machine itself
 
 Three different problems wear the same word:
@@ -103,6 +141,12 @@ Three different problems wear the same word:
    reboot, so it wants `ethtool -s <iface> wol g` from a boot-time unit.
 3. **Nobody has logged in.** There is no compositor, so there is nothing to
    capture. A machine meant to be reached this way wants autologin.
+
+`syn-remote on` starts the server at every login, and it waits for the desktop
+rather than racing it — the unit is started before the compositor exists, so
+its first seconds are spent waiting for a session that is still coming up.
+`syn-remote status` says `Server stopped` while it waits, and the journal says
+what it is waiting for.
 
 ---
 

@@ -36,7 +36,7 @@ cannot find its `.mo` files must still be able to say why.
 
 | Command | What it does |
 |---|---|
-| `syn` | Top-level CLI — `syn status`, `syn info`, `syn model/net/guard/nix …`, `syn shell`, `syn ui`, `syn install`, and `syn game <cmd…>` to launch something with the MangoHud overlay and gamemode (`syn game hud on\|off` decides whether the overlay loads in every Vulkan client or only in what the launcher starts). See [Gaming](Gaming) |
+| `syn` | Top-level CLI — `syn status`, `syn info`, `syn model/net/guard/nix …` (`syn net open <proto>/<port> [<cidr>]` is the only verb that lets a source outside the private ranges reach a port — ⚠ `allow` is an *unblock*, not that), `syn shell`, `syn ui`, `syn install`, and `syn game <cmd…>` to launch something with the MangoHud overlay and gamemode (`syn game hud on\|off` decides whether the overlay loads in every Vulkan client or only in what the launcher starts). See [Gaming](Gaming) |
 | `syn nix` | The optional Nix layer — `apply`, `build`, `update`, `facts`, `edit`, `rollback`, `profile`, `init`. Present only if you took Nix at install time; see **[Nix](Nix)** |
 | `syn resolve` | DaVinci Resolve support — `doctor`, `setup` (OpenCL runtime and launch environment), `install`, `transcode` (rewrap footage the free edition cannot decode), `launch`, and `gui` — the **DaVinci Doctor** window, which walks the whole thing. See **[DaVinci Resolve](DaVinci-Resolve)** |
 | `synsh` | Natural-language shell — type plain English or normal commands; `--no-ai` for pure shell, `--intent-check` to test an intent |

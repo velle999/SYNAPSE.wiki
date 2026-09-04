@@ -78,6 +78,55 @@ line with the right names in it.
 
 ---
 
+## Reaching it from outside the LAN
+
+Two separate things stand in the way, and both have to be dealt with. Neither
+of them is `syn-remote listen lan`, which only decides what the server binds to.
+
+**1. The firewall drops it.** synnet's input chain accepts loopback,
+established/related, ICMP, and sources in `10/8`, `172.16/12`, `192.168/16`
+(plus IPv6 ULA and link-local). Everything else hits the drop policy, so an
+unsolicited connection from a public address never arrives however the server
+is bound.
+
+> [!WARNING]
+> **`synnet --allow <ip>` will not open it.** Despite the name it only removes
+> an address from the *block* set — it undoes a previous `--block` and opens
+> nothing. `--trust-if` is DHCP and DNS on a gateway bridge, also not this.
+> The verb that opens a port is `--open`:
+>
+> ```bash
+> sudo synnet --open tcp/5900 100.64.0.0/10   # e.g. a Tailscale mesh
+> synnet --status                             # shows what is open
+> ```
+>
+> With no CIDR the source is `any`, which means the internet if this machine is
+> reachable from it — so it says so when you do that.
+
+**2. The certificate does not carry the address you would dial.** It is built
+from the addresses this machine *holds*, so a public IP in front of a port
+forward — or the dynamic-DNS name that resolves to it — is not in it and cannot
+be. A viewer validates against what it dialled, so it fails with `IP address
+mismatch` or `Hostname mismatch`. Name it:
+
+```bash
+syn-remote names add myhouse.duckdns.org
+syn-remote names                            # what it vouches for
+```
+
+That re-issues the certificate, so every client that already trusted this
+machine has to `syn-remote trust <name> --renew`.
+
+### Which VPN
+
+| | |
+|---|---|
+| **WireGuard on a private range** (`10.x`, `192.168.x`) | Works as shipped. Inbound packets carry a private source, so synnet already accepts them, and the tunnel address is picked up by the certificate — run `syn-remote trust <name> --renew` on the client once the interface exists. |
+| **Tailscale** | Needs one rule. Its `100.64.0.0/10` is **not** a private range, so the tunnel establishes outbound and then every packet inside it is dropped, with nothing in any log mentioning the firewall. `sudo synnet --open tcp/5900 100.64.0.0/10`. |
+| **An SSH tunnel from outside** | Same problem one layer down — inbound SSH from a public address is dropped too. It only helps from on-LAN, or over a VPN that already works. |
+
+---
+
 ## Who may connect
 
 The connection always carries TLS: wayvnc's `enable_auth` requires a

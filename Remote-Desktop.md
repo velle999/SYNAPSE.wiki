@@ -148,10 +148,10 @@ The other half of the package: `syn-remote-gui`, or the same thing from a
 terminal. A connection is saved once and opened by name.
 
 ```
-syn-remote add sosdesk 192.168.40.153:5900 velle
-syn-remote trust sosdesk     # check the certificate — once, before the first connection
-syn-remote saved sosdesk set # remember the password (optional)
-syn-remote connect sosdesk
+syn-remote add desktop 192.168.1.50:5900 <user>
+syn-remote trust desktop     # check the certificate — once, before the first connection
+syn-remote saved desktop set # remember the password (optional)
+syn-remote connect desktop
 ```
 
 > [!IMPORTANT]
@@ -222,8 +222,8 @@ are reaching the machine over drops the link underneath you.
 ### On the machine you are sitting at
 
 ```
-syn-remote wake sosdesk      # send the packet and wait for it
-syn-remote connect sosdesk   # does that by itself if it is not answering
+syn-remote wake desktop      # send the packet and wait for it
+syn-remote connect desktop   # does that by itself if it is not answering
 ```
 
 The hardware address is read off the network when the connection is saved, so

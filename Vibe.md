@@ -120,7 +120,7 @@ are in the control panel and in `syn-settings`, and the wake words are yours.
 ```bash
 vibe provider anthropic          # persisted for the next start
 VIBE_BACKEND=ollama vibe         # or per-invocation
-VIBE_SYNAPD_HOST=10.0.0.153 vibe # synapd's TCP bridge on another host
+VIBE_SYNAPD_HOST=10.0.0.5 vibe # synapd's TCP bridge on another host
 ```
 
 `synapd` is the default and needs no account. `ollama` and `llama_cpp` are for

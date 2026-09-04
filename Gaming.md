@@ -114,19 +114,31 @@ It is automatic — `Super`+`G` toggles the *feature*, not each game.
 
 ### What it does while a game is up
 
-- **Stops `synapd`.** It holds ~4 GB of VRAM and llama.cpp worker threads, and
-  the wire protocol has no unload or sleep message — only `RELOAD` and
-  `SHUTDOWN` — so stopping the service is the only way to hand the GPU and those
-  cores over. It starts again on exit and reloads the model then.
-- **Stops the `synapd` poller**, which would otherwise spin on connect failures
-  and log them forever.
+- **Releases the AI model.** `synapd` holds the largest single allocation on the
+  card — measured at 7300 MiB with it up against 2655 without — plus the RAM the
+  weights sit in and the cores that answer with them. Game mode asks it to let
+  all of that go, and to load it again on the way out.
+  > **⚠ Released, not merely made room for.** llama.cpp fixes `n_gpu_layers`
+  > when a model is created and has no way to move a layer afterwards, so
+  > "offload some to RAM" is really destroy-and-reload at a smaller size — and
+  > the layers that come off the card are then resident in **system RAM** and
+  > computed on the **CPU**. A game wants all three. Freeing VRAM by moving the
+  > cost onto RAM and CPU is not handing the machine over.
+- **The daemon itself stays up.** It is a message (`SLEEP` on the way in, `WAKE`
+  on the way out), not `systemctl stop`. Stopping the unit took the 274 MB
+  retrieval embedder down with the chat model and killed the socket, so chibi's
+  memory went dark for the length of every game; now retrieval keeps working and
+  only the chat model goes away.
+- **The `synapd` poller keeps running**, because `synapd` is still there.
 - **Holds off the idle stages.** A gamepad is not a seat input device, so to the
   compositor a controller-only session looks perfectly idle — without this the
   screen dims and then blanks mid-game.
 
 Everything is restored on exit, **including when synui itself shuts down**.
-Leaving the machine with a stopped `synapd` because the compositor died mid-game
-would be a poor way to lose the AI.
+Nothing reloads a released model on its own — a query while it is asleep is
+refused rather than queued behind a load — so the wake really is what brings it
+back, and a compositor that died mid-game would otherwise leave the box with no
+assistant until the next reboot.
 
 The bar shows an indicator while it is active. synui publishes the state to
 `$XDG_RUNTIME_DIR/synui-game` (0700, session-user owned, so nothing else can
@@ -141,7 +153,7 @@ firefox · chibi · tepris · nexus-chat · kitty · foot
 ```
 
 **A fullscreen video is the case this exists for.** Without it, going fullscreen
-on a YouTube video would stop the AI daemon — a genuinely nasty surprise. The
+on a YouTube video would unload the AI model — a genuinely nasty surprise. The
 Firefox-app-mode apps report their own `app_id` via `MOZ_APP_REMOTINGNAME`, so
 they need naming separately from `firefox`.
 
@@ -153,14 +165,15 @@ substring against the app id.
 | Key | Default | What it does |
 |---|---|---|
 | `game_mode` | `on` | The feature as a whole |
-| `game_suspend_ai` | `on` | Stop `synapd` while a game is up |
+| `game_suspend_ai` | `on` | Release `synapd`'s model while a game is up |
 | `game_inhibit_idle` | `on` | Don't dim or blank during a game |
-| `game_ai_stop_cmd` / `game_ai_start_cmd` | `systemctl` | How the AI is stopped and started |
+| `game_ai_stop_cmd` / `game_ai_start_cmd` | *(empty)* | Deprecated. Nothing runs unless set; a box that configured them keeps what it configured |
 | `game_exclude` | see above | One entry per line; adds to the defaults |
 
-> Stopping `synapd` needs root, and the session has no polkit agent — so it goes
-> through a tightly-scoped `sudo -n` rule (`/etc/sudoers.d/synapd-gamemode`).
-> See [Commands](Commands#privileged-desktop-actions-sudo--n).
+> **No root any more.** Stopping the unit needed a tightly-scoped `sudo -n` rule
+> (`/etc/sudoers.d/synapd-gamemode`) because `synapd` is a system unit and the
+> session has no polkit agent. Asking the daemon over its own socket needs none
+> of that, so a default box does not shell out to `sudo` at all.
 
 ---
 

@@ -94,14 +94,32 @@ the API). Verified clean with **gcc 16 + nvcc 13.3**.
 
 ## VRAM and game mode
 
-[Game mode](synui) (`Super`+`G`) **stops `synapd`** to hand its VRAM to
-the game. Two bugs worth knowing, both silent:
+[Game mode](synui) (`Super`+`G`) asks `synapd` to **release its model** — a
+`SLEEP` message on the way in and a `WAKE` on the way out. The daemon stays up,
+so retrieval keeps answering and chibi's memory works through a game; what goes
+away is the chat model, and with it the VRAM, the RAM the weights sat in and the
+cores that would have answered from them.
 
-- The stop **failed on polkit** — `synapd` is a *system* unit and the stop was a
-  fire-and-forget spawn, so it silently did nothing and synapd kept the VRAM. Now
-  uses `sudo -n` with a dedicated `/etc/sudoers.d/synapd-gamemode`.
-- Stopping `synapd` **also killed `synnet`**, which carried `Requires=synapd`.
+> **⚠ Released, not re-fitted.** synui 599 briefly sent `DEMAND high` instead,
+> which only raises the VRAM floor the offload policy defends. llama.cpp has no
+> live migration, so shedding layers means reloading at a smaller
+> `n_gpu_layers` — the weights land in **system RAM** and run on the **CPU**.
+> That is the right trade when the desktop is busy and somebody still wants an
+> answer, and the wrong one for a game, which competes for all three. `DEMAND`
+> remains the API for the first case.
+
+Three bugs worth knowing, all silent:
+
+- The old `systemctl stop` **failed on polkit** — `synapd` is a *system* unit and
+  the stop was a fire-and-forget spawn, so it silently did nothing and synapd
+  kept the VRAM. It went through `sudo -n` and a dedicated
+  `/etc/sudoers.d/synapd-gamemode` after that; a message over synapd's own
+  socket needs neither.
+- The stop **also killed `synnet`**, which carried `Requires=synapd`.
   It is `Wants=` now, so `synnet` survives game mode and reconnects on its own.
+- And it took the **retrieval embedder** with it — a separate 274 MB model that
+  was never the GPU pressure — so chibi's memory went dark for the length of
+  every game, while three comments in two files promised it could not.
 
 Per-process VRAM is visible in the [task manager](synui)
 (`Ctrl`+`Alt`+`Delete`), which reads NVML via `dlopen` — no CUDA headers needed at

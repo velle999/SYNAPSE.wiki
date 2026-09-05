@@ -232,10 +232,18 @@ driven with words. So while one is on screen:
 
 - **the controller is a mouse** — left stick moves the pointer, right stick
   scrolls, `A` clicks, `X` right-clicks, the shoulders are Back and Forward
-- **an on-screen keyboard** — **Start** opens it, `A` types, `X` is backspace,
-  `Y` is space, the shoulders change layout, `B` closes it. There is an
-  **Address** key, which is `Ctrl`+`L`: a browser you cannot type a URL into can
-  only follow links somebody else opened
+- **an on-screen keyboard** — **hold Start** to open it, `A` types, `X` is
+  backspace, `Y` is space, the shoulders change layout, `B` closes it. There is
+  an **Address** key, which is `Ctrl`+`L`: a browser you cannot type a URL into
+  can only follow links somebody else opened
+
+⛔ **A held Start, not a pressed one.** Big screen mode keeps reading the pad
+while it is out of the way — that is how Guide comes back — and it grabs
+nothing, so every button reaches the application as well. A *press* of Start
+belongs to whatever is in front: in GeForce NOW it opens the game's own menu,
+and a keyboard appearing over that is the launcher reaching across somebody's
+game. Holding it for half a second is a gesture no game has a use for. The hint
+along the bottom says so while it is on screen.
 
 Both stop the instant big screen mode comes back.
 

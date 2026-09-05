@@ -25,6 +25,8 @@ so this is a separate interface rather than a scaled one.
   applications with their own controller support, and this is a web page until a
   game starts, so choosing one takes a cursor and signing in the first time takes
   letters
+- A **disc** in the drive — a Blu-ray, a DVD or an audio CD, named after the
+  disc itself and gone again when you take it out. See [Discs](#discs)
 - Whatever **launchers and media players** are actually on the machine
 - A **web browser**, a **terminal** and the controller window
 - **Music** — see below
@@ -168,6 +170,50 @@ frame per line.
 
 ---
 
+## Discs
+
+Put a Blu-ray, a DVD or an audio CD in the drive and a tile appears on the media
+shelf, named after the disc — `THE LONG GOOD FRIDAY`, not "DVD". Press it and the
+film plays full screen; the tile goes when you take the disc out.
+
+```bash
+syn-arcade big disc          # what is in the drive
+syn-arcade big disc play     # play it
+syn-arcade big disc eject    # open the drive
+```
+
+The player is **mpv**, which Arch already builds against libdvdnav, libbluray
+and libcdio — so `bd://`, `dvd://` and `cdda://` need nothing installed beyond
+mpv itself. Big screen mode starts it with a control socket and drives it over
+that, which is what makes the media buttons and the remote work on a film, and
+what makes **⏭ and ⏮ skip a chapter** rather than fall off the end of the disc.
+
+⚠ **mpv is not installed by default** — it is unticked in the installer's
+software list, so a machine can have a drive, a disc and no player. The tile is
+drawn only when mpv is there, on the same rule as every other tile: one you can
+press is one that works. `syn-arcade big disc` says so from a prompt:
+
+```bash
+synpkg install mpv
+```
+
+⚠ **A commercial disc is encrypted, and the decrypter is not installed.** An
+ordinary rented DVD needs `libdvdcss`; a Blu-ray needs `libaacs` **and** a key
+database, which no distribution ships. `syn-arcade big disc` names what is
+missing, and the television says so when you press the tile:
+
+```bash
+synpkg install libdvdcss
+```
+
+A disc you made yourself, and any audio CD, plays without either.
+
+⚠ **The drive is not spun up to answer.** What is in it comes from what udev
+probed when the disc went in, so the tile list can be checked every few seconds
+without a drive that never stops turning.
+
+---
+
 ## Driving it
 
 Everything is **words on a pipe** — `up`, `accept`, `page-right`, one per line,
@@ -210,7 +256,10 @@ nothing at all.
 | **Guide** | Out to the desktop, leaving big screen mode running |
 | **Arrows** | The selection; **channel up/down** jumps a shelf at a time |
 | **Play / Pause** | Play-pause, on whatever is making the noise |
-| **Stop**, **skip**, **rewind / fast-forward** | The transport |
+| **Stop**, **⏮ / ⏭** | Stop, and skip a track — a **chapter** when a disc is playing |
+| **⏪ / ⏩** | Thirty seconds back or on. These **seek**; they do not skip |
+| **DVD** | Plays the disc in the drive |
+| **Eject** | Opens the drive |
 | **Record** | Starts or stops a **screen recording** |
 | **Power** | Opens a selector: Desktop, Quit, Sleep, Restart, Power off |
 
@@ -238,6 +287,29 @@ applications.
 code as a keyboard's Pause/Break — so it arrives as plain `Pause`, never as the
 `XF86AudioPause` a keyboard's play controls send. Play worked and Pause did
 nothing until 0.1.0-55 for exactly that reason.
+
+### With a film or a browser in front
+
+Press a tile and big screen mode steps aside: the film, the browser or the game
+has the keyboard, and the remote's buttons go to it. Most of them work there
+because the application binds them — mpv answers play, pause, stop, ⏪ and ⏩ out
+of the box.
+
+Five buttons reach **no application at all**: OK, ⏭, ⏮, Guide and Power. Two of
+them have no keysym for a program to bind, and nothing binds the other three. Big
+screen mode reads those five from the remote itself and turns each into something
+the thing in front understands:
+
+| Button | With an application in front |
+|---|---|
+| **OK** | A Return — which is what a menu, a browser and a web player all take |
+| **⏭ / ⏮** | Skips a track, or a **chapter** on a disc |
+| **Guide** | Back to big screen mode, leaving the application running |
+| **Power** | Back, with the power selector open |
+
+⚠ **Only those five.** Play, pause, stop, ⏪ and ⏩ are left to the application,
+because it receives them: acting on them here as well would answer one press
+twice, and a film would pause and unpause on a single button.
 
 The green button's shortcut is written into `~/.config/synui/synuirc` by
 `syn-arcade binds install`, alongside `Super`+`F10`. If you already have

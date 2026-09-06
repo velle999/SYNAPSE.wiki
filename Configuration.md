@@ -149,6 +149,14 @@ the rest do nothing. Then `active_opacity`, `inactive_opacity`, and `foot_alpha`
 for the terminal, which needs its own number because foot and syntty draw their
 own background with the glyphs left opaque.
 
+`transparency_exclude = mpv vlc` names the windows those opacities skip. A
+translucent video is never the wanted effect while a translucent terminal
+usually is, and without this the only way to make one app solid is to turn the
+master switch off for everything — which also releases the bar and the dock,
+because the glass sync watches the same switch. Matched case-insensitively as a
+substring of the app_id, and setting the key replaces the shipped list rather
+than adding to it, so it can be narrowed as well as widened.
+
 The desktop-wide glass slider and its switches are on
 **[The Desktop → Glass](The-Desktop#glass)**.
 

@@ -29,6 +29,22 @@ systemctl restart synapd
 Any GGUF that llama.cpp can load works. **Mistral 7B Instruct is what the prompts
 are tuned against** — swapping models may need prompt work.
 
+### The download catalogue
+
+Control panel ▸ System ▸ AI model lists the most-downloaded GGUF text-generation
+repos on Hugging Face, live, and can fetch one straight into synapd's models
+directory. Nothing is downloaded unprompted — the panel offers, you choose.
+
+The list is fetched once and then believed for **six hours**, so opening the
+panel repeatedly in an afternoon is a single request. Past that the next open
+re-fetches, which is how a model released since you logged in becomes findable.
+`r` in the panel forces it immediately, along with a rescan of what is already
+on disk.
+
+⚠ Previously the list was fetched once per **session**. That reads as harmless
+until you remember synui is the session: a machine left logged in for a
+fortnight went on offering whatever was popular the day it booted.
+
 ---
 
 ## GPU offload

@@ -332,6 +332,23 @@ mount it a second time. Unmounted volumes are shown dimmed with a mount button;
 mounting and unmounting go through `udisksctl`, which owns the polkit rules that
 let a desktop user do it without root.
 
+**The list keeps up on its own** — plug a stick in, put a disc in a drive, or
+mount something from another program or a terminal, and the sidebar changes
+without a refresh. That takes three mechanisms, and none of them covers the
+other two. A device arriving, and a disc going into a drive, are kernel
+uevents, read from a netlink socket joined to udev's own multicast group, which
+needs no privileges; the kernel notices the disc at all only because it polls
+removable media a few times a minute. Mounting and unmounting emit **no uevent
+whatsoever** — nothing about the device changed, only what is being done with
+it — so the mount table is watched instead, with a `poll()` for `POLLPRI` on
+`/proc/self/mountinfo`, the one thing that file answers. And a network share is
+neither: gvfs hangs every share off a single FUSE mount, so mounting a second
+one does not touch the mount table either, and each share appears as a
+*directory* under `/run/user/<uid>/gvfs` — which is inotify's question. A burst
+is coalesced, because one stick is five or six uevents with a mount behind
+them and re-reading the list once per event would put six process spawns behind
+one plug. `synfiles volumes --watch` is the same stream on the command line.
+
 **Archives**: select, right-click, Compress — `tar.gz`, `tar.xz`, `tar.zst`,
 `zip` or `7z`. Every input must share one parent, and the tool runs with that
 parent as its working directory, or the archive stores absolute paths and

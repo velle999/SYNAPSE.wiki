@@ -31,6 +31,12 @@ prints records, the window only renders them.
 | **Power** | Sleep-critical units, sleep hooks, and the last suspend — what would stop this machine sleeping, before you find out by closing the lid |
 | **Kernel** | Every kernel on offer, which are installed, which one runs, and which one *boots*. See [Kernels](#kernels) |
 | **Apps** | The default application for each role — and **which file decided it** |
+| **AI** | The backend switch, the units that can start the daemon again behind your back, and which model is on disk |
+| **Assistant** | Which service the assistant sends your messages to — the model on this machine, or a cloud account and its API key |
+| **Fingerprint** | The reader, which fingers are on file, and enrolling another |
+| **Speech** | The screen reader, the wake word, and the voices this machine can speak and hear with |
+| **Remote Desktop** | Whether this desktop can be reached from another machine, and from how far away |
+| **Malware Scanning** | The weekly sweep's switch, the engines behind it, and what the last one found. See [Malware scanning](#malware-scanning) |
 | **System** | The machine's name, and where configuration actually lives |
 
 ## Two rules that shape it
@@ -190,6 +196,38 @@ no policy of its own. The name is validated here first, and more narrowly than
 most values (letters, digits, hyphen and dot; no leading or trailing punctuation;
 63 characters), because a refusal here can say what was wrong with what you typed
 where systemd can only say `hostnamectl exited 1`.
+
+## Malware scanning
+
+The **Malware Scanning** pane is the switch for the weekly sweep, and the answer
+to "has this machine been scanned". [`syn-scan`](Malware-Scanning) owns the
+engines, the schedule and the quarantine; this pane reads its records and
+switches the units it ships.
+
+| Row | What it does |
+|---|---|
+| **Scheduled scan** | The weekly sweep — `syn-scan.timer`, enabled *and* started in one go |
+| **Signature updates** | `freshclam`. On by default: a scanner with stale signatures is worse than none |
+| **Keep signatures in memory** | `clamd`. Off by default — it makes a scan start instantly and costs about a gigabyte of RAM |
+
+⚠ **The sweep and your own scans are two separate records.** The timer runs as
+root and writes `/var/lib/syn-scan`; a scan you type yourself is recorded under
+your own account. The pane shows both, each named for whose it is.
+
+The engine rows separate **installed** from **runnable**. Arch ships `rkhunter`
+as `0700 root`, so the scheduled sweep can run it and a scan you start yourself
+cannot; that row reads *needs root*.
+
+`clamav-clamonacc.service` is listed with no switch. SynapseOS masks it —
+[`synguard`](synguard-and-synapse_kmod) already watches every `open()` in the
+kernel.
+
+```bash
+syn-settings --rec scan | column -t -s$'\t'
+syn-settings set malware-scan on
+syn-settings set signature-updates on
+syn-settings set scan-daemon on
+```
 
 ## Where the settings actually live
 

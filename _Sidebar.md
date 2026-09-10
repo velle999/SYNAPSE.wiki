@@ -14,6 +14,7 @@
 - [Keybindings](Keybindings)
 - [Speech and dictation](syn-speak)
 - [Remote Desktop](Remote-Desktop)
+- [Malware Scanning](Malware-Scanning)
 - [Commands](Commands)
 - [Configuration](Configuration)
 - [Nix](Nix)

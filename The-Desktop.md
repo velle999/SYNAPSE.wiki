@@ -290,9 +290,13 @@ Two filters do it, because the two problems are different shapes:
 `Super`+`Z` is one panel for what the screen shows when nobody is at it — the
 screensaver, and the appearance of the lock and login screens.
 
-Five modes — `blank`, `clock`, `starfield`, `slideshow`, `matrix` — and it is
-**off by default**: with no timeout set, nothing about an existing install's
-idle behaviour changes until you ask.
+Seven modes — `blank`, `clock`, `starfield`, `slideshow`, `matrix`,
+`floaters`, `dvd` — and it is **off by default**: with no timeout set, nothing
+about an existing install's idle behaviour changes until you ask.
+
+`floaters` drifts the Synapse mark along curved paths, fading as it shrinks.
+`dvd` is the bounce everyone knows: constant speed, a new colour on every
+edge, and a count of the exact corner hits.
 
 `Up`/`Down` moves between rows, `Left`/`Right` changes the value under the
 cursor, `p` previews the current mode straight away rather than making you wait
@@ -300,7 +304,7 @@ out the timeout, `s` saves, `Escape` closes. The mouse does the same job — hov
 selects, left click steps a value on, right click steps it back.
 
 ```ini
-screensaver          = starfield   # or blank / clock / slideshow / matrix, or off
+screensaver          = starfield   # blank / clock / slideshow / matrix / floaters / dvd, or off
 screensaver_timeout  = 300         # seconds; 0 = never
 screensaver_lock     = on          # lock the session when it is dismissed
 screensaver_dir      = ~/Pictures  # slideshow source (default: the wallpapers)

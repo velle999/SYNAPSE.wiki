@@ -89,6 +89,36 @@ rofi starts fresh on every keypress it picks the new colours up immediately.
 | `Super`+`1`–`9` | Switch workspace — the **whole desk** by default; only the focused monitor under `workspace_mode = per-monitor`, see [The Desktop](The-Desktop#desktops-and-monitors) |
 | `Super`+`Shift`+`1`–`9` | Move window to workspace — it keeps the monitor it is on |
 
+### Touchpad gestures
+
+| Gesture | Action |
+|---|---|
+| Four fingers **left** / **right** | Next / previous desktop — the one to the right comes in when the fingers move left. Stops at desktops 1 and 9 |
+| Four fingers **up** | Open mission control |
+| Four fingers **down** | Close mission control |
+
+The action runs when the fingers lift. Two- and three-finger gestures are not
+touched: scrolling, pinch-to-zoom and app swipes work as before.
+
+Each gesture is a bind, set in `synuirc`:
+
+```
+gesture = swipe:4:left  ws next
+gesture = swipe:3:up    spawn syntty
+gesture = pinch:4:in    overview open
+ungesture = swipe:4:down
+```
+
+`swipe` takes 3–5 fingers and `left` `right` `up` `down`; `pinch` takes 2–5
+fingers and `in` `out`. The action is anything a `bind =` line takes, and
+`ungesture` removes a default. Binding any direction of a finger count takes
+**every** swipe with that many fingers away from apps.
+
+**Control panel ▸ Input ▸ Touchpad gestures** turns them all off at once, which
+hands every gesture back to apps. `synctl gestures` prints the table synui is
+using. Gestures do nothing on the lock screen or while a window is being moved
+or resized.
+
 > `Super`+`J`/`K` walk **stacking order**; `Alt`+`Tab` walks **MRU**. That
 > difference is the whole reason both exist.
 

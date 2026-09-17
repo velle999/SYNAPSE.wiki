@@ -55,6 +55,9 @@ did, and a `synuirc` line is a thing you set up.
 | `natural_scroll` | `on` `off` | unset follows the device default |
 | `left_handed` | `on` `off` | swaps the buttons |
 | `tap` | `on` `off` | tap-to-click |
+| `gestures` | `on` `off` | touchpad gestures; off gives every gesture to apps |
+| `gesture` | `swipe:4:left ws next` | a touchpad gesture bound to an action — repeatable, see [Keybindings](Keybindings#touchpad-gestures) |
+| `ungesture` | `swipe:4:up` | remove a default gesture |
 | `focus_mode` | `click` `sloppy` `strict` | |
 | `focus_delay_ms` | `0`–`3000` | how long the pointer rests before focus follows |
 | `cursor_theme` | `Adwaita` | |

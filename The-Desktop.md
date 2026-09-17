@@ -986,8 +986,9 @@ replaced.
 
 ## Desktops and monitors
 
-There are nine desktops, on `Super`+`1`–`9`, and `Super`+`Shift`+`1`–`9` sends
-the focused window to one. What that means on a desk with more than one monitor
+There are nine desktops, on `Super`+`1`–`9` or a four-finger swipe left and
+right on a touchpad, and `Super`+`Shift`+`1`–`9` sends the focused window to
+one. What that means on a desk with more than one monitor
 is a setting: **Windows ▸ Desktops span** in the control panel, `workspace_mode`
 in `synuirc`.
 

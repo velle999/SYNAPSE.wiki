@@ -59,6 +59,13 @@ copies show a rate and an estimate.
 > *move* deletes the original — so the durability barrier stayed where it
 > belongs and left the copy path alone.
 
+A **mounted disc image** appears under Removable Devices — right-click an
+`.iso` and choose **Mount Image**, or mount one any other way. It is named by
+its volume label, or by its file name when it has none. **Eject** unmounts it
+and releases the loop device behind it; if the image is open in a pane, the
+pane goes to your home folder first. A hybrid image (one that also boots from a
+USB stick) lists the filesystem inside it, not the container.
+
 A **USB stick with no partition table** — a filesystem written straight to the
 device — appears under Removable Devices. One was mounted, browsable and
 invisible in the sidebar because the scan expected every filesystem to sit on a
@@ -245,15 +252,40 @@ would be a strobe. Scrolling or clicking takes it down.
 ## Properties
 
 `Alt`+`Enter`, or **Properties…** in the right-click menu. The panel is a view
-over `synfiles info`, so the dialog and the command show the same list by
-construction — name, type, mime type and its human name, size, permissions,
-owner, the three timestamps, link target, and **resolution** for images and
-video. For a folder it also walks the tree and reports what it **costs on
-disk**, with what it contains beside it.
+over `synfiles info`, so the dialog and the command show the same records by
+construction. It has four tabs:
+
+| Tab | What it shows |
+|---|---|
+| **General** | Icon, name and type; location, size and **size on disk**; created, modified and accessed; **resolution** for images and video. Then **Disk** — a fill meter, free, used and capacity, where the disk is mounted, its filesystem and device, and for a mounted disc image the image file behind it |
+| **Permissions** | Owner, group, and a read/write/execute grid for owner, group and others. Ticking a box changes the file |
+| **Checksums** | MD5, SHA-1, SHA-256 and SHA-512, each calculated when you press **Calculate** |
+| **Details** | Every record `synfiles info` printed, unformatted |
+
+For a folder, the size is a walk of the tree: what it **costs on disk**, with
+what it contains beside it. Several selected items get the General tab only —
+how many, how much, and the disk they are on.
 
 ```bash
 synfiles info photo.jpg
+synfiles chmod 755 build.sh
 ```
+
+**Disk space** is counted the same way as the sidebar's meters, so both show
+the same percentage for the same drive. Free is what an ordinary user can still
+write — the same figure `df` gives as *Avail* — and the reserve only root may
+use counts as used.
+
+**Permissions** apply immediately. A symbolic link has no permissions of its
+own — the boxes show its target's and are greyed; change them on the target.
+Boxes are greyed too on a file you do not own, and the panel says who does.
+`synfiles chmod` takes an octal mode only and never follows a link.
+
+**Checksums** use coreutils (`md5sum`, `sha256sum` and the rest), one at a
+time, and nothing is read until you ask. **Paste a checksum** from a download
+page into the box and the matching algorithm is calculated for you, followed by
+whether the file matches. A whole line out of a `SHA256SUMS` file works; case
+does not matter.
 
 Resolution is read from the file's **magic bytes, never its extension**, so a
 photo saved as `.txt` still reports its size and a text file named `.png` is not

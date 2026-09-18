@@ -35,7 +35,7 @@ prints records, the window only renders them.
 | **AI** | The backend switch, the units that can start the daemon again behind your back, and which model is on disk |
 | **Assistant** | Which service the assistant sends your messages to — the model on this machine, or a cloud account and its API key |
 | **Users** | The accounts on this machine: add one (name, password, administrator or not), reset a password, make an account an administrator (`wheel`) or standard, enrol or forget its fingerprints, remove it with or without its files. New accounts get the same desktop as the first, from `/etc/skel`; at the login screen, Tab moves to the name field |
-| **Fingerprint** | The reader, which fingers are on file, enrolling another, and whether `sudo` accepts a finger |
+| **Fingerprint** | The reader, which fingers are on file, enrolling another, and whether administrator prompts — `sudo`, and the password box settings and updates open — accept a finger |
 | **Speech** | The screen reader, the wake word, and the voices this machine can speak and hear with |
 | **Remote Desktop** | Whether this desktop can be reached from another machine, and from how far away |
 | **Malware Scanning** | The weekly sweep's switch, the engines behind it, and what the last one found. See [Malware scanning](#malware-scanning) |

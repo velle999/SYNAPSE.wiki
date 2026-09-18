@@ -460,6 +460,28 @@ the account after a few tries, so retrying faster locks you out for longer.
 faillock --user <name> --reset      # from a root shell or recovery
 ```
 
+### `sudo` rejects a password you know is right
+
+The account is locked, not the password wrong. `pam_faillock` locks an account
+for 10 minutes after 5 failed logins (3 on an install from before September
+2026), and the lock covers `sudo`, the login screen and the lock screen alike —
+so a correct password is refused everywhere, with nothing saying why. Check:
+
+```bash
+journalctl -b | grep -E 'temporarily locked|conversation failed|incorrect password'
+```
+
+**Stop trying for ten minutes.** Every attempt against a locked account used to
+count as another failure and restart the ten minutes. Then type the password
+once. A reboot also clears it — the lock lives in memory.
+
+Before synui 0.1.0-613 a password prompt that was never *answered* counted as a
+failed login too: a `sudo` with no terminal to ask on, a Ctrl+C at a `sudo`
+prompt, and — with the fingerprint turned on at the login screen — the login
+screen itself, every ten seconds it sat idle. Since 613 only a wrong password
+counts. The finger still worked at the login screen through all of it, which
+is why the first thing that failed was `sudo`.
+
 ---
 
 ## Updates and packages

@@ -33,7 +33,7 @@ prints records, the window only renders them.
 | **Apps** | The default application for each role — and **which file decided it** |
 | **AI** | The backend switch, the units that can start the daemon again behind your back, and which model is on disk |
 | **Assistant** | Which service the assistant sends your messages to — the model on this machine, or a cloud account and its API key |
-| **Fingerprint** | The reader, which fingers are on file, and enrolling another |
+| **Fingerprint** | The reader, which fingers are on file, enrolling another, and whether `sudo` accepts a finger |
 | **Speech** | The screen reader, the wake word, and the voices this machine can speak and hear with |
 | **Remote Desktop** | Whether this desktop can be reached from another machine, and from how far away |
 | **Malware Scanning** | The weekly sweep's switch, the engines behind it, and what the last one found. See [Malware scanning](#malware-scanning) |

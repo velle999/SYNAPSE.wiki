@@ -1,7 +1,8 @@
 # Remote Desktop
 
 `syn-remote` puts this desktop on a VNC viewer somewhere else — including when
-nobody is sitting at it.
+nobody is sitting at it — or streams it to Moonlight, which is video rather than
+rectangles of pixels.
 
 ```bash
 syn-remote on                # start it now, and at every login
@@ -142,6 +143,85 @@ self-signed, made once, and lives in `~/.config/syn-remote/`.
 
 ---
 
+## Streaming it instead
+
+VNC sends rectangles of pixels; a stream sends an encoded video frame. The GPU
+does the encoding, so a desktop at 1440p120 is smooth where VNC is a slideshow —
+which is what makes games, video and anything that moves worth doing this way.
+The server is **sunshine**; the client is **Moonlight**, on a PC, a phone, a
+tablet or a TV box.
+
+```
+syn-remote stream on         # start it now, and at every login
+syn-remote stream status     # what it is serving, and to how many
+syn-remote stream off        # stop it, and stop it starting at login
+```
+
+Settings ▸ **Remote Desktop** has the same switch.
+
+### Pairing a client
+
+Moonlight shows a four-digit PIN and waits. Accept it on the machine being
+streamed:
+
+```
+syn-remote stream pair 1234
+```
+
+Each client pairs once. `syn-remote stream web` prints the address of
+sunshine's own settings page, with the user name and password to open it.
+
+> [!IMPORTANT]
+> **A streaming host is on the network.** sunshine binds every interface and
+> announces itself over mDNS. There is no loopback-only mode, so unlike the VNC
+> server above, switching this on makes the machine reachable by anything on the
+> network that speaks Moonlight. Pairing is what stands in the way.
+
+### A display of its own
+
+By default the stream does not show a monitor. `synctl virtual add` grows a
+**headless output** on the running compositor — a real screen in every way
+except the cable: it takes a desktop, it holds windows, the bar and the dock
+come up on it — and the stream serves that.
+
+```
+syn-remote stream display virtual    # a display of its own (the default)
+syn-remote stream display auto       # the screen that is on this desk
+syn-remote stream display DP-3       # …or one by name
+syn-remote stream mode 2560x1440@120 # what the virtual display starts at
+```
+
+When a client connects, that display is resized to exactly what the client asked
+for — resolution and frame rate — and put back when streaming stops. So a phone
+gets a phone-shaped desktop and a 4K TV gets a 4K one, without touching the
+screens in the room.
+
+| | |
+|---|---|
+| `syn-remote stream solo on` | the screens in this room go dark while somebody is streaming, and come back when they leave |
+| `syn-remote stream tune encoder nvenc` | pick the encoder by hand instead of letting sunshine choose |
+| `syn-remote stream tune latency off` | give the encoder back its quality presets |
+
+The idle blank stage never turns a virtual display off. A blanked output cannot
+be captured at all, and there is nobody in front of this one to wake it.
+
+### What it needs
+
+sunshine's Wayland grabber binds `zwlr_export_dmabuf_manager_v1` and
+`xdg_output`, both of which synui exports — so there is no portal here either.
+The generated config pins `capture = wlr`.
+
+> [!NOTE]
+> With capture left to autodetection, sunshine prefers X11 when `DISPLAY` is
+> set. synui runs XWayland, so it is always set, and the result is a stream of
+> XWayland windows and nothing else — sunshine's own log says
+> *"screencasting will only work on XWayland applications"*.
+
+Input arrives through `/dev/uinput`, which logind grants to the user of the
+active seat. Nothing else is needed and nothing has to be run as root.
+
+---
+
 ## Reaching another machine
 
 The other half of the package: `syn-remote-gui`, or the same thing from a
@@ -177,6 +257,23 @@ has not been checked says so in the list rather than failing quietly.
 A re-issued certificate — which happens by itself when the server's address
 moves — is correctly refused by everything that trusted the old one. Accept the
 new one with `syn-remote trust <name> --renew`.
+
+### …when it is a streaming host
+
+```
+syn-remote add tv 192.168.1.60 --stream
+syn-remote trust tv          # Moonlight shows a PIN; the other machine accepts it
+syn-remote connect tv
+```
+
+`--stream` saves it on sunshine's port instead of VNC's, and `connect` opens it
+with Moonlight rather than the VNC viewer. There is no certificate to pin and no
+password to remember: a streaming host is paired with, once, and the other
+machine is where that is accepted — `syn-remote stream pair <PIN>` over there,
+or its settings page.
+
+The window and the TUI show which kind each saved connection is, and the buttons
+change with it: **Pair with it** instead of **Check the certificate**.
 
 ---
 
@@ -259,8 +356,9 @@ what it is waiting for.
 ## What it is not
 
 `syn-remote` owns no part of the VNC protocol, the encryption or the
-credentials — wayvnc does all of it. What the wrapper adds is the screen wake,
-the idle inhibitor, the loopback default, the generated certificate and
-password, and one place to read the state from.
+credentials — wayvnc does all of it, and sunshine does the same for the stream.
+What the wrapper adds is the screen wake, the idle inhibitor, the loopback
+default, the generated certificate and password, the virtual display a stream is
+served on, and one place to read the state from.
 
 See also: [[The-Desktop]], [[Settings]], [[Commands]].

@@ -31,6 +31,7 @@ prints records, the window only renders them.
 | **Power** | Sleep-critical units, sleep hooks, and the last suspend — what would stop this machine sleeping, before you find out by closing the lid |
 | **Kernel** | Every kernel on offer, which are installed, which one runs, and which one *boots*. See [Kernels](#kernels) |
 | **Apps** | The default application for each role — and **which file decided it** |
+| **Startup** | What runs when you log in: synui's own autostart list (switch off, remove, add), your background services, and the autostart entries in `~/.config/autostart` and `/etc/xdg/autostart` — which a synui session never runs; switching one on copies it into synui's list |
 | **AI** | The backend switch, the units that can start the daemon again behind your back, and which model is on disk |
 | **Assistant** | Which service the assistant sends your messages to — the model on this machine, or a cloud account and its API key |
 | **Fingerprint** | The reader, which fingers are on file, enrolling another, and whether `sudo` accepts a finger |

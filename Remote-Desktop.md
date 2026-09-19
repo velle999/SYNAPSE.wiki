@@ -183,7 +183,8 @@ sunshine's own settings page, with the user name and password to open it.
 By default the stream does not show a monitor. `synctl virtual add` grows a
 **headless output** on the running compositor — a real screen in every way
 except the cable: it takes a desktop, it holds windows, the bar and the dock
-come up on it — and the stream serves that.
+come up on it — and the stream serves that. The client's mouse is kept on it,
+rather than moving the cursor on the screens in the room.
 
 ```
 syn-remote stream display virtual    # a display of its own (the default)

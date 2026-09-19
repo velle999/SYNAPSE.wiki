@@ -30,8 +30,8 @@ CHIBI_LLM_BACKEND=ollama chibi
 
 | Piece | Role |
 |---|---|
-| **STT** | `faster-whisper` (tiny model shipped on the ISO — she hears you with no network) |
-| **TTS** | `piper` with the `en_GB-cori-medium` voice, pitch-shifted via `sox` for the "cute" timbre; `espeak-ng` is the last-resort fallback |
+| **STT** | `faster-whisper` with the small model, from `synapse-voice` (shipped on the ISO — she hears you with no network) |
+| **TTS** | `piper` with the `en_GB-cori-medium` voice, from `synapse-voice`, pitch-shifted via `sox` for the "cute" timbre; `espeak-ng` is the last-resort fallback |
 | **LLM** | `synapd` by default (`llm_client.py`), or Ollama |
 | **Sentinel** | read-only subscriber to `synguard`'s `secfeed`; the security aspect never writes |
 | **Avatar** | pygame/SDL2 sprite renderer |

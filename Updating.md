@@ -136,7 +136,6 @@ forever is the exact bug this tool exists to fix.
 |---|---|
 | `synapse-llama` | Packaged from a staging tree that only exists during an ISO build |
 | `linux-wallpaperengine` | Its build fetches a ~1.3 GB CEF blob and needs ~6 GB of scratch |
-| `chibi` | 371 MB of bundled voice models; the rebuild cost is all download, no source change |
 
 These move with an ISO upgrade instead.
 

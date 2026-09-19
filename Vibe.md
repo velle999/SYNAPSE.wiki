@@ -106,8 +106,9 @@ command and waiting. See [synsh](synsh).
 
 ## Voice
 
-The voice stack is [Chibi](Chibi)'s, not a second copy: piper for speech,
-faster-whisper for dictation. `vibe voice` reads answers aloud and takes
+The voice stack is `synapse-voice`, the speech engine [Chibi](Chibi) uses too,
+not a second copy: piper for speech, faster-whisper for dictation, with their
+models, so both work offline. `vibe voice` reads answers aloud and takes
 dictation; `vibe wake on` listens for its name, and the bar's assistant button
 changes while it is listening — a window you cannot see is not a disclosure that
 the microphone is open.
@@ -161,4 +162,4 @@ repos, so there is no venv. The app lives at `/usr/lib/vibe/app`, the launcher a
 `/usr/share/vibe/vibe.qml` in its own process.
 
 See also: [synapd](synapd) (the backend and wire protocol), [synsh](synsh) (the
-shell it asks first) and [Chibi](Chibi) (the voice it borrows).
+shell it asks first) and [Chibi](Chibi) (which shares its speech engine).

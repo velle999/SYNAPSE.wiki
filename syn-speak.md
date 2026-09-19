@@ -91,7 +91,7 @@ window   Inbox, thunderbird
 ## One voice on the machine
 
 ⛔ **`syn-speak` does not own a speech engine.** Where [vibe](Vibe) is installed
-it speaks through `vibe voice say` — which is [chibi](Chibi)'s **piper** — so
+it speaks through `vibe voice say` — which is **piper**, from `synapse-voice` — so
 the screen reader and the assistant sound like the same desktop, and there is
 one place where "which engine does this box have" is worked out.
 
@@ -187,4 +187,4 @@ windows out loud.
 - [Keybindings](Keybindings) — the three keys, in the System table
 - [Settings](Settings) — the Speech pane
 - [Vibe](Vibe) — the assistant: `vibe voice`, dictation, and the wake word
-- [Chibi](Chibi) — where piper and faster-whisper come from
+- `synapse-voice` — where piper and faster-whisper come from; see [Vibe](Vibe#voice)

@@ -34,10 +34,12 @@ clock, the apps button, the power button, where each of those sits, which edge
 the dock is on, and a link into the control panel.
 
 **On an icon** you get all of that *plus* that application's own rows —
-**Unpin from Dock**, **New Window**, **Close Window**, **Quit All Windows** —
-at the **bottom**, under a rule.
+**Unpin from Dock**, **New Window**, **Move Window Here**, **Close Window**,
+**Quit All Windows** — at the **bottom**, under a rule. **Move Window Here**
+appears when the application has a window on another screen, and brings it to
+the screen whose dock you clicked.
 
-> **Why the app's rows are last.** That block is one to four rows depending on
+> **Why the app's rows are last.** That block is one to five rows depending on
 > whether the icon is pinned, whether the app has a launcher and whether it is
 > running. With it on top every setting below it shifted by up to four positions
 > from one icon to the next, and "Auto-hide Dock" was never twice in the same

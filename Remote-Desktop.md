@@ -207,6 +207,18 @@ screens in the room.
 The idle blank stage never turns a virtual display off. A blanked output cannot
 be captured at all, and there is nobody in front of this one to wake it.
 
+**Getting a window onto the stream.** Applications open where they always do,
+which is usually a screen in the room. Right-click the application's icon in the
+dock on the virtual display and choose **Move Window Here**.
+
+**Shortcuts reach the streamed desktop** when Moonlight is fullscreen on a
+SynapseOS machine: Moonlight asks for the keyboard shortcuts, and synui there
+hands them over while its window has focus — so `Super`+`O` moves a window on
+the desktop being streamed, not the Moonlight window. The same goes for the VNC
+viewer. Switching to a console (`Ctrl`+`Alt`+`F1`…) and the lock screen stay
+with the machine you are sitting at, and clicking another window takes the
+shortcuts back.
+
 ### What it needs
 
 sunshine's Wayland grabber binds `zwlr_export_dmabuf_manager_v1` and

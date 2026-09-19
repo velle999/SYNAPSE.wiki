@@ -162,7 +162,8 @@ Settings ▸ **Remote Desktop** has the same switch.
 ### Pairing a client
 
 Moonlight shows a four-digit PIN and waits. Accept it on the machine being
-streamed:
+streamed: Settings ▸ **Remote Desktop** ▸ **Pair a Moonlight client**, type the
+PIN, **Pair**. Or from a terminal:
 
 ```
 syn-remote stream pair 1234
@@ -269,8 +270,8 @@ syn-remote connect tv
 `--stream` saves it on sunshine's port instead of VNC's, and `connect` opens it
 with Moonlight rather than the VNC viewer. There is no certificate to pin and no
 password to remember: a streaming host is paired with, once, and the other
-machine is where that is accepted — `syn-remote stream pair <PIN>` over there,
-or its settings page.
+machine is where that is accepted — Settings ▸ Remote Desktop ▸ **Pair a
+Moonlight client** over there, or `syn-remote stream pair <PIN>`.
 
 The window and the TUI show which kind each saved connection is, and the buttons
 change with it: **Pair with it** instead of **Check the certificate**.

@@ -172,6 +172,11 @@ syn-remote stream pair 1234
 Each client pairs once. `syn-remote stream web` prints the address of
 sunshine's own settings page, with the user name and password to open it.
 
+Moonlight asks the server for a PIN, so the server has to be running first. If
+it is not, the **Pair a Moonlight client** row says so and its **Turn on**
+button starts it. The `syn-remote-stream.service` row at the bottom of the page
+starts, stops and restarts it too.
+
 > [!IMPORTANT]
 > **A streaming host is on the network.** sunshine binds every interface and
 > announces itself over mDNS. There is no loopback-only mode, so unlike the VNC

@@ -11,8 +11,9 @@ to cut a release, and — most usefully — the failure modes we have already hi
 you don't have to rediscover them. For the project pitch and the component
 overview, see the [README](https://github.com/velle999/SYNAPSE#readme).
 
-> **Status: beta (0.3.x).** Actively developed and daily-driven by the author,
-> and ready for you to do the same. It still moves fast.
+> **Status: 1.0.** Actively developed and daily-driven by the author, and
+> ready for you to do the same. A rolling release — an installed machine keeps
+> taking updates through `syn-update`.
 
 ---
 

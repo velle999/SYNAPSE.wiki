@@ -1,8 +1,8 @@
 # Installation
 
-> **Status: beta (0.3.x).** Actively developed and daily-driven by the author,
-> and ready for you to do the same. It still moves fast — QEMU below is the
-> quickest way to look around before you commit a disk.
+> **Status: 1.0.** Actively developed and daily-driven by the author, and
+> ready for you to do the same. QEMU below is the quickest way to look around
+> before you commit a disk.
 
 ---
 
@@ -27,7 +27,7 @@ Grab the latest ISO from
 [Releases](https://github.com/velle999/SYNAPSE/releases/latest) and boot it.
 
 Releases are **split into `.part*` files** because GitHub caps a release asset at
-2 GiB and the ISO is larger than that — **three parts, as of 0.3.0**, and the
+2 GiB and the ISO is larger than that — **three parts, as of 1.0.0**, and the
 count grows with the image, so count the assets on the release page rather than
 trusting this sentence. Download **every** `.part*` file plus
 `SynapseOS-<ver>-x86_64.iso.sha256` into one folder, then join them back into an
@@ -56,7 +56,7 @@ copy /b SynapseOS-<ver>-x86_64.iso.part00 + SynapseOS-<ver>-x86_64.iso.part01 + 
 ```
 
 Name **every** part, in order, joined by `+` — that line is three parts because
-0.3.0 has three, and a release with four needs a fourth name on it. Copying the
+1.0.0 has three, and a release with four needs a fourth name on it. Copying the
 line as written for an image with more parts is the failure this section exists
 to prevent: it succeeds, and leaves a short ISO.
 
@@ -287,7 +287,7 @@ where Nexus Chat happened to pull one in as a dependency.
 
 Steam is *not* on those pages — it is one of the y/n options below, because it
 is the only item that turns on a second architecture (`[multilib]` and the lib32
-tree) and a third repository (`[cachyos]`, for Proton).
+tree).
 
 The shelf installs **last, in its own transaction**, after the system is
 complete. A failure there warns and retries one package at a time, so a name
@@ -309,7 +309,7 @@ a time because each has a consequence too long for a checkbox:
 | Printing | on | CUPS; the driver is `syn printer <vendor>` afterwards |
 | Wine | on | `wine` + `wine-mono`, and `.exe`/`.msi` become double-clickable |
 | KDE Connect | on | pair a phone |
-| Steam | off | + the game stack and CachyOS Proton; enables `[multilib]` and `[cachyos]` (~3.1 GB) |
+| Steam | off | + the game stack and CachyOS Proton; enables `[multilib]` (~3.1 GB) |
 | BlackArch | on | the repo and keyring only — no tools installed |
 | Nix | off | Nix + Home Manager beside pacman (`syn nix`) |
 

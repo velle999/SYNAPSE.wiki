@@ -76,11 +76,14 @@ the directory Steam scans at start, so it appears in a game's
 option per game, not a replacement — try it when a title misbehaves, leave it
 alone otherwise.
 
-Adding it means adding CachyOS's repository, and how that is done matters:
+It comes from CachyOS's repository, which the installer adds on every install
+(it also carries sunshine, for [remote streaming](Remote-Desktop)). How that is
+done matters:
 
 - Only the generic `[cachyos]` repo, **appended last** in `/etc/pacman.conf`.
   pacman takes the first repository in the file that carries a package name, so
-  at the end it can only supply names nothing else has — `proton-cachyos-*`.
+  at the end it can only supply names nothing else has — `proton-cachyos-*`,
+  `sunshine`.
   `core` and `extra` keep every package they share. **SynapseOS stays Arch.**
 - CachyOS's own `cachyos-repo.sh` does the opposite: it inserts the v3/v4 repos
   *above* `[core]` and installs their build of pacman, which re-sources the
@@ -97,9 +100,8 @@ sudo pacman -S proton-cachyos-slr      # ~340 MB down, ~1.6 GB installed
 
 `proton-cachyos-native` is the same Proton outside the runtime container, for
 driving Proton without Steam. If `[cachyos]` is not in your `pacman.conf` — an
-install from before 0.2.8, or one where you declined Steam — add it as the
-installer does, or see
-[the CachyOS documentation](https://wiki.cachyos.org/features/optimized_repos/).
+install from before 1.0 where you declined Steam — `synpkg cachyos enable-repo`
+adds it the way the installer does.
 
 ## Game mode
 

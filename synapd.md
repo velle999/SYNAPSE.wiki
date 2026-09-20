@@ -168,6 +168,48 @@ Either at `0` switches that half off and leaves the VRAM policy alone.
 > generation saturates its threads and looks exactly like a build, so releasing
 > then would unload the model out from under whoever asked the question.
 
+### The card's load, and what a move costs
+
+Two more rules, both added after an incident on 2026-09-20 where the offload
+policy was the thing making the desktop unusable.
+
+**A busy card does not mean shed.** An idle `synapd` runs no GPU kernels at all —
+it only *holds* VRAM — so when another application is pinning the card there is
+nothing a layer count can relieve. What a busy card does mean is **do not start a
+reload**: every re-fit is a full destroy-and-reload, the single most GPU-expensive
+thing the daemon does, and starting one into contention is how a policy meant to
+relieve pressure becomes the pressure. Taking layers *back* is never urgent, so
+that is the move deferred.
+
+**And a move has to be worth its price.** A re-fit costs the same full reload —
+tens of seconds to minutes of saturated card, and the KV cache thrown away —
+whether it shifts one layer or thirty. The policy used to price only the benefit,
+so a shallow dip under the VRAM floor bought the whole bill. Measured that day: a
+40 → 39 layer shed, about 300 MiB recovered, for **2m20s of pinned GPU**. A re-fit
+now has to move at least `--offload-refit-min` to happen at all.
+
+| Flag | Default | What it means |
+|---|---|---|
+| `--offload-gpu-busy PCT` | `80` | Don't reload while GPU load is this or higher |
+| `--offload-refit-min MIB` | `512` | Smallest move worth a destroy+reload |
+
+Either at `0` switches that rule off.
+
+> **⚠ Refusing a small shed leaves you under the floor, on purpose.** The floor is
+> headroom for other people, not a hard limit, and sitting a little under it costs
+> far less than a reload that pins the card for minutes. It cannot wedge: if the
+> shortage grows, the required move grows with it and clears the bar on its own.
+
+> **⚠ The busy card is often synapd.** A generation drives the GPU as hard as any
+> game, so without a guard the daemon would read its own work as somebody else's
+> and never take its layers back. The same `busy` check that protects the CPU rule
+> protects this one.
+
+GPU load is read from sysfs `gpu_busy_percent` where the driver has it (amdgpu,
+i915) and from **NVML via `dlopen`** otherwise — no CUDA headers at build time and
+no hard dependency on the NVIDIA driver. A card whose load cannot be read is
+treated as *unmeasured*, never as idle, and the journal says so at startup.
+
 Per-process VRAM is visible in the [task manager](synui)
 (`Ctrl`+`Alt`+`Delete`), which reads NVML via `dlopen` — no CUDA headers needed at
 build time.

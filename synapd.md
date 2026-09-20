@@ -197,6 +197,46 @@ stays unprivileged; it only reads a world-readable file.)
 
 ---
 
+## How fast is it here?
+
+```bash
+synapd-bench                      # the loaded model, on this machine
+synapd-bench --host desktop.lan   # another box's daemon, over the LAN bridge
+synapd-bench --last               # what it answered last; asks it nothing
+```
+
+```
+  model     synapse.gguf · Mistral Nemo Instruct 2407
+  device    40 layers offloaded · context 4096
+  prefill     412 tok    0.38s    1084.2 tok/s
+  decode       96 tok    2.10s      45.70 tok/s
+  wall                   2.61s
+  wire                   0.13s  (everything that is not inference)
+```
+
+**The daemon reports the numbers, not the client.** synapd times the prompt and
+the answer separately and counts the tokens it actually processed, so nothing
+has to guess at tokenisation or count the network as part of the model.
+
+- **prefill** is the prompt, read in batches, compute-bound. Slow prefill means
+  layers are not on the GPU — check [GPU offload](#gpu-offload).
+- **decode** is the answer, one token at a time, memory-bandwidth-bound. Slow
+  decode with fast prefill means the weights are in the wrong kind of memory:
+  spilled to RAM, or a CPU-only llama build.
+- **wire** is the wall clock minus both of those. Milliseconds on a Unix
+  socket; over the bridge it is what the network and the proxy add, and it is
+  the number that decides whether answering from another machine feels
+  immediate.
+
+A run that overlaps another client's request is discarded rather than averaged
+in — the status line reports the last request the daemon answered, whoever
+asked it. The first run is discarded too, because it pays for loading the model.
+
+**Settings ▸ AI** shows the same thing without running anything: a **Speed** row
+with the rate of the last answer, and a **Measure** button that runs a real one.
+
+---
+
 ## Talking to synapd directly
 
 `chibi` (the assistant) has an optional **`synapd` backend** in `llm_client.py`

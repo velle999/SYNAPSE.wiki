@@ -131,6 +131,36 @@ that signature before publishing** — a signature that does not check out stops
 the release rather than shipping. With no `.asc` it prints a loud warning and
 publishes anyway, because a test build is a legitimate thing to release.
 
+**6. Mirror the whole image.** The split is GitHub's constraint alone. The
+download people are pointed at is a single file, and it lives on Cloudflare R2
+with the Internet Archive as the mirror:
+
+```bash
+./archiso/publish-mirrors.sh <ver>
+```
+
+This uploads the ISO and its `.sha256`, `.b2sum` and `.asc` to both, then
+**checks what each host actually serves** — the size, and the hash of the last
+mebibyte by range request — before reporting either as published. An upload
+tool's exit status says the transfer returned, not that the object is servable:
+a bucket whose public access was never switched on, or a custom domain pointing
+somewhere else, exits 0 and serves nothing.
+
+Re-running it is cheap. Anything already uploaded at the right size is skipped,
+so an interrupted 4.6 GB transfer is resumed rather than restarted, and
+`--skip-r2` / `--skip-ia` publish to one mirror alone. The Archive's torrent is
+built by its derive queue some time after the upload, so it is announced as
+pending rather than printed as a finished link — **check it exists before the
+download page links it.**
+
+Setup for both tools is under **Mirrors** in `archiso/README.md`.
+
+**7. Update the download page.** `publish-release.sh` generates the release
+body with the right links on its own, but the site's download section carries
+the version in the URL and is edited by hand — it is the one place per release
+that is. The wiki points at the site rather than at a versioned file, so it does
+not need touching.
+
 ## Signing
 
 Releases from **0.2.9.5** carry a detached GPG signature. The checksum published

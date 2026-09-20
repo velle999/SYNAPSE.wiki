@@ -23,32 +23,68 @@ are mirrored to the serial console: *View → serial0* in the QEMU window.
 
 ## Install to hardware
 
-Grab the latest ISO from
-[Releases](https://github.com/velle999/SYNAPSE/releases/latest) and boot it.
+Download the ISO from **[soslinux.org](https://soslinux.org/#download)** — one
+file, about 4.6 GB, and resumable if your connection drops. The same image is
+mirrored on the [Internet Archive](https://archive.org/details/synapseos-1.0.0),
+which also carries a torrent for it.
 
-Releases are **split into `.part*` files** because GitHub caps a release asset at
-2 GiB and the ISO is larger than that — **three parts, as of 1.0.0**, and the
-count grows with the image, so count the assets on the release page rather than
-trusting this sentence. Download **every** `.part*` file plus
-`SynapseOS-<ver>-x86_64.iso.sha256` into one folder, then join them back into an
-ISO. The join is a plain byte-for-byte concatenation; the checksum is what tells
-you it worked.
+Check it before you write it. A download that stopped early still looks like an
+ISO, still writes to a stick, and fails later in ways that look like bad
+hardware.
 
-### Joining and writing: Linux / macOS
+### Checking and writing: Linux / macOS
 
 ```bash
-cat SynapseOS-<ver>-x86_64.iso.part* > SynapseOS-<ver>-x86_64.iso
 sha256sum -c SynapseOS-<ver>-x86_64.iso.sha256    # shasum -a 256 -c on macOS
 sudo dd if=SynapseOS-<ver>-x86_64.iso of=/dev/sdX bs=4M status=progress oflag=sync
 ```
 
 Find `/dev/sdX` with `lsblk` first, and write to the **disk** (`/dev/sdb`), not a
-partition on it (`/dev/sdb1`). To check the parts before joining rather than the
-ISO after: `sha256sum -c SynapseOS-<ver>-x86_64.iso.parts.sha256`.
+partition on it (`/dev/sdb1`).
 
-### Joining and writing: Windows
+### Checking and writing: Windows
 
-**1. Join the parts.** In **Command Prompt**, in the folder you downloaded to
+In **PowerShell**, in the folder you downloaded to. It prints `True` when the
+download is intact:
+
+```powershell
+(Get-FileHash -Algorithm SHA256 .\SynapseOS-<ver>-x86_64.iso).Hash -eq (((Get-Content .\SynapseOS-<ver>-x86_64.iso.sha256) -split '\s+')[0]).ToUpper()
+```
+
+(`Get-FileHash` prints uppercase hex where `sha256sum` writes lowercase — same
+bytes, which is what the `.ToUpper()` is for.) In **Command Prompt** instead,
+`certutil -hashfile SynapseOS-<ver>-x86_64.iso SHA256`, and compare it against
+the contents of the `.sha256` file yourself.
+
+Then write it with [Rufus](https://rufus.ie/) in **DD Image mode**,
+[balenaEtcher](https://etcher.balena.io/), or by copying the `.iso` onto a
+[Ventoy](https://www.ventoy.net/) stick.
+
+### Or download it in parts, from GitHub
+
+The [release page](https://github.com/velle999/SYNAPSE/releases/latest) carries
+the same image **split into `.part*` files**, because GitHub caps a release
+asset at 2 GiB and the ISO is larger than that — **three parts, as of 1.0.0**,
+and the count grows with the image, so count the assets on the release page
+rather than trusting this sentence.
+
+The single-file download above is the easier road. This one exists for anyone
+who would rather take the image from GitHub, and for when a mirror is
+unreachable. Download **every** `.part*` file plus
+`SynapseOS-<ver>-x86_64.iso.sha256` into one folder, then join them. The join is
+a plain byte-for-byte concatenation; the checksum is what tells you it worked.
+
+On Linux or macOS:
+
+```bash
+cat SynapseOS-<ver>-x86_64.iso.part* > SynapseOS-<ver>-x86_64.iso
+sha256sum -c SynapseOS-<ver>-x86_64.iso.sha256
+```
+
+To check the parts before joining rather than the ISO after:
+`sha256sum -c SynapseOS-<ver>-x86_64.iso.parts.sha256`.
+
+On Windows, in **Command Prompt**, in the folder you downloaded to
 (Shift+right-click the folder ▸ *Open in Terminal*, or `cd` to it):
 
 ```bat
@@ -79,30 +115,15 @@ Get-ChildItem 'SynapseOS-<ver>-x86_64.iso.part*' | Sort-Object Name | ForEach-Ob
 $out.Close()
 ```
 
-**2. Check it.** Do not skip this — a bad join is the single most common way a
-split download goes wrong, and every symptom of it looks like a broken ISO.
-
-```bat
-certutil -hashfile SynapseOS-<ver>-x86_64.iso SHA256
-```
-
-Compare what it prints against the contents of the `.sha256` file. Or have
-PowerShell compare them for you — it prints `True` when the join is good:
-
-```powershell
-(Get-FileHash -Algorithm SHA256 .\SynapseOS-<ver>-x86_64.iso).Hash -eq (((Get-Content .\SynapseOS-<ver>-x86_64.iso.sha256) -split '\s+')[0]).ToUpper()
-```
-
-(`Get-FileHash` prints uppercase hex where `sha256sum` writes lowercase — same
-bytes, which is what the `.ToUpper()` is for.)
+Check the result with the same command as any other download — a bad join is the
+most common way a split download goes wrong, and every symptom of it looks like
+a broken ISO.
 
 ### Check who built it
 
-The checksum proves the download is not corrupt. It does not prove where the
-image came from — it sits in the same GitHub release as the ISO, so anything
-that could alter one could alter the other. The signature answers that, and the
-key is served from **soslinux.org** rather than from the release, so the two
-arrive by different roads.
+The checksum proves the download arrived whole. It does not prove where the
+image came from: it is served from the same place as the ISO, so anything that
+could alter one could alter the other. The signature answers that.
 
 ```bash
 curl -O https://soslinux.org/synapseos-release-key.asc
@@ -116,6 +137,11 @@ A good signature names the key it matched; check that fingerprint against:
 ```
 6548 9EF5 C20D 0BD9 4211  472B ED33 6DB7 952B 609E
 ```
+
+That same fingerprint is committed in the source repository as
+[`archiso/release-key.fingerprint`](https://github.com/velle999/SYNAPSE/blob/main/archiso/release-key.fingerprint)
+— a different host, run by somebody else, than the one that served you the
+image. Comparing the two is what makes the check worth making.
 
 GnuPG also says the key is *not certified with a trusted signature*. That is
 expected and is not a failure — it means you have not told GnuPG you trust this

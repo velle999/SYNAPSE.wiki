@@ -731,9 +731,12 @@ file but does not restart the unit. `sudo systemctl restart synnet`.
 
 ### The USB stick does not boot, or the live session dies partway in
 
-If you downloaded the release on Windows, suspect the **join** before the stick
-or the machine. The ISO ships as `.part*` files and the two usual mistakes both
-produce a file that looks finished:
+If you joined the image from `.part*` files, suspect the **join** before the
+stick or the machine — and on Windows especially. You can skip the join
+entirely: [soslinux.org](https://soslinux.org/#download) serves the ISO as one
+file, and the parts exist only because GitHub caps a release asset at 2 GiB.
+
+The two usual join mistakes both produce a file that looks finished:
 
 - **`copy` without `/b`.** In text mode `copy` stops at the first `0x1A` byte,
   a few hundred KB into the image. You get a short file and no error at all.

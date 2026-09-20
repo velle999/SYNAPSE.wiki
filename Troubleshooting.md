@@ -423,14 +423,36 @@ done and convert individual takes with `syn resolve transcode` as you need them.
 
 ### The screen blanks while I'm watching something
 
-It shouldn't — synui holds an idle inhibit while audio is playing. If it still
-blanks, the player may not be routing through PipeWire. Adjust or disable the
-timeouts in `Super`+`P`.
+It shouldn't — a video player asks synui to stay awake, over the
+`org.freedesktop.ScreenSaver` bus name or the Wayland idle-inhibit protocol.
+Firefox, Chrome, mpv, VLC and Steam all do. If it still blanks, the player is
+not asking; adjust or disable the timeouts in `Super`+`P`.
+
+**Music alone does not keep the screen awake, on purpose.** Sound coming out of
+the speakers says nothing about whether anyone is at the desk, so playback by
+itself is not an idle inhibit. If you want the screen up while you listen, hold
+one yourself:
+
+```bash
+printf 1 | /usr/lib/synui/synui-idle-inhibit   # held until you kill it
+```
 
 ### The screen never blanks
 
-Check `Super`+`P`; a stuck idle inhibitor from a crashed app can also hold it
-awake. Restarting the offending app clears it.
+Check `Super`+`P` first. Failing that, an app is holding an idle inhibit — a
+crashed video player is the usual one, and restarting it clears the inhibit.
+
+To see whether anything is holding one, watch the journal while the machine
+sits idle:
+
+```bash
+journalctl -f | grep -E 'synui: (screensaver|power):'
+```
+
+An inhibit that is taken and never released is the bug; synui logs both halves
+with the app's own name. Note that `systemd-inhibit --list` will *not* show it —
+those are logind's sleep inhibitors, which are a different mechanism from the
+one the screen blanker uses.
 
 ### Black screen after resuming from suspend, on NVIDIA
 

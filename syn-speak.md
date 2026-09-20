@@ -174,8 +174,7 @@ The announcer asks `synctl` which window has focus, and `synctl` finds the
 compositor through `WAYLAND_DISPLAY`. A **user unit does not have one** —
 nothing in this session runs `systemctl --user import-environment` — so
 `syn-speak` resolves the name synui publishes at
-`$XDG_RUNTIME_DIR/synui-display`, the same file `synui-foot.service` and
-`synui-media-inhibit` read.
+`$XDG_RUNTIME_DIR/synui-display`, the same file `synui-foot.service` reads.
 
 ⛔ **An explicit `WAYLAND_DISPLAY` always wins and is never overridden.** That
 published file names the *live* desktop, so a nested or headless synui — a test

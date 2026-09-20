@@ -131,6 +131,39 @@ that signature before publishing** — a signature that does not check out stops
 the release rather than shipping. With no `.asc` it prints a loud warning and
 publishes anyway, because a test build is a legitimate thing to release.
 
+## Who downloaded it
+
+`syn downloads` reads the counters GitHub keeps on every release asset and
+prints one row per release with a lifetime total under it. `syn downloads
+--watch 12h` puts that total on the bar beside the update badge, and
+`--watch off` stops asking; right-click the bar ▸ **ISO downloads** hides the
+row without stopping the check.
+
+```bash
+syn downloads                 # ask now, print the table
+syn downloads --cached        # the last answer, no network
+syn downloads --watch 12h     # check in the background — systemd's time syntax
+syn downloads --watch off     # stop checking
+```
+
+⚠ **A split ISO has no single download count, which is why the table has two
+columns.** Because the parts are separate assets with separate counters, and
+people stop part-way: 0.3.1's three parts sit at 6, 6 and 4.
+
+| Column | What it counts |
+|---|---|
+| **complete** | the *least*-downloaded part of the set — the most people who could have assembled an ISO |
+| **started** | the *most*-downloaded part — how many began |
+
+Adding the parts together would report a three-part release three times over,
+and the part count has been anywhere from two to five. The checksum and
+signature files are not counted at all — including `.parts.sha256`, which looks
+like a part and is a 300-byte text file that gets fetched far more often than
+the media.
+
+Nothing asks GitHub until the background check is switched on, and the bar draws
+nothing until something has counted.
+
 ## Signing
 
 Releases from **0.2.9.5** carry a detached GPG signature. The checksum published

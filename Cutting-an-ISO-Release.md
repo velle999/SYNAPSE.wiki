@@ -213,6 +213,35 @@ remember at the end of a long build, and remembering is not a mechanism.
 
 ---
 
+## Reproducible builds
+
+A build of one commit is stamped with that commit's time, not the clock:
+`tools/source-date-epoch.sh` gives `SOURCE_DATE_EPOCH` — the component's last
+commit for a package, HEAD for the image — and `build.sh` and `build-all.sh`
+both use it. Each package is built at the same path every time, because
+`.BUILDINFO` records the build directory.
+
+**Check the packages** — builds each component twice from a clean clone of
+HEAD and compares them file by file:
+
+```bash
+tools/repro-check.sh --all --skip synapse-llama
+tools/repro-check.sh synui synguard          # or just these
+```
+
+**Check an image** — build the same commit twice, keeping the first ISO aside,
+then:
+
+```bash
+tools/iso-repro-diff.sh first.iso second.iso
+```
+
+It prints every differing path under the cause that explains it, and anything
+unexplained on its own. Exit 0 means identical, 1 means only listed causes,
+2 means something unexplained. Neither script needs root.
+
+---
+
 ## `--no-clean` is safe (it wasn't always)
 
 Two stale-artifact bugs used to make builds silently "succeed" on old output.

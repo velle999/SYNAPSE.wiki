@@ -57,7 +57,9 @@ anything at all; `--bpf-enforce` decides *how*:
 | `lockdown` | block everything not explicitly allowed |
 
 Without `--ai-enforce` the classifier is **advisory**: a model verdict is clamped
-to *alert* and cannot reach a kill. Only rule verdicts can.
+to *alert* and cannot reach a kill. Only rule verdicts can. In either mode an
+*escalate* rule is at least an alert — the classifier adds a threat level and a
+reason, and cannot make the event quieter.
 
 ### What the gate cannot do
 

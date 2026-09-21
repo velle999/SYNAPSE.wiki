@@ -51,7 +51,7 @@ anything at all; `--bpf-enforce` decides *how*:
 
 | Mode | Meaning |
 |---|---|
-| `audit` | log only, never block — **the default, deliberately** |
+| `audit` | log only, never block — the binary's default when run by hand; the shipped unit runs `enforce` |
 | `enforce` | act on DENY verdicts |
 | `learning` | build a baseline profile, flag anomalies |
 | `lockdown` | block everything not explicitly allowed |
@@ -154,20 +154,21 @@ Four things must all be true, or the rule stays on the userspace path:
 > internally; synguard skips those (`FMODE_EXEC`) so an `event open` rule does
 > not accidentally block execution.
 
-**4. Arm it.** `--bpf-enforce` is deliberately **not** in the shipped unit —
-loading a policy and arming it are separate decisions, because this path
-*prevents* rather than reacts:
+**4. It is armed.** The shipped unit passes `--bpf-enforce` (synguard 0.1.0-44
+and later), so an enforceable rule is refused in the kernel.
+
+To leave the gate unarmed, turn off **Settings ▸ Security ▸ Kernel
+enforcement**, or:
 
 ```bash
-sudo systemctl edit synguard
-# [Service]
-# ExecStart=
-# ExecStart=/usr/bin/synguard --foreground --mode enforce \
-#     --rules /etc/synguard/rules.d/ --bpf-enforce
+echo off | sudo tee /etc/synguard/bpf-enforce
+sudo systemctl restart synguard
 ```
 
-Without it, an enforceable rule is still compiled and loaded into the kernel maps
-— the daemon says so — but the gate stays shut.
+Delete the file to arm it again. The rules are still compiled and loaded into
+the kernel maps — the daemon says so — but the gate stays shut. Leave the unit
+itself alone: a drop-in over `ExecStart` hides every later change to the
+shipped line.
 
 **5. Read back what actually happened.** Every outcome has a distinct line:
 
@@ -179,7 +180,9 @@ journalctl -u synguard | grep bpf-lsm
 |---|---|
 | `policy loaded — N enforceable rules` | lowered and in the maps |
 | `enforcement ARMED` | the gate is live |
-| `N rules loaded but NOT armed (--bpf-enforce …)` | loaded, gate shut |
+| `N rules loaded but NOT armed — turned off in /etc/synguard/bpf-enforce …` | loaded, gate shut on purpose |
+| `N rules loaded but NOT armed (--bpf-enforce unset) …` | loaded, gate shut — the unit does not ask for it |
+| `DISABLED by kernel cmdline (synapse.bpf_enforce=0) — not loading` | the boot escape is in effect |
 | `policy NOT loaded — rule '…': path pattern cannot be expressed in-kernel: "…"` | that rule named, userspace path unaffected |
 | `unavailable — synguard is detect-only this boot` | no BPF LSM on this kernel |
 

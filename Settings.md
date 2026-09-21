@@ -39,6 +39,7 @@ prints records, the window only renders them.
 | **Speech** | The screen reader, the wake word, and the voices this machine can speak and hear with |
 | **Remote Desktop** | Whether this desktop can be reached from another machine, and from how far away |
 | **Malware Scanning** | The weekly sweep's switch, the engines behind it, and what the last one found. See [Malware scanning](#malware-scanning) |
+| **Security** | The intrusion monitor, and whether the kernel refuses what its deny rules forbid. See [Security](#security) |
 | **System** | The machine's name, and where configuration actually lives |
 
 ## Two rules that shape it
@@ -229,6 +230,33 @@ syn-settings --rec scan | column -t -s$'\t'
 syn-settings set malware-scan on
 syn-settings set signature-updates on
 syn-settings set scan-daemon on
+```
+
+## Security
+
+The **Security** pane has one switch, **Kernel enforcement**, and the state of
+[`synguard`](synguard-and-synapse_kmod).
+
+With it on — the default — the kernel refuses what synguard's deny rules forbid
+before it happens: a write to `/etc/ld.so.preload` fails with *Operation not
+permitted*. With it off, the same rules still act, but only afterwards: the
+process is stopped once it has already done the thing.
+
+Switching it asks for an administrator. Off writes `off` to
+`/etc/synguard/bpf-enforce`; on deletes that file. Either way synguard restarts
+to pick it up.
+
+The row also says when the switch is not what decides:
+
+- the machine was booted with `synapse.bpf_enforce=0`, so the gate did not load
+  this boot;
+- synguard is older than 0.1.0-44, or its unit has been changed so it does not
+  ask for the gate — the switch then reads off and cannot be flipped.
+
+```bash
+syn-settings --rec security | column -t -s$'\t'
+syn-settings set kernel-enforce off
+syn-settings set kernel-enforce on
 ```
 
 ## Where the settings actually live

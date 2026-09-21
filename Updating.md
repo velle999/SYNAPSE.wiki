@@ -98,6 +98,25 @@ version the ISO shipped.
 The source tree is chowned to the user who invoked the command, because `makepkg`
 refuses to run as root.
 
+### Only signed commits are built
+
+Every commit `syn-update` builds must be signed with the SynapseOS update key.
+The key ships inside the `syn-update` package, in `/usr/share/syn-update/keys/`,
+and is never taken from the downloaded source. A copy of the repository from
+GitHub or from a mirror is checked the same way.
+
+`syn-update` checks every new commit, oldest first. If some are not signed, it
+builds up to the last signed one and leaves the rest out, and `syn-update check`
+says so:
+
+```
+warn  2 newer commit(s) on origin/main are not signed by a SynapseOS update key, and are not built:
+warn    the first is 1a2b3c4 <its subject>
+```
+
+If none of them is signed, it builds nothing. The key's fingerprint is in
+[SECURITY.md](https://github.com/velle999/SYNAPSE/blob/main/SECURITY.md#verifying-an-update).
+
 ### Options
 
 | Option | Effect |
@@ -110,13 +129,15 @@ refuses to run as root.
 | `SYN_UPDATE_REPO` | The SynapseOS GitHub repository |
 | `SYN_UPDATE_REF` | `main` |
 | `SYN_UPDATE_SRC` | `/var/lib/synapse-src` |
+| `SYN_UPDATE_KEYS_DIR` | `/usr/share/syn-update/keys` — the keys commits must be signed with |
+| `SYN_UPDATE_ALLOW_UNSIGNED` | unset. `1` builds without checking signatures, for a fork signed with a key you have not installed |
 
 ---
 
 ## Requirements
 
 Because it builds from source, `syn-update` needs a toolchain. It depends on
-`bash`, `git`, `base-devel`, `pacman` and `sudo`, all of which pacman resolves
+`bash`, `git`, `base-devel`, `pacman`, `sudo` and `gnupg`, all of which pacman resolves
 from `core` — roughly **17 packages, ~118 MiB** on a system that has none of them.
 
 `cmake` and `meson` are deliberately **not** hard dependencies. `makepkg -s`
@@ -211,6 +232,16 @@ with an ISO upgrade.
 That was a real bug in `syn-update` 0.1.0-6 and earlier, where the local
 repository kept advertising versions older than what was installed. Update
 `syn-update` itself first, then re-run.
+
+**`check` says newer commits are not signed and are not built.**
+The project has pushed commits without its signature. Nothing past them is built
+until they are signed; the next `check` after that picks them up. Nothing needs
+doing on your machine.
+
+**`nothing on origin/main is signed by a SynapseOS update key — refusing to build it`.**
+The repository `syn-update` fetched is not one the installed key signs — usually
+`SYN_UPDATE_REPO` pointing at a fork. To build a fork anyway, run with
+`SYN_UPDATE_ALLOW_UNSIGNED=1`.
 
 **Nothing happens and no error appears.**
 Check `syn-update status` for the source revision it is actually tracking. If the

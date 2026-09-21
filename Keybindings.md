@@ -30,6 +30,11 @@ Tapping **`Super`** alone opens the start menu.
 > shows command output. It sits next to `Super`+`Backspace` so the two AI popups
 > are side by side on the keyboard.
 >
+> **A command the AI answers with runs sandboxed**, in either popup: it can read
+> your files and use the network, but it can only write to `/tmp`. Asking for
+> an application by name ("open firefox") starts it normally. Without
+> `syn-confine` installed, the bar shows the command instead of running it.
+>
 > **`Super`+`=` is rofi**, the application launcher — it lists your installed
 > apps and starts one. **Pressing the key again while it is up closes it**, so it
 > behaves like the panels below it. Clicking away does not dismiss it, because

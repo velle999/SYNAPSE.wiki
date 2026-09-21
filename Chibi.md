@@ -26,6 +26,29 @@ so she talks through the OS's own model. Override to use Ollama instead:
 CHIBI_LLM_BACKEND=ollama chibi
 ```
 
+## Buddy mode
+
+Press **✦** in her window (or **F4**) and Chibi leaves it to wander the
+desktop: along the bottom of the screen, up onto the tops of windows, talking in
+a bubble over her head. To start straight into it:
+
+```bash
+chibi --buddy
+```
+
+Click her to pet her, double-click to type to her, drag her anywhere, and
+right-click for her menu — **Go home** in it puts her back in her window. Voice,
+alarms and the sentinel aspect keep working while she is out, and the rest of the
+desktop stays clickable around her.
+
+She roams the monitor her window was on. To choose another, or change her size,
+set these in `~/.config/chibi/config.local.py`:
+
+```python
+buddy_output = "DP-1"   # connector name, as `synctl outputs` lists it
+buddy_scale = 0.7       # default 0.55
+```
+
 ## What's in the box
 
 | Piece | Role |
@@ -35,6 +58,7 @@ CHIBI_LLM_BACKEND=ollama chibi
 | **LLM** | `synapd` by default (`llm_client.py`), or Ollama |
 | **Sentinel** | read-only subscriber to `synguard`'s `secfeed`; the security aspect never writes |
 | **Avatar** | pygame/SDL2 sprite renderer |
+| **Buddy mode** | a GTK 4 layer-shell overlay (`gtk4-layer-shell`) that draws her with the same renderer |
 
 Python deps are vendored under `/usr/lib/chibi/pydeps` with `pip --target`
 (not a venv — a venv bakes a build-time absolute path that breaks when installed

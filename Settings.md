@@ -214,6 +214,12 @@ switches the units it ships.
 | **Signature updates** | `freshclam`. On by default: a scanner with stale signatures is worse than none |
 | **Keep signatures in memory** | `clamd`. Off by default — it makes a scan start instantly and costs about a gigabyte of RAM |
 
+Under **Outstanding findings**, each thing the sweep flagged is a row of its
+own: the file — or, for a rootkit check, the engine — with the verdict, what the
+engine said, and when. A check that **did not finish** is listed and not
+counted. More than 40 end in a **More findings** row; `syn-scan status --weekly`
+prints them all.
+
 ⚠ **The sweep and your own scans are two separate records.** The timer runs as
 root and writes `/var/lib/syn-scan`; a scan you type yourself is recorded under
 your own account. The pane shows both, each named for whose it is.

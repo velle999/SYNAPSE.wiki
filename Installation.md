@@ -25,7 +25,7 @@ are mirrored to the serial console: *View → serial0* in the QEMU window.
 
 Download the ISO from **[soslinux.org](https://soslinux.org/#download)** — one
 file, about 4.6 GB, and resumable if your connection drops. The same image is
-mirrored on the [Internet Archive](https://archive.org/details/synapseos-1.0.0),
+mirrored on the [Internet Archive](https://archive.org/details/synapseos-1.0.1),
 which also carries a torrent for it.
 
 Check it before you write it. A download that stopped early still looks like an
@@ -64,7 +64,7 @@ Then write it with [Rufus](https://rufus.ie/) in **DD Image mode**,
 
 The [release page](https://github.com/velle999/SYNAPSE/releases/latest) carries
 the same image **split into `.part*` files**, because GitHub caps a release
-asset at 2 GiB and the ISO is larger than that — **three parts, as of 1.0.0**,
+asset at 2 GiB and the ISO is larger than that — **three parts, as of 1.0.1**,
 and the count grows with the image, so count the assets on the release page
 rather than trusting this sentence.
 
@@ -92,7 +92,7 @@ copy /b SynapseOS-<ver>-x86_64.iso.part00 + SynapseOS-<ver>-x86_64.iso.part01 + 
 ```
 
 Name **every** part, in order, joined by `+` — that line is three parts because
-1.0.0 has three, and a release with four needs a fourth name on it. Copying the
+1.0.1 has three, and a release with four needs a fourth name on it. Copying the
 line as written for an image with more parts is the failure this section exists
 to prevent: it succeeds, and leaves a short ISO.
 

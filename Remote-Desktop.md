@@ -97,9 +97,13 @@ is bound.
 > The verb that opens a port is `--open`:
 >
 > ```bash
-> sudo synnet --open tcp/5900 100.64.0.0/10   # e.g. a Tailscale mesh
-> synnet --status                             # shows what is open
+> sudo synnet --open tcp/5900 203.0.113.0/24   # a range you connect from
+> synnet --status                              # shows what is open
 > ```
+>
+> Tailscale needs none of this: anything arriving over it is accepted. On the
+> local network, the network has to be trusted — `synnet --networks` says
+> whether it is.
 >
 > With no CIDR the source is `any`, which means the internet if this machine is
 > reachable from it — so it says so when you do that.

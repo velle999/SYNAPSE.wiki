@@ -76,13 +76,19 @@ for another distribution will not apply.
 | `sudo synnet --firewall on` / `off` | Turn ingress filtering on or off **and remember it**. Off is also a switch in Settings ▸ Network |
 | `sudo synnet --trust-if <iface>` | Accept DHCP and DNS on a container or VM bridge this machine is the gateway for — see [Troubleshooting](Troubleshooting#a-container-or-virtual-machine-has-no-network) |
 | `sudo synnet --untrust-if <iface>` | Take one back off the list |
+| `synnet --networks` | The networks this machine is on, and which of them are trusted |
+| `sudo synnet --trust-network <name>` | Trust a network (a saved NetworkManager connection, by name or UUID). Other devices on it can then reach this machine's services. Also Settings ▸ Network |
+| `sudo synnet --untrust-network <name>` | Stop trusting one |
+| `sudo synnet --open <proto>/<port> [<cidr>]` | Let one port in from a source the firewall would drop, on every network |
 | `synnet --block <ip>` / `--allow <ip>` | Add or remove one address in the outbound blocklist |
 
 The default is a **default-drop input chain** that accepts loopback, replies to
-connections this machine started, ICMP and ICMPv6, anything from a private
-address (so the whole home network stays reachable without listing ports), and
-DHCP replies. Everything unsolicited from a public address is dropped, which is
-what makes this laptop safe on café Wi-Fi.
+connections this machine started, ICMP and ICMPv6, DHCP replies, anything over
+Tailscale, and — **on a trusted network** — anything from the other devices on
+it. On a network you have not trusted, nothing else gets in, which is what makes
+this laptop safe on café Wi-Fi. A network starts untrusted, and SynapseOS asks
+the first time you join one. Containers and VMs on this machine are not
+affected.
 
 ⚠ **After a `syn-update` that brings a new `synnet`, restart it.** pacman replaces
 the binary but does not restart the unit, so the running daemon can be older than

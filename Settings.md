@@ -82,11 +82,12 @@ It is as long as a real address and cannot reach anything without an interface
 named alongside it, so listing it widens the row to say nothing. An interface
 whose only IPv6 address is link-local shows no IPv6 address here.
 
-**`firewall`** — three separate things, because they answer differently:
+**`firewall`** — several separate things, because they answer differently:
 
 | Row | What it is |
 |---|---|
 | **input filtering** | The *preference* in `/etc/synnet/firewall`, and the *state* synnet last published to `/run/synnet/firewall.state` |
+| **one row per network** | Each network this machine is on, by name, **trusted** or **not trusted**. Select it to change the answer. On a trusted network other devices can reach this machine's shared services; on any other, only replies, ping, DHCP and opened ports get in. Asks for your password |
 | **container links** | The bridges named in `/etc/synnet/trusted-ifaces`. A Waydroid or libvirt guest asks for its address from `0.0.0.0`, which a default-drop policy eats — the symptom is "the container has no internet" and nothing says firewall. Add one with `sudo synnet --trust-if <iface>` |
 | **rebuilt** | Only when it has happened: how many times the ruleset has gone missing and been re-asserted since synnet started |
 | **synnet.service** | The daemon that applies all of the above. Rules outlive it, so a stopped synnet leaves the last ruleset in place and stops maintaining it |

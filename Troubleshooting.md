@@ -701,14 +701,25 @@ when the two have drifted apart.
 
 ### Something on the local network cannot reach a server on this machine
 
-It can, and that is usually not the problem — the firewall accepts anything from
-a private address, which is every machine on a home or office network. Look at
-the service first.
+First check that the network is **trusted**. The firewall lets other devices in
+only on a network you trusted; on any other network — including your own, if
+nobody has said so yet — only replies, ping and DHCP get through.
 
-What it does drop is unsolicited traffic from a **public** address, which is the
-point: this machine answers nothing on café or hotel Wi-Fi that it did not ask
-for. There is no per-port rule to add for the LAN case, and no `ufw` to add it
-with — see [Commands](Commands#the-firewall).
+```bash
+synnet --networks
+```
+
+If your network reads **NOT trusted**, trust it in Settings ▸ Network, or:
+
+```bash
+sudo synnet --trust-network "<the network's name>"
+```
+
+On a trusted network the firewall accepts everything from the other devices on
+it, so if the network is trusted and it still fails, look at the service.
+Unsolicited traffic from a **public** address is dropped on every network; to let
+one port in from anywhere, see `synnet --open` in
+[Commands](Commands#the-firewall).
 
 ### I want to check the firewall is actually on
 

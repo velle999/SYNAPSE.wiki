@@ -25,6 +25,20 @@ sysfs surface: `/sys/kernel/synapse/` — `syscall_log`, `ai_hints`, `stats`,
   write rules, and an `AF_UNIX` filter on `socket()`.
 - **Escalation rules** for exec out of `/proc` and `/dev` (softened from *deny* to
   *escalate*, with `/proc/self/exe` explicitly allowed).
+- **Privilege changes** — any `setuid`/`setgid`-family call that switches to root,
+  and a non-root process enabling an administrator capability with `capset`.
+- **Bind mounts** — a bind or a move in the host's mount namespace, the way a file
+  is laid over `/etc` or `/usr/bin`. Sandboxes mounting in their own namespace
+  are not reported.
+- **Stopping the security daemons** — a terminating or stopping signal to pid 1,
+  `synguard`, `synnet` or `synapd` from anything but systemd. The record is kept
+  in the kernel's ring, so it survives the daemon being stopped.
+
+Opens and program starts are seen twice. The kernel module reports the path the
+program asked for, including attempts on files that do not exist. synguard's
+BPF-LSM hooks report the file the kernel actually opened — which catches a
+relative path, a symlink, `..`, `openat2` and io_uring — for the paths the rules
+watch. The same open seen by both counts once.
 
 `chibi` has a read-only **sentinel aspect** that watches the same feed.
 
@@ -212,6 +226,7 @@ commented out.
 synguard: stats — events=… rules=… ai=… ai-skipped=… denials=… alerts=…
   quarantines=… protected-skips=… stale-pid-skips=… failed-syscall-skips=…
   kernel-enforced-skips=… dropped=… suppressed=… lag=Nms/Nmax
+  lsm-reports=… dedup=…
 ```
 
 - `dropped` above zero means the ring overflowed and events were **lost** — a
@@ -222,6 +237,9 @@ synguard: stats — events=… rules=… ai=… ai-skipped=… denials=… alert
   classification now runs on its own worker thread, and the reader keeps draining.
 - `denials` counts verdicts, not preventions. Cross-check against
   `kernel-enforced-skips` to see how many were actually refused in-kernel.
+- `lsm-reports` counts opens and program starts the BPF-LSM hooks reported;
+  `dedup` how many of those the kernel module had already reported. The
+  `bpf-lsm:` line after it has `reports-dropped`, which must stay 0.
 
 ### Testing a deny rule without taking your session with it
 

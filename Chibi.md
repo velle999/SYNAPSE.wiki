@@ -49,6 +49,33 @@ buddy_output = "DP-1"   # connector name, as `synctl outputs` lists it
 buddy_scale = 0.7       # default 0.55
 ```
 
+## Asking her to do things
+
+Some requests Chibi carries out herself, without the model, so they happen
+straight away:
+
+| Say or type | What happens |
+|---|---|
+| "play music" | starts cliamp, shuffled, in a terminal window — or resumes it if it is already running |
+| "open YouTube" | opens YouTube in your default browser |
+| "open downloads", "open firefox", "open the display settings" | opens the folder, app or settings panel |
+| "what's in my documents" | lists the folder |
+| "pc stats", "how much ram do I have" | reads the hardware |
+| "lock the screen", "take a screenshot" | asks first, then does it |
+| "move the bar to the bottom", "turn the dock off" | asks first, then does it |
+| "wake me up at 7am", "cancel alarm", "what alarms do I have" | sets, cancels or lists her alarms |
+
+Her name and "please" are fine — "Chibi, open YouTube please" works. The request
+has to be the whole line, though: "how do I open YouTube?" is a question, and she
+answers it.
+
+When she asks first, answer **yes** (or yeah, sure, ok, go ahead) and she does
+it; anything else leaves it alone. When an alarm rings, say **snooze** (or "five
+more minutes") for five more minutes; anything else turns it off.
+
+Folders, apps, settings and the screen go through [Vibe](Vibe#requests-that-never-reach-a-model)'s
+desktop tools; music and YouTube through [synsh](synsh)'s intents.
+
 ## What's in the box
 
 | Piece | Role |
@@ -57,6 +84,7 @@ buddy_scale = 0.7       # default 0.55
 | **TTS** | `piper` with the `en_GB-cori-medium` voice, from `synapse-voice`, pitch-shifted via `sox` for the "cute" timbre; `espeak-ng` is the last-resort fallback |
 | **LLM** | `synapd` by default (`llm_client.py`), or Ollama |
 | **Sentinel** | read-only subscriber to `synguard`'s `secfeed`; the security aspect never writes |
+| **Desktop requests** | Vibe's desktop tools and synsh's intents, called without the model |
 | **Avatar** | pygame/SDL2 sprite renderer |
 | **Buddy mode** | a GTK 4 layer-shell overlay (`gtk4-layer-shell`) that draws her with the same renderer |
 

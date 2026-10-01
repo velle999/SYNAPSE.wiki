@@ -152,8 +152,8 @@ and `synstudio fonts` lists what this machine can letter them in.
 
 **Keyframes** come in two kinds. `timeline key` pins a whole grade at an instant,
 and two or more of them make the grade move between them. `timeline anim` keys a
-single property — opacity, gain, a scale, an angle, a title's size and colour —
-with an ease of `linear`, `in`, `out`, `inout` or `hold`.
+single property — opacity, gain, a scale, an angle, a title's size and colour,
+an effect's knob — with an ease of `linear`, `in`, `out`, `inout` or `hold`.
 
 ### Transitions and effects
 
@@ -169,8 +169,14 @@ lens distortion, chromatic aberration, luma and chroma keying with despill, and
 the rest. `synstudio fx list` names them and `fx show NAME` gives each one's
 parameters with their ranges.
 
+An effect's knobs take keys like any other property, named by the effect's
+place on the clip: `fx.0.radius` is the first effect's radius. The last column
+of `synstudio fx params` marks which knobs this machine's ffmpeg can move over
+time, and the inspector shows the key diamond on those.
+
 ```bash
 synstudio fx check blur      # render one frame through it before you commit
+synstudio timeline anim cut.syntl 0 2 add fx.0.radius --at 4 --value 30
 ```
 
 ### Sound

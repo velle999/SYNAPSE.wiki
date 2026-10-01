@@ -55,7 +55,8 @@ synstudio mask photo.jpg list
 synstudio mask photo.jpg 0 geom=0,0.6,1,1,0.2 exposure=-0.5
 ```
 
-`geom` is `x0,y0,x1,y1,feather` in fractions of the frame.
+`geom` is `x0,y0,x1,y1,feather` in fractions of the frame. A photograph put
+on the timeline brings its masks with it, up to the four a clip carries.
 
 ### Looks
 
@@ -168,6 +169,23 @@ A template's own knobs — how long a slide-in takes, how wide the bar is — ar
 set as `tmpl.<knob>`, and the inspector hides the Title rows a template does not
 read. A `.syntitle` is a text file in the same form as an effect: yours go in
 `~/.config/synstudio/titles` and win over an installed one of the same name.
+
+**Masks** work on a clip's grade as they do on a photograph: linear or radial,
+each with a develop stack of its own, applied over the graded picture where it
+covers. A clip carries up to four.
+
+```bash
+synstudio timeline mask cut.syntl 0 2 add radial
+synstudio timeline mask cut.syntl 0 2 0 geom=0.5,0.4,0.25,0.35,0.4 exposure=0.6
+synstudio timeline mask cut.syntl 0 2 list
+synstudio timeline frame cut.syntl --at 12 --out f.png --show-mask 0:2:0
+```
+
+`geom` is in fractions of the clip's picture before its crop. On a clip that
+turns or zooms, a mask stays square to the frame while the picture moves under
+it. `--show-mask` tints where that mask covers. In the window, **Masks** under
+Grade adds them and picks one; while one is picked, every grade slider, the LUT
+and the looks change that mask, and the monitor shows its tint.
 
 **Keyframes** come in two kinds. `timeline key` pins a whole grade at an instant,
 and two or more of them make the grade move between them. `timeline anim` keys a

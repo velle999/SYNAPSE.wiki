@@ -264,6 +264,23 @@ synstudio timeline export cut.syntl --out out.mp4 --preset reel
 over the delivered frame, and `--format png` or `exr` with `--out dir/f_%04d.png`
 writes an image sequence instead of a movie.
 
+### The display it is made for
+
+Every movie is written with the BT.709 colour matrix and tagged with it, so a
+player shows the colours the monitor showed. A project is made for **sRGB** —
+computers, phones and the web — until you say otherwise:
+
+```bash
+synstudio timeline output cut.syntl rec709    # a broadcast display (BT.1886, gamma 2.4)
+synstudio timeline output cut.syntl srgb      # back to screens and the web
+```
+
+**Rec.709** re-encodes the picture for a broadcast or grading display, so it looks
+there the way it looked on your monitor. The export sheet's **Made for** row sets
+the same thing, and the project keeps it for every later export. The monitor and
+the play button always show sRGB. A PNG sequence carries the same curve as the
+movie would; an EXR sequence is always linear light.
+
 Renders can also be queued and run one at a time:
 
 ```bash

@@ -150,6 +150,25 @@ frames a slowdown needs), and generated title and solid clips.
 Titles come in five styles — plain, lower third, subtitle, heading and roll —
 and `synstudio fonts` lists what this machine can letter them in.
 
+A **template** draws a title as a designed layout: a name over a role beside an
+accent bar, a chapter card with a rule, a tag in the corner. Five ship —
+`lower-bar`, `name-plate`, `chapter`, `corner-tag` and `quote`. The template
+stays on the clip and draws from the clip's own caption, size, colour and font,
+so a keyed size or colour moves it too. Each line of the caption fills one line
+of the layout.
+
+```bash
+synstudio titles list                         # every template, and the Title rows each reads
+synstudio titles check lower-bar --out s.png  # a sample caption drawn through it
+synstudio timeline template cut.syntl 1 0 lower-bar in=0.8
+synstudio timeline template cut.syntl 1 0 none
+```
+
+A template's own knobs — how long a slide-in takes, how wide the bar is — are
+set as `tmpl.<knob>`, and the inspector hides the Title rows a template does not
+read. A `.syntitle` is a text file in the same form as an effect: yours go in
+`~/.config/synstudio/titles` and win over an installed one of the same name.
+
 **Keyframes** come in two kinds. `timeline key` pins a whole grade at an instant,
 and two or more of them make the grade move between them. `timeline anim` keys a
 single property — opacity, gain, a scale, an angle, a title's size and colour,

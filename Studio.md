@@ -152,8 +152,8 @@ and `synstudio fonts` lists what this machine can letter them in.
 
 **Keyframes** come in two kinds. `timeline key` pins a whole grade at an instant,
 and two or more of them make the grade move between them. `timeline anim` keys a
-single property — opacity, gain, a scale, an angle — with an ease of `linear`,
-`in`, `out`, `inout` or `hold`.
+single property — opacity, gain, a scale, an angle, a title's size and colour —
+with an ease of `linear`, `in`, `out`, `inout` or `hold`.
 
 ### Transitions and effects
 

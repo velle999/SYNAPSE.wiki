@@ -332,42 +332,34 @@ or its tile in [big screen mode](Big-Screen).
 
 ```bash
 syn-gfn
+syn-gfn --web                # a browser, even with NVIDIA's app installed
 syn-gfn --list-browsers      # what it found, and which one it would use
 ```
 
-**It is a launcher, and the browser is the client**, because the Electron client
-cannot do either of the two things a game stream is — and both failures are
-silent.
+### NVIDIA's app
 
-- Its Wayland branch hardcodes a GL implementation Chromium 142 removed, so the
-  GPU process dies at every launch and falls back to software compositing — in
-  which its Wayland surface never repaints at the size the compositor gave it.
-  synui sends `configure(2556, 1382)`, the client answers
-  `set_window_geometry(0, 0, 2556, 1382)` and acknowledges it, and then paints
-  800×600 into the corner with the desktop showing through the rest. A stream
-  negotiated against that viewport comes back 5:4.
-- It binds `zwp_pointer_constraints_v1` and **never calls `lock_pointer`**, so
-  nothing asks the compositor to hold the cursor and it leaves the window
-  mid-game onto the next monitor.
+When NVIDIA's own GeForce NOW app is installed, `syn-gfn` opens it. It decodes
+the stream on the graphics card and holds the mouse while you play, letting go
+whenever the game shows a cursor. It is not on Flathub; install it for your user
+with:
 
-Neither is synui's doing — a compliant client driven through the same
-maximise-then-fullscreen sequence in a nested headless synui is configured to the
-exact output box and fills it, and both pointer protocols are advertised and
-answered.
+```bash
+flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+flatpak remote-add --user --if-not-exists GeForceNOW https://international.download.nvidia.com/GFNLinux/flatpak/geforcenow.flatpakrepo
+flatpak install --user GeForceNOW com.nvidia.geforcenow
+```
 
-Every hard part of a cloud-gaming client — pointer lock, keyboard lock,
-fullscreen, H.264/HEVC decode, WebRTC — belongs to the browser engine, already
-written and already tested against this service. So `syn-gfn` runs the first
-Chromium-family browser it finds, in **a profile of its own** (never your
-browsing one), with **keyboard lock, pointer lock and automatic fullscreen
-pre-granted for the site** — the permission prompt they replace is raised while
-the page is already fullscreen with the cursor captured, where nobody can see it.
-Keyboard lock is what makes `Escape` reach the game instead of being spent
-leaving fullscreen.
+### In a browser
 
-> **No browser is a dependency.** GeForce NOW refuses Gecko, so Firefox cannot
-> run it. If `--list-browsers` comes back empty, install any Chromium-family
-> browser and it will be found.
+Without the app, or with `--web`, `syn-gfn` runs the first Chromium-family
+browser it finds, in **a profile of its own** (never your browsing one), with
+**keyboard lock, pointer lock and automatic fullscreen pre-granted for the
+site**. Use GeForce NOW's own fullscreen button, not `F11`: `Escape` reaches the
+game only in the fullscreen the page asks for.
+
+> **No browser is a dependency.** Firefox can browse the GeForce NOW catalogue
+> on Linux but cannot start a game. If `--list-browsers` shows no browser that
+> can stream, install any Chromium-family browser and it will be found.
 
 ---
 

@@ -20,11 +20,10 @@ so this is a separate interface rather than a scaled one.
   first
 - **Steam Big Picture**, optionally through gamescope for a TV that is not your
   desktop's resolution
-- **GeForce NOW**, wherever `syn-gfn` is installed — see [Gaming](Gaming). It
-  takes both a pointer and a keyboard, unlike the launchers beside it: those are
-  applications with their own controller support, and this is a web page until a
-  game starts, so choosing one takes a cursor and signing in the first time takes
-  letters
+- **GeForce NOW**, wherever `syn-gfn` is installed — NVIDIA's own app when it
+  is installed, a browser otherwise; see [Gaming](Gaming). It takes both a
+  pointer and a keyboard, unlike the launchers beside it: choosing a game takes a
+  cursor and signing in the first time takes letters
 - A **disc** in the drive — a Blu-ray, a DVD or an audio CD, named after the
   disc itself and gone again when you take it out. See [Discs](#discs)
 - Whatever **launchers and media players** are actually on the machine

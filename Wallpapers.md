@@ -157,12 +157,12 @@ a native reimplementation that reads the same Workshop assets and paints a
 
 ### Getting it
 
-**It is on the ISO as of 0.2.1** — installed already, nothing to build. On
-0.2.0 and earlier it was not, and had to be built from the repo:
+**It is on the ISO as of 0.2.1** — installed already, nothing to build, and
+`syn-update` keeps it current. On a machine without it (0.2.0 and earlier, or
+unticked at install time), build and install it with:
 
 ```bash
-cd linux-wallpaperengine-pkg
-makepkg -si
+syn-update apply linux-wallpaperengine
 ```
 
 It needs, at runtime:

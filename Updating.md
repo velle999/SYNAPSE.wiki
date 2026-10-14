@@ -142,23 +142,41 @@ from `core` — roughly **17 packages, ~118 MiB** on a system that has none of t
 
 `cmake` and `meson` are deliberately **not** hard dependencies. `makepkg -s`
 pulls each component's own `makedepends` on demand, so you only pay for what you
-actually build. Hard-depending on cmake would add ~150 MiB for a component
-`syn-update` does not update anyway.
+actually build.
 
 ---
 
-## What it does not update
+## What it updates
 
-Some components are on the ISO but are not rebuilt this way. `syn-update`
-**reports** these rather than skipping them silently — a component quietly frozen
-forever is the exact bug this tool exists to fix.
+Every SynapseOS component on the ISO is rebuilt this way, including:
 
-| Component | Why not |
+| Component | What its build involves |
 |---|---|
-| `synapse-llama` | Packaged from a staging tree that only exists during an ISO build |
-| `linux-wallpaperengine` | Its build fetches a ~1.3 GB CEF blob and needs ~6 GB of scratch |
+| `synapse-llama` | llama.cpp, compiled on the machine for the backend it already runs — CUDA, Vulkan or CPU. A CUDA build is compiled for the installed card only and takes several minutes |
+| `linux-wallpaperengine` | Fetches a ~1.3 GB CEF blob and needs ~6 GB of scratch |
 
-These move with an ISO upgrade instead.
+Two packages on the ISO come from the `[cachyos]` repository instead, and
+`pacman -Syu` updates them:
+
+| Package | Source |
+|---|---|
+| `limine-snapper-sync` | `[cachyos]` |
+| `limine-mkinitcpio-hook` | `[cachyos]` |
+
+The ISO carries copies of both for the installer. On a machine installed before
+`syn-update` 0.1.0-67, an old copy may still sit in the local repository
+(`/var/cache/synapseos`), which pacman reads before `[cachyos]`, and keep
+`pacman -Syu` from offering the newer version. `syn-update check` lists such
+files; the next `syn-update apply` moves them to `/var/cache/synapseos/superseded/`.
+
+### A component a system update broke
+
+When an Arch update replaces a library with a new soname — ffmpeg 8 to 9 moved
+`libavcodec.so.62` to `libavcodec.so.63` — a component linked against the old
+one stops loading, while its version stays the same. `syn-update check` lists
+it for a rebuild at the version it already has, with the missing library named
+under the table, and `syn-update apply` rebuilds it. If the rebuild does not
+fix it, `check` says so and it is not rebuilt again for the same library.
 
 **A component that is new since you installed is ADDED**, not skipped. That is
 what makes a suite work: `synfiles`, `synpkg`, `syn-settings`, `syn-disks`,
@@ -181,15 +199,16 @@ Adding software is a louder act than updating it, so new components are listed
 in their own section of `syn-update check` rather than mixed in with the
 upgrades.
 
-Two are deliberately excluded from that, and `syn-update` names them rather than
-skipping in silence:
+Three are deliberately excluded from that, and `syn-update` names them rather
+than skipping in silence:
 
-| Never added | Why |
+| Never added | How it arrives instead |
 |---|---|
 | `syn-install` | The ISO's disk installer. An installed system is not meant to have a disk partitioner on `PATH` |
-| `limine-mkinitcpio-hook` | It writes limine boot entries. On any other bootloader it would pull limine in and override the mkinitcpio hook — a broken initramfs pipeline, delivered as an update. It reaches limine machines through the installer and the Settings Kernel pane instead |
+| `synapse-llama` | With `synapd`, as the build for the machine's GPU, chosen at install time. A machine that runs Arch's own llama.cpp through `synapse-llama-system` does not get it |
+| `samsung-m2020` | A driver for one Samsung printer. `syn printer samsung` installs it, after showing its licence |
 
-Both are still *updated* when present; they are only never introduced.
+All three are still *updated* when present; they are only never introduced.
 
 ---
 
@@ -224,9 +243,9 @@ fix, which is the dead end being removed.
 from a terminal, not from a launcher or a script with no tty. The GUI does this
 for you.
 
-**It reports a component as unsupported.**
-That is intentional and not an error — see the table above. Those components come
-with an ISO upgrade.
+**It lists package files that "hide newer versions from another repository".**
+Those are old copies of the `[cachyos]` packages described above. Run
+`syn-update apply` to move them aside, then `pacman -Syu`.
 
 **`pacman` offers to downgrade a SynapseOS package after an update.**
 That was a real bug in `syn-update` 0.1.0-6 and earlier, where the local

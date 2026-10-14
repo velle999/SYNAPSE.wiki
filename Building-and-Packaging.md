@@ -18,23 +18,23 @@ goes:
 
 | Where | Size |
 |---|---|
-| `archiso/build/` — llama.cpp plus one tree per backend | ~3.1 GB |
 | `archiso/work/` — mkarchiso's staging tree, then the squashfs | the bulk of it |
 | the ISO itself | ~4 GB without a model |
 | `airootfs/local-repo` — the built packages | ~0.45 GB |
 | `/var/tmp` at peak — `linux-wallpaperengine` unpacks a ~1.3 GB CEF blob | several GB, transient |
+| `/var/tmp` while llama.cpp compiles, one backend at a time | 0.4–0.7 GB each, more for CUDA; transient |
 
 The `/var/tmp` scratch does not stack with the staging tree: packages are built
 and cleaned up before `mkarchiso` runs. A model costs its ~4.4 GB three times
 over — overlay, staging tree, image — which is most of the difference between
 the two figures.
 
-`build-all.sh` builds against the staged llama tree for whichever backend this
-host runs — `llama-staging-cpu`, `-cuda` or `-vulkan`, defaulting to the one
-already installed, so a routine rebuild on a GPU box does not quietly try to
-replace the GPU package with a CPU one. Produce a staging tree with
-`sudo ./archiso/build.sh --gpu=cuda --llama-only`. It asks for `sudo` **up
-front** and then runs unattended.
+`build-all.sh` builds `synapse-llama` for the backend this host already runs —
+CUDA, Vulkan or CPU — so a rebuild on a GPU box produces the GPU package again.
+CUDA kernels are compiled for the installed card only. Set
+`SYNAPSE_LLAMA_BACKEND=cuda`, `vulkan` or `cpu` to choose another backend, and
+`SYNAPSE_LLAMA_CUDA_ARCH` to name other CUDA architectures. It asks for `sudo`
+**up front** and then runs unattended.
 
 > **`scenefx` is built and installed before `synui`**, not alongside it — synui
 > links `libscenefx-0.5.so` and the build is red without it. It is also a **fork**
@@ -149,14 +149,19 @@ failures through and they showed up as "package not found" much later.
 
 ## llama.cpp
 
-Pinned at tag **`b10241`**, matching CI and `synapse-llama`'s `_llama_ref` —
-the two are separate constants and must be bumped together. The CUDA build needs
-a patch for CCCL 3.4 (`cub`). From b10241 the Vulkan build also requires
-**SPIRV-Headers**, which was not a dependency at b8272.
+`synapse-llama/PKGBUILD` builds llama.cpp from the upstream release named by its
+`_llama_ref` — currently **`b11612`**. That is the only pin: `archiso/build.sh`
+and CI both read it from the PKGBUILD. Installed machines build the same
+PKGBUILD through `syn-update`, so moving the pin moves every machine.
 
-`--no-clean` preserves `archiso/build/llama.cpp` so this doesn't get recompiled —
-it is by far the most expensive step. It is safe: `build.sh` always wipes
-mkarchiso's `work/` and gates only `build/` on `--clean`.
+The Vulkan build requires **`shaderc`**, **`vulkan-headers`** and
+**`spirv-headers`**; the CUDA build requires **`cuda`**. `llama-server`'s web UI
+is downloaded during the build, so building `synapse-llama` needs network access
+beyond the source tarball.
+
+The ISO's CUDA package is compiled for llama.cpp's default list of NVIDIA
+architectures, so it runs on any supported card; `build-all.sh` and `syn-update`
+compile for the installed card only.
 
 ---
 

@@ -89,15 +89,15 @@ See [Signing](Cutting-an-ISO-Release#signing) below for the key itself.
 | `--no-gpu` | Same as the default; kept for compatibility |
 | `--with-model` | embed a ~4.1 GB gguf. **Off by default since 0.2.8** — a release ships no model |
 | `--no-model` | the default; kept for compatibility, does nothing |
-| `--llama-only` | build and stage llama.cpp, then stop — no packages, no ISO |
-| `--no-clean` | reuse the previous llama.cpp build — **safe**, and saves the most time |
+| `--llama-only` | build the `synapse-llama` package for `--gpu` and stage it, then stop — no other packages, no ISO |
+| `--no-clean` | keep `archiso/build/` from the previous run; llama.cpp is rebuilt either way |
 | `--no-sign` | do **not** sign — signing is the default; use for a throwaway image |
 | `--sign` | the default; kept so old invocations still work |
 
 Output: `archiso/out/SynapseOS-<ver>-x86_64.iso`.
 
 > **The ISO ships a CPU llama build on purpose, and the default flags give you
-> that.** A CUDA or ROCm build links the shipped `libggml` against the *build
+> that.** A CUDA build links the shipped `libggml` against the *build
 > host's* driver stack, so `synapd` exits 127 on any machine without it —
 > including every VM. `--gpu=vulkan` is the exception: it links only the Vulkan
 > loader and runs on any AMD/Intel card.

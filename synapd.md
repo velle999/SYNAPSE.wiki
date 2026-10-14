@@ -63,8 +63,10 @@ to the CPU build**. That design exists because of the bug below.
 `-vulkan` on AMD/Intel); switch by hand any time with the **AI backend** row or
 `synui-ai-backend gpu`. **Vulkan** is the portable AMD/Intel choice — no
 per-architecture compile and only the mesa ICD at runtime — and is competitive
-with ROCm for token generation. ROCm/HIP stays an opt-in for a known-supported
-AMD card: `build.sh --gpu=rocm`.
+with ROCm for token generation. There is no ROCm build.
+
+Whichever one is installed, `syn-update` rebuilds it on the machine when the
+llama.cpp pin moves, and rebuilds `synapd` after it.
 
 ### Verify it. Never assume it.
 
@@ -97,8 +99,8 @@ a system that lies to you consistently.
 
 ### Building CUDA
 
-llama.cpp pinned at **`b10241`**, with a **CCCL 3.4 `cub` patch** (CUDA 13 broke
-the API). Verified clean with **gcc 16 + nvcc 13.3**.
+llama.cpp pinned at **`b11612`** — `_llama_ref` in `synapse-llama/PKGBUILD`. It
+builds against CUDA 13 with no patches; verified with **gcc 16 + nvcc 13.4**.
 
 > **The ISO ships a CPU build on purpose.** A CUDA-linked `synapd` needs
 > `libcuda.so.1`, which doesn't exist on a machine with no NVIDIA driver — it

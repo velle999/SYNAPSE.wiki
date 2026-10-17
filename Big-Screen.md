@@ -323,6 +323,34 @@ The green button's shortcut is written into `~/.config/synui/synuirc` by
 `XF86AudioMedia` bound to something of your own, yours is left alone and the
 rest of the block still refreshes.
 
+### YouTube and Jellyfin
+
+The **YouTube** tile and every **Jellyfin** server tile open the site's
+television interface, the one made for a remote: the arrows move the highlight,
+**OK** opens what is highlighted and **Back** goes back a page. The gamepad
+still moves a pointer there too.
+
+Each opens full screen in a browser profile of its own, apart from the desktop
+browser: its tabs, history and sign-ins are not shared. Sign in once, on the
+television:
+
+- **YouTube** shows a code. Enter it at `yt.be/activate` on a phone or another
+  computer.
+- **Jellyfin**: choose **Quick Connect** on the sign-in screen, then enter the
+  code it shows under **Quick Connect** in the user settings on a device that is
+  already signed in. The server's administrator turns Quick Connect on under
+  **Dashboard ▸ General**. To type a password instead, hold **Start** for the
+  on-screen keyboard.
+
+The two profiles are in `~/.local/share/syn-arcade/`, named `tv-youtube-` and
+`tv-jellyfin-` followed by the browser. Delete one to sign out of it.
+
+This works with Firefox, LibreWolf, Chromium, Brave and Google Chrome. Any other
+browser opens the ordinary site, and a **Plex** server opens its ordinary page.
+
+⚠ **In YouTube under Firefox, Play, Stop, ⏪ and ⏩ do nothing.** Pause pauses;
+to resume, press **OK** on the player's play button.
+
 ---
 
 ## Fitting an old game to the screen

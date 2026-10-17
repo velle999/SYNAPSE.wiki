@@ -74,7 +74,7 @@ back.
 | | |
 |---|---|
 | `Super`+`F10` | start it, or show/hide it if it is already running |
-| **Guide** on the pad | the same, in both directions — from the desktop it brings big screen mode back, from inside it takes you to the desktop |
+| **Guide** on the pad | the same, in both directions — from the desktop it brings big screen mode back, from inside it takes you to the desktop (see `big guide off` below to leave it to Steam) |
 | `syn-arcade big stop` | close it for good |
 
 **It steps aside rather than closing.** Opening the browser, the terminal or the
@@ -458,8 +458,11 @@ These are **there on a fresh install** since 0.2.9 — your session runs
 `binds ensure`, which refreshes a block that exists or writes one where there is
 none. A block you deliberately removed stays removed.
 
-`syn-arcade big guide off` turns off the Guide-button watcher if you would
-rather the pad's Guide button went to Steam.
+`syn-arcade big guide off` gives the pad's Guide button to Steam: Guide no
+longer brings big screen mode up, from the desktop or from in front of a game,
+starting with the next press. Inside big screen mode it still takes you to the
+desktop; `Super`+`F10` brings it back. `syn-arcade big guide on` returns the
+button.
 
 ---
 

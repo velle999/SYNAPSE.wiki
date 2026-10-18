@@ -417,6 +417,33 @@ combination to fall back on — a setting able to hide them would be a setting
 able to trap somebody in front of their own television. The three power rows are
 safe to hide *because* leaving is still there when they are gone.
 
+### Web apps
+
+**Twitch, YouTube, Spotify, Netflix, Paramount+, Prime Video** and
+**Crunchyroll** each get a tile on the Media shelf. Each opens in your browser,
+full screen with no tabs or address bar, and the gamepad works as the mouse;
+hold **Start** for the on-screen keyboard. YouTube opens its television
+interface instead — see [YouTube and Jellyfin](#youtube-and-jellyfin).
+
+Switch them on and off under **Web apps** on the **Big screen** tab of
+`syn-arcade gui`, or at a prompt:
+
+```bash
+syn-arcade big webapps                  # each one, and whether it is on
+syn-arcade big webapps netflix on
+syn-arcade big webapps amazon on        # Prime Video
+syn-arcade big webapps spotify off
+```
+
+All of them are on until you switch one off. After that, `big.conf` lists the
+ones you chose, and a service added by a later update starts off: switch it on
+to get its tile.
+
+Netflix, Paramount+, Prime Video and Crunchyroll play only with DRM turned on
+in the browser. Firefox downloads what it needs by itself; if a video will not
+start, turn on **Play DRM-controlled content** in Firefox's
+**Settings ▸ General**.
+
 ### Power
 
 **Keep the screen awake** — `never`, `while playing`, or `always`.
@@ -461,12 +488,18 @@ syn-arcade big settings keep_awake next    # the next value round — what A doe
 ```
 
 ```ini
-output       = HDMI-A-1   # a connector name, `primary` or `focused`
+# a connector name, `primary` or `focused`
+output       = HDMI-A-1
 music        = cliamp
 music_source = plex
 show_news    = off
-keep_awake   = playing    # never | playing | always
+# never | playing | always
+keep_awake   = playing
+# the web apps to show, or `none`; with no line, all of them
+webapps      = twitch,youtube,netflix
 ```
+
+A `#` starts a comment only at the beginning of a line.
 
 Without `output =` it opens on the **primary** screen. It used to resolve the
 screen as "wherever I am", which synui answers from the output under the

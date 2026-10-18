@@ -302,21 +302,27 @@ has the keyboard, and the remote's buttons go to it. Most of them work there
 because the application binds them — mpv answers play, pause, stop, ⏪ and ⏩ out
 of the box.
 
-Five buttons reach **no application at all**: OK, ⏭, ⏮, Guide and Power. Two of
-them have no keysym for a program to bind, and nothing binds the other three. Big
-screen mode reads those five from the remote itself and turns each into something
-the thing in front understands:
+Six buttons do **nothing in an application**: OK, Back, ⏭, ⏮, Guide and Power.
+Two of them have no keysym for a program to bind. Back sends `KEY_EXIT`, which
+arrives as `XF86Close` — not the `XF86Back` a browser goes back on. Nothing binds
+the other three. Big screen mode reads those six from the remote itself and turns
+each into something the thing in front understands:
 
 | Button | With an application in front |
 |---|---|
 | **OK** | A Return — which is what a menu, a browser and a web player all take |
+| **Back** | `XF86Back` — a browser goes back a page, and so do the YouTube and Jellyfin television interfaces |
 | **⏭ / ⏮** | Skips a track, or a **chapter** on a disc |
 | **Guide** | Back to big screen mode, leaving the application running |
 | **Power** | Back, with the power selector open |
+| **Clear**, twice | Closes the application in front, as `Super`+`Q` does |
 
-⚠ **Only those five.** Play, pause, stop, ⏪ and ⏩ are left to the application,
+⚠ **Only those six.** Play, pause, stop, ⏪ and ⏩ are left to the application,
 because it receives them: acting on them here as well would answer one press
 twice, and a film would pause and unpause on a single button.
+
+⚠ **Clear closes only on the second press**, within a second of the first. One
+press closes nothing; the application still receives it as Delete.
 
 The green button's shortcut is written into `~/.config/synui/synuirc` by
 `syn-arcade binds install`, alongside `Super`+`F10`. If you already have

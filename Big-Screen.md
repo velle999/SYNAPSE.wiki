@@ -391,7 +391,7 @@ that need them.
 
 ## Settings
 
-**Start ▸ Settings**, three pages, every row a press of **A** — and the same
+**Start ▸ Settings**, four pages, every row a press of **A** — and the same
 list on the **Big screen** tab of `syn-arcade gui`, drawn for a mouse instead of
 a d-pad. Neither window keeps its own copy of what a setting can be: both draw
 whatever `syn-arcade big settings` reports, so the two cannot disagree.
@@ -405,6 +405,30 @@ may want nothing but Media and Music.
 A shelf switched off is not drawn and is not navigable — the same state an empty
 one is already in, which is why nothing else had to be taught about it. The
 selection is remembered by name, so a shelf switched back on gets its place back.
+
+### Tiles
+
+Every program installed on the machine gets a tile: Steam, RetroArch, Lutris,
+Heroic, Moonlight, Greenlight, GeForce NOW, Kodi, Plex, Jellyfin, Music, Web,
+Terminal and Controllers. Switch off the ones you do not use under
+**Start ▸ Settings ▸ Tiles**, under **Tiles** on the **Big screen** tab of
+`syn-arcade gui`, or at a prompt:
+
+```bash
+syn-arcade big tiles                    # each one, and whether it is on
+syn-arcade big tiles moonlight off
+syn-arcade big tiles moonlight on
+```
+
+A tile switched off is not drawn. The program stays installed, and
+`syn-arcade big run <name>` still starts it. A program installed later gets its
+tile. `big.conf` keeps the list of tiles that are off:
+
+```ini
+hide = moonlight,greenlight
+```
+
+The web services have their own switches — see [Web apps](#web-apps).
 
 ### Start menu
 
@@ -497,6 +521,8 @@ show_news    = off
 keep_awake   = playing
 # the web apps to show, or `none`; with no line, all of them
 webapps      = twitch,youtube,netflix
+# the other tiles switched off, or `none`; with no line, every one is on
+hide         = moonlight
 ```
 
 A `#` starts a comment only at the beginning of a line.

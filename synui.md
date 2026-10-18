@@ -138,6 +138,9 @@ wanders your monitors on top of everything, because why not.
 Monitor layout is separate, in `outputs.conf`, where `primary=1` marks the
 primary output for Xwayland — which is what stops SDL games opening on the wrong
 monitor. Its x/y are taken **verbatim**; synui does not repack them into rows.
+Each monitor has its own line, matched by `id=` (its make, model and serial) as
+well as its port, so a different monitor on the same port starts at its own
+preferred mode.
 
 State files live beside it — `wallpaper.state`, `wpengine.state`, `dock.state`,
 `power.state`, `filters.state`, `welcome.state`, `cursor.state`, `cursor.env`,

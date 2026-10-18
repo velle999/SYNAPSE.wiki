@@ -311,7 +311,7 @@ each into something the thing in front understands:
 | Button | With an application in front |
 |---|---|
 | **OK** | A Return — which is what a menu, a browser and a web player all take |
-| **Back** | `XF86Back` — a browser goes back a page, and so do the YouTube and Jellyfin television interfaces |
+| **Back** | Goes back: `Escape` in YouTube's television interface, which ignores `XF86Back`, and `XF86Back` everywhere else — a browser goes back a page, and so does Jellyfin's television interface |
 | **⏭ / ⏮** | Skips a track, or a **chapter** on a disc |
 | **Guide** | Back to big screen mode, leaving the application running |
 | **Power** | Back, with the power selector open |

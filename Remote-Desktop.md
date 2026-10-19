@@ -143,7 +143,7 @@ self-signed, made once, and lives in `~/.config/syn-remote/`.
 | | |
 |---|---|
 | **A generated password** *(default)* | Twenty characters from `/dev/urandom`. `syn-remote password` prints it, `syn-remote password new` rolls it. |
-| **Your account password** | `syn-remote auth pam` — the same three-try lockout as any other login on the machine. |
+| **Your account password** | `syn-remote auth pam`. This sign-in has no lockout: wrong passwords are neither counted nor delayed, so the generated password is the stronger choice. |
 
 ---
 

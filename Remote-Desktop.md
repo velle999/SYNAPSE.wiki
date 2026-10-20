@@ -298,6 +298,17 @@ Moonlight client** over there, or `syn-remote stream pair <PIN>`.
 The window and the TUI show which kind each saved connection is, and the buttons
 change with it: **Pair with it** instead of **Check the certificate**.
 
+A stream opens at the size of the screen it opens on — the focused one — and
+Moonlight picks the bitrate for that size. To use the resolution and bitrate set
+in Moonlight's own settings instead:
+
+```
+syn-remote resolution moonlight   # Moonlight's own settings
+syn-remote resolution screen      # the screen's size (the default)
+```
+
+The window has the same switch below its buttons, and the TUI has it on `r`.
+
 ---
 
 ## Waking the machine itself

@@ -217,10 +217,14 @@ confusing. See [Wallpapers](Wallpapers#the-engine-cannot-survive-losing-its-surf
 
 ### A Workshop wallpaper is just black
 
-**Web-type wallpapers do not work.** They initialise and then render an empty
-texture — an upstream bug in the engine's CEF→GL path, not something a setting
-here fixes. `synui-wpengine list` shows each wallpaper's type; pick a `scene` or
-`video` one.
+- **A web wallpaper** needs `linux-wallpaperengine` 0.1.0-15 or newer. Check
+  with `pacman -Q linux-wallpaperengine` and update with `syn-update apply`.
+- **Some wallpapers start with every part switched off**, to be turned on in
+  Wallpaper Engine's properties panel. The Customizable Module Visualizer is
+  one. Subscribe to a preset of it in the Workshop and apply that;
+  `synui-wpengine list` shows it as `preset`.
+- Otherwise, read the engine's output in `$XDG_RUNTIME_DIR/synui-wpengine.log`.
+  It starts over each time the engine starts.
 
 ### The picker doesn't list my Workshop wallpapers
 

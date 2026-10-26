@@ -222,17 +222,20 @@ built.)
 
 ### What renders and what doesn't
 
-- **Scene** and **video** wallpapers render correctly, full-screen, across a
+- **Scene**, **video** and **web** wallpapers render full-screen, across a
   multi-monitor layout — including rotated outputs.
-- **Web** wallpapers render **black**. CEF initialises — the packaging bugs that
-  stopped it are fixed — but the texture comes back empty. It is upstream, in
-  the CEF→GL path: the engine's own `--screenshot` is black too.
-- Some Workshop entries are **presets** or **editor asset packs**, not
-  wallpapers. They live in the same folder and can never render; the picker
-  reads `project.json` and skips them rather than offering a row that does
-  nothing.
-- The occasional scene mis-frames itself (half scale, one quadrant). That is
-  that wallpaper's own `camera.projection.isAuto` estimate, not a general break.
+- A web wallpaper gets the Wallpaper Engine web API it is written against: its
+  properties and the audio spectrum its visualizer draws. It runs in
+  Chromium's sandbox, and the page can load only its own files and the files
+  its properties name.
+- A **preset** renders as the wallpaper it re-configures, with its saved
+  settings and its own images and videos. The picker lists it as `preset`
+  when that wallpaper is subscribed too, and as `preset (base missing)`, which
+  it does not apply, when it is not.
+- An **editor asset pack** is not a wallpaper. The picker lists it as
+  `asset (not a wallpaper)` and does not apply it.
+- A scene with a **perspective** camera (a 3D scene) does not render
+  correctly: the engine draws flat, orthographic scenes only.
 
 ### The engine cannot survive losing its surfaces
 

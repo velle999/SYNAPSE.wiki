@@ -298,6 +298,9 @@ about an existing install's idle behaviour changes until you ask.
 `dvd` is the bounce everyone knows: constant speed, a new colour on every
 edge, and a count of the exact corner hits.
 
+The cursor is hidden while the screensaver is up, and comes back with the
+input that dismisses it.
+
 `Up`/`Down` moves between rows, `Left`/`Right` changes the value under the
 cursor, `p` previews the current mode straight away rather than making you wait
 out the timeout, `s` saves, `Escape` closes. The mouse does the same job — hover

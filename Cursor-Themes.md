@@ -44,6 +44,30 @@ gives you the fallback X cursor everywhere with nothing explaining why.
 
 ---
 
+## When the cursor hides
+
+The cursor hides by itself in two places:
+
+- **Over a fullscreen window** — a video, a stream, a game — once the pointer
+  has rested on it for 3 seconds. Moving the mouse, clicking, scrolling or a pen
+  brings it straight back; a key does not, so pausing a film from the keyboard
+  keeps the picture clear. Leaving fullscreen brings it back too.
+- **While the screensaver is up.**
+
+It stays while one of synui's panels is open over the fullscreen window.
+
+Set the delay in **Control panel ▸ Input ▸ Hide cursor in fullscreen**
+(`Super`+`C`), or in `synuirc`:
+
+```ini
+cursor_hide_fullscreen = 3    # seconds, 0-60; 0 never hides it
+```
+
+`synctl pointer` shows whether it is hidden and why — `"hidden":["fullscreen"]`
+or `"hidden":["screensaver"]` — and the image it comes back as.
+
+---
+
 ## The thing to know: opendesktop ships two shapes that look identical
 
 Cursor themes from opendesktop.org / gnome-look.org come in two forms, and

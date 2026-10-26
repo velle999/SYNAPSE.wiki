@@ -62,6 +62,7 @@ did, and a `synuirc` line is a thing you set up.
 | `focus_delay_ms` | `0`–`3000` | how long the pointer rests before focus follows |
 | `cursor_theme` | `Adwaita` | |
 | `cursor_size` | `8`–`256` | |
+| `cursor_hide_fullscreen` | `0`–`60` | seconds the pointer rests over a fullscreen window before the cursor hides; `0` never. See [Cursor Themes](Cursor-Themes#when-the-cursor-hides) |
 | `snap_zone` | `2`–`200` px | how close to an edge a **drag** arms the snap |
 | `panel_follow_pointer` | `on` `off` | does a panel open on the pointer's monitor |
 

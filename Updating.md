@@ -95,6 +95,10 @@ After installing, it republishes the built packages into the local repository at
 it, a later `pacman -S synui` to repair an install would happily fetch the stale
 version the ISO shipped.
 
+The version each update replaces moves to `/var/cache/synapseos/superseded/`,
+which keeps the last two of each package. To go back to one:
+`sudo pacman -U /var/cache/synapseos/superseded/<file>`.
+
 The source tree is chowned to the user who invoked the command, because `makepkg`
 refuses to run as root.
 

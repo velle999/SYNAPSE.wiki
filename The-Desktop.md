@@ -390,6 +390,9 @@ publishes the lock wallpaper: the greeter runs as another account and can read
 neither your config nor your home. A brand-new install therefore logs in once on
 the system layout before the login screen knows about the second one.
 
+Your **monitor arrangement and display mode** are published the same way, so the
+login screen lights the same screens as your desktop, in the same places.
+
 ### Do Not Disturb
 
 `Super`+`Shift`+`M` hides the toasts **and** mutes the chime. Suppressing only
@@ -760,6 +763,10 @@ back off when you unplug. On a laptop the **display key** (`XF86Display` —
 not make you open a menu on the screen you are trying to switch off. The
 control panel's *Display ▸ Screens* row and `synctl dispatch display_mode
 [name]` are the other two.
+
+**The login screen uses the same mode and arrangement.** With `external` set and
+a monitor plugged in, the laptop panel stays dark at the login screen too, and
+the login prompt is on the external monitor.
 
 > **A disabled output stays in the compositor's layout.** wlroots' "which screen
 > is at this point" answers for a dark screen as readily as a lit one, so saved

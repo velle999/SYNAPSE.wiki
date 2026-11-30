@@ -167,6 +167,7 @@ See [The Desktop](The-Desktop), [Wallpapers](Wallpapers),
 | `Super`+`Space` *(on the lock/login screen only)* | Walk the **keyboard layouts**. Compositor binds are off while locked, so this chord means only this there. Clicking the chip does the same. On the desktop it is `synctl layout next` or a `kbd_layout` bind |
 | `Super`+`Z` | **Screensaver and lock-screen appearance** — five modes, off by default. `Up`/`Down` picks a row, `Left`/`Right` changes it, `p` previews, `s` saves |
 | `Super`+`G` | [Game mode](Gaming) |
+| `Super`+`Ctrl`+`G` | [Mouse lock](Gaming#the-mouse-lock) on / off — lets go of a mouse a game is holding, with the game still focused. Works even while the game has the keyboard |
 | `Super`+`V` | Clipboard history |
 | `Super`+`Shift`+`U` | **Screen reader** — announce the focused window as focus moves, and press again to stop (`syn-speak toggle`). Also Control panel ▸ Sound ▸ *Screen reader* |
 | `Super`+`U` | Read whatever is **highlighted right now**, once (`syn-speak selection`) |

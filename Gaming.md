@@ -144,6 +144,9 @@ A game holds the mouse two ways: its own pointer lock, and game mode keeping the
 cursor on the game's screen. To use the mouse somewhere else — a browser on
 another monitor — **with the game still focused**, turn the mouse lock off:
 
+- Press **`Super`+`Ctrl`+`G`**. It works while the game is focused, and even
+  while the game has the keyboard to itself. Press it again to turn the lock back
+  on.
 - Click the **mouse** on the bar. It appears beside the game indicator whenever a
   game, or anything else, can hold the mouse, and shows a slash while the lock is
   off.

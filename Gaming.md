@@ -135,6 +135,23 @@ It is automatic — `Super`+`G` toggles the *feature*, not each game.
 - **Holds off the idle stages.** A gamepad is not a seat input device, so to the
   compositor a controller-only session looks perfectly idle — without this the
   screen dims and then blanks mid-game.
+- **Keeps the mouse on the game's screen** while the game has focus. Alt-Tab, or
+  anything else that moves focus, lets go of it.
+
+### The mouse lock
+
+A game holds the mouse two ways: its own pointer lock, and game mode keeping the
+cursor on the game's screen. To use the mouse somewhere else — a browser on
+another monitor — **with the game still focused**, turn the mouse lock off:
+
+- Click the **mouse** on the bar. It appears beside the game indicator whenever a
+  game, or anything else, can hold the mouse, and shows a slash while the lock is
+  off.
+- Or run `synctl pointer lock off`. `synctl pointer lock on` turns it back on,
+  `synctl pointer lock toggle` flips it, and `synctl pointer lock` reports it.
+
+Turning it back on hands the mouse straight back to the game. The game does not
+need to grab it again. The lock is on at every start of the desktop.
 
 Everything is restored on exit, **including when synui itself shuts down**.
 Nothing reloads a released model on its own — a query while it is asleep is
@@ -169,6 +186,7 @@ substring against the app id.
 | `game_mode` | `on` | The feature as a whole |
 | `game_suspend_ai` | `on` | Release `synapd`'s model while a game is up |
 | `game_inhibit_idle` | `on` | Don't dim or blank during a game |
+| `game_confine_pointer` | `on` | Keep the mouse on the game's screen while it has focus (Control panel ▸ Power ▸ Game mode ▸ Keep the mouse on the game's screen) |
 | `game_ai_stop_cmd` / `game_ai_start_cmd` | *(empty)* | Deprecated. Nothing runs unless set; a box that configured them keeps what it configured |
 | `game_exclude` | see above | One entry per line; adds to the defaults |
 

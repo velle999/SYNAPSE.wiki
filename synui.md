@@ -52,7 +52,8 @@ optional widgets (visualiser, sysmon, big clock, quick-launch), all off by
 default.
 
 **Mixer** — right-click the bar's volume module for per-device and
-per-application levels, drawn by the bar itself.
+per-application levels, drawn by the bar itself, with a live level meter under
+each input device.
 See [The Desktop](The-Desktop#the-mixer).
 
 **System tray** (SNI), **clipboard history** (`Super`+`V`), **news reader**

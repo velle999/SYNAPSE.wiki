@@ -30,7 +30,7 @@ confirmations.
 | `vibe provider [name]` | show or set the backend — `synapd`, `ollama`, `llama_cpp`, `anthropic`, `openai` |
 | `vibe host [name\|local]` | which synapd answers — this machine's socket, or another box's bridge |
 | `vibe key [provider]` | where each API key lives; `vibe key anthropic` prompts, `- ` reads stdin, `--forget` removes it |
-| `vibe voice` | read answers aloud, and take dictation — also what the [screen reader](syn-speak) speaks through, so the desktop has one voice |
+| `vibe voice` | read answers aloud, take dictation, and check the microphone (`vibe voice level`) — also what the [screen reader](syn-speak) speaks through, so the desktop has one voice |
 | `vibe wake on\|off` | listen for its name |
 | `vibe intents [line]` | what it answers directly, without a model — and which rule claims a line |
 
@@ -123,6 +123,21 @@ the microphone is open.
 
 The listener ships **disabled**, and an update never turns it on. The switches
 are in the control panel and in `syn-settings`, and the wake words are yours.
+
+When a line wakes it, a short chime plays and the assistant button changes: a
+blinking speech bubble while it works on the answer, a speaker while it says it,
+the microphone again once it is listening. With the chat window closed, a
+notification shows the words it heard and is replaced by the answer. No chime
+means it did not catch its name. `chime = off` in `~/.config/synui/wake.state`
+silences it, and `chime = bell` (any sound-theme name, or a file) changes it.
+
+Hands-free, anything that would ask first (a command, a file write, a setting)
+is not done; a notification names it, and you can ask again in the chat window.
+
+`vibe voice level` checks your microphone the way the assistant hears it: a live
+meter for 8 seconds, then *good*, *too quiet*, *too loud*, *silent*, or *the room
+never reads as quiet* (music or a fan loud enough to count as speech). The bar's
+mixer also shows a live meter under each input device.
 
 ## Backends
 

@@ -21,7 +21,7 @@ tray · network · bluetooth · volume · CPU · memory · battery · game mode 
 | Right-click the bar | Bar settings — position, auto-hide, per monitor |
 | Click the clock | Calendar |
 | Click volume / network / bluetooth | The relevant panel |
-| **Right-click volume** | **Mixer** — per-device and per-application levels |
+| **Right-click volume** | **Mixer** — per-device and per-application levels, and a live meter for each microphone |
 
 Settings are **per monitor**. Auto-hide reveals on a dwell at the screen edge,
 not instantly, so crossing the edge on the way somewhere else does not flap it
@@ -88,6 +88,12 @@ and `ext_image_copy_capture_manager_v1` (screencopy v3 covers it).
 Right-clicking the volume module opens a **native mixer** (synui pkgrel 197) —
 output and input devices with a `(•)` radio that sets the default, then
 per-application playback streams, then capture streams when there are any.
+
+Each input device has a **live level meter** under its slider while the mixer is
+open, reading -60 to 0 dB. The shaded band (-24 to -6 dB) is where a voice should
+peak; orange past -6 dB, red past -3 dB, where it is close to clipping. The
+number beside it is the loudest moment of the last second and a half. Speak at a
+normal distance and set the input slider so your voice lands in the band.
 
 It is drawn by the bar itself rather than launching `pavucontrol`, which is not
 installed. That is the actual history: the tooltip advertised "right-click for

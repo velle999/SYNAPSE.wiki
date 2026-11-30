@@ -80,8 +80,15 @@ the cases that matter.
 ## Requests that never reach a model
 
 A line that plainly names a desktop action — "open downloads", "what's in my
-documents", "lock the screen", "pc stats" — is carried out directly. No model is
-loaded, no tokens are generated, and the answer is the tool's own words.
+documents", "lock the screen", "pc stats", "play steely dan" — is carried out
+directly. No model is loaded, no tokens are generated, and the answer is the
+tool's own words.
+
+**Music by name.** "play steely dan", "play peg by steely dan" or "listen to aja"
+plays the matching songs from YouTube Music in cliamp, each song once, replacing
+whatever was playing. No YouTube account is needed. A game in your library or an
+installed app is not searched for: "play diablo" is left to the model. The same
+search is `syn-arcade big music yt play '<words>'`.
 
 This is not an optimisation. Measured end to end on "open downloads" with the
 model in the loop, the request reached the file manager in **2 runs out of 8**:

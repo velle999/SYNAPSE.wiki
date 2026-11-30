@@ -57,6 +57,7 @@ straight away:
 | Say or type | What happens |
 |---|---|
 | "play music" | starts cliamp, shuffled, in a terminal window — or resumes it if it is already running |
+| "play steely dan", "listen to aja" | plays that artist, song or album from YouTube Music |
 | "open YouTube" | opens YouTube in your default browser |
 | "open downloads", "open firefox", "open the display settings" | opens the folder, app or settings panel |
 | "what's in my documents" | lists the folder |
@@ -73,8 +74,9 @@ When she asks first, answer **yes** (or yeah, sure, ok, go ahead) and she does
 it; anything else leaves it alone. When an alarm rings, say **snooze** (or "five
 more minutes") for five more minutes; anything else turns it off.
 
-Folders, apps, settings and the screen go through [Vibe](Vibe#requests-that-never-reach-a-model)'s
-desktop tools; music and YouTube through [synsh](synsh)'s intents.
+Folders, apps, settings, the screen and music by name go through
+[Vibe](Vibe#requests-that-never-reach-a-model)'s desktop tools; "play music" and
+YouTube through [synsh](synsh)'s intents.
 
 ## What's in the box
 

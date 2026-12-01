@@ -832,8 +832,10 @@ screen next to it.
 ### Screen audio
 
 `hdmi_audio = auto` moves audio to a screen that can take it — on by default
-where it is wanted (a machine with a battery) and off where it is a nuisance (a
-desk whose monitors never leave). `synui-hdmi-audio(1)` does the graph work.
+where it is wanted (a laptop) and off where it is a nuisance (a desk whose
+monitors never leave). A laptop is a machine with a battery of its own; the
+battery in a game controller, mouse or headset does not count. Set `on` or `off`
+to decide it yourself. `synui-hdmi-audio(1)` does the graph work.
 
 **It keys off the ALSA ELD, never the sink name.** "Switch to the sink with
 *hdmi* in its name" is the obvious rule and it is wrong: a GPU advertises an

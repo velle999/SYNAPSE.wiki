@@ -844,8 +844,14 @@ display that can take audio reports `monitor_present 1` and `eld_valid 1`, and
 carries the display's own name.
 
 It waits for the sink rather than checking once — the ELD fill and wireplumber's
-profile switch take a second or two after the connector appears — and it will
-not move audio off a sink you chose by hand since it last acted.
+profile switch take a second or two after the connector appears.
+
+If you move sound off a screen in the mixer, that screen stays declined: it
+does not take sound back when it sleeps and wakes, or the next time it is
+plugged in. Pick the screen in the mixer to have sound follow it again. Other
+screens are unaffected. Unplugging a screen puts back the output you had chosen
+before it, or none if you had not chosen one, so a headset that connects later
+still takes over.
 
 ---
 

@@ -173,8 +173,13 @@ PIN, **Pair**. Or from a terminal:
 syn-remote stream pair 1234
 ```
 
-Each client pairs once. `syn-remote stream web` prints the address of
-sunshine's own settings page, with the user name and password to open it.
+Each client pairs once. If two clients are waiting to pair at the same time,
+pairing stops and lists their addresses: type the right one in the **client
+address** box beside the PIN, or add it after the PIN
+(`syn-remote stream pair 1234 192.0.2.7`).
+
+`syn-remote stream web` prints the address of sunshine's own settings page,
+with the user name and password to open it.
 
 Moonlight asks the server for a PIN, so the server has to be running first. If
 it is not, the **Pair a Moonlight client** row says so and its **Turn on**

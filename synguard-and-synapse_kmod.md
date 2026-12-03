@@ -24,7 +24,8 @@ sysfs surface: `/sys/kernel/synapse/` — `syscall_log`, `ai_hints`, `stats`,
   a `netwatch` per-PID fan-out alert (**≥20 distinct hosts in 10s**), persistence-
   write rules, and an `AF_UNIX` filter on `socket()`. Programs that fan out by
   design are listed by executable path in `/etc/synguard/netwatch-exempt`
-  (shipped with `/usr/bin/syncthing`); `systemctl reload synguard` rereads it.
+  (shipped with `/usr/bin/syncthing`, `/usr/bin/qbittorrent` and
+  `/usr/bin/qbittorrent-nox`); `systemctl reload synguard` rereads it.
 - **Escalation rules** for exec out of `/proc` and `/dev` (softened from *deny* to
   *escalate*, with `/proc/self/exe` explicitly allowed).
 - **Privilege changes** — any `setuid`/`setgid`-family call that switches to root,

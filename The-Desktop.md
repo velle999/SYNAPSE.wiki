@@ -36,7 +36,7 @@ shell**.
 | `bar_shell` | What you get |
 |---|---|
 | `synapse` *(default)* | Everything described above — start menu, tray, mixer, widgets |
-| `antiquity` | A radial taskbar, a sidebar, and a tarot-card power menu |
+| `antiquity` | A radial taskbar, a sidebar, a tarot-card power menu, and the mixer |
 
 **Antiquity is a port of [linux-antiquity](https://github.com/diinki/linux-antiquity)
 by [diinki](https://github.com/diinki)** — her design, her QML, and the three
@@ -88,6 +88,11 @@ and `ext_image_copy_capture_manager_v1` (screencopy v3 covers it).
 Right-clicking the volume module opens a **native mixer** (synui pkgrel 197) —
 output and input devices with a `(•)` radio that sets the default, then
 per-application playback streams, then capture streams when there are any.
+
+Under `antiquity` the same mixer, in that shell's colours, opens from the
+**volume button in the Control Panel**, on the screen whose panel you used.
+**Volume Mixer** in the menu and `synctl dispatch mixer` open it under either
+shell. Escape or a click outside it closes it.
 
 Each input device has a **live level meter** under its slider while the mixer is
 open, reading -60 to 0 dB. The shaded band (-24 to -6 dB) is where a voice should

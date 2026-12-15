@@ -7,7 +7,10 @@ Vibe opens folders, panels and applications, changes settings and applies them
 live, reads and edits files, answers questions about this machine, and runs
 shell commands you confirm. Its default backend is **`synapd`**, so it reuses
 the model already loaded on the GPU: no second model, no extra VRAM, no account.
-Give it a key and it will talk to **Claude** or **OpenAI** instead.
+Give it a key and it will talk to **Claude**, **OpenAI**, **OpenRouter**,
+**Groq**, **DeepSeek**, **Mistral**, **Grok**, **Kimi** or **Gemini** instead —
+or to **Claude Code** on your own Claude Code sign-in, with no key at all. The
+paid ones have a spending limit per job and per day.
 
 Upstream: [velle999/vibe](https://github.com/velle999/vibe). Packaged for
 SynapseOS as `vibe`.
@@ -27,12 +30,49 @@ confirmations.
 |---|---|
 | `vibe` | the REPL |
 | `vibe gui` | the chat window |
-| `vibe provider [name]` | show or set the backend — `synapd`, `ollama`, `llama_cpp`, `anthropic`, `openai` |
+| `vibe provider [name]` | show or set the backend — `synapd`, `ollama`, `llama_cpp`, `anthropic`, `claude_code`, `openai`, `openrouter`, `groq`, `deepseek`, `mistral`, `grok`, `kimi`, `gemini` |
+| `vibe model [provider] [id]` | which model a provider is asked for; `--default` puts the shipped one back |
+| `vibe models [provider]` | the provider's own list of models, asked live |
+| `vibe spend` | what the paid backends cost today, by provider and model — and `log`, `limit job\|day <usd\|off>`, `price <provider> <model> <in> <out>` |
 | `vibe host [name\|local]` | which synapd answers — this machine's socket, or another box's bridge |
 | `vibe key [provider]` | where each API key lives; `vibe key anthropic` prompts, `- ` reads stdin, `--forget` removes it |
 | `vibe voice` | read answers aloud, take dictation, and check the microphone (`vibe voice level`) — also what the [screen reader](syn-speak) speaks through, so the desktop has one voice |
 | `vibe wake on\|off` | listen for its name |
 | `vibe intents [line]` | what it answers directly, without a model — and which rule claims a line |
+
+## Backends and what they cost
+
+| backend | what it is | key |
+|---|---|---|
+| `synapd` | the model already resident on the GPU — the default | none |
+| `ollama`, `llama_cpp` | a local model of your own | none |
+| `anthropic` | Claude, through the official SDK (`python-anthropic`) | `ANTHROPIC_API_KEY` |
+| `claude_code` | Claude Code's `claude -p`, on your own Claude Code sign-in | none — sign in with `claude` |
+| `openai` | OpenAI | `OPENAI_API_KEY` |
+| `openrouter` | most of the models below and more, through one key | `OPENROUTER_API_KEY` |
+| `groq` · `deepseek` · `mistral` · `grok` · `kimi` · `gemini` | Groq, DeepSeek, Mistral, xAI's Grok, Moonshot's Kimi, Google's Gemini | `GROQ_API_KEY` · `DEEPSEEK_API_KEY` · `MISTRAL_API_KEY` · `XAI_API_KEY` · `MOONSHOT_API_KEY` · `GEMINI_API_KEY` |
+
+`vibe key <provider>` stores a key in the keyring, or at 0600 in
+`~/.config/synui/ai/` where there is no keyring; the variable beats both for one
+run. `claude_code` runs with Claude Code's own tools switched off and without
+your Claude Code settings, hooks, plugins, MCP servers or `CLAUDE.md`, so vibe's
+tools and confirmations apply as with every other backend.
+
+**Spending limits.** Every paid request is recorded in
+`~/.local/share/vibe/spend.db`. The limits default to **$2.00 a job** (one turn,
+every tool round in it) and **$25.00 a day**; `vibe spend limit job|day
+<usd|off>` changes them. A limit stops the next request once it is reached.
+
+A cost comes from the provider where it reports one (OpenRouter, Claude Code),
+from Anthropic's published prices, or from a price you set with `vibe spend
+price <provider> <model> <in> <out>` (USD per million tokens). Any other request
+is counted in tokens and shown as **unpriced**, and does not count toward the
+limits, until you set its price. Claude Code reports list price; on a Claude
+plan that comes out of the plan's usage rather than being billed.
+
+In the chat window, **☰ ▸ Backend** lists the backends, sets the model and
+shows today's spend, and the header shows today's figure beside the model on a
+paid backend. `/spend`, `/model` and `/models` do what the commands do.
 
 ## What it can touch
 

@@ -39,7 +39,7 @@ prints records, the window only renders them.
 | **Speech** | The screen reader, the wake word, and the voices this machine can speak and hear with |
 | **Remote Desktop** | Whether this desktop can be reached from another machine, and from how far away |
 | **Malware Scanning** | The weekly sweep's switch, the engines behind it, and what the last one found. See [Malware scanning](#malware-scanning) |
-| **Security** | The intrusion monitor, and whether the kernel refuses what its deny rules forbid. See [Security](#security) |
+| **Security** | The intrusion monitor, whether the kernel refuses what its deny rules forbid, and AppArmor. See [Security](#security) |
 | **System** | The machine's name, and where configuration actually lives |
 
 ## Two rules that shape it
@@ -241,8 +241,10 @@ syn-settings set scan-daemon on
 
 ## Security
 
-The **Security** pane has one switch, **Kernel enforcement**, and the state of
-[`synguard`](synguard-and-synapse_kmod).
+The **Security** pane has two switches: **Kernel enforcement**, with the state
+of [`synguard`](synguard-and-synapse_kmod), and **AppArmor**.
+
+### Kernel enforcement
 
 With it on — the default — the kernel refuses what synguard's deny rules forbid
 before it happens: a write to `/etc/ld.so.preload` fails with *Operation not
@@ -264,6 +266,44 @@ The row also says when the switch is not what decides:
 syn-settings --rec security | column -t -s$'\t'
 syn-settings set kernel-enforce off
 syn-settings set kernel-enforce on
+```
+
+### AppArmor
+
+AppArmor confines each program that ships a profile for it to what that profile
+allows. Snap apps use it: with AppArmor off, snapd runs them with only part of
+their confinement. It is off by default.
+
+Switching it asks for an administrator and takes effect at the next restart. On
+adds `apparmor` to `lsm=` on the kernel command line, keeping every security
+module the kernel already runs (`bpf`, which Kernel enforcement needs, included),
+and enables `apparmor.service`. Off takes `apparmor` out of `lsm=` and disables
+the unit. With snapd installed, `snapd.apparmor.service` follows the switch too.
+
+Settings edits the file each bootloader builds its entries from, then rebuilds
+them:
+
+| Bootloader | Edited | Then |
+|---|---|---|
+| limine | `KERNEL_CMDLINE[…]` in `/etc/default/limine`, or `/etc/kernel/cmdline` | `limine-update` |
+| GRUB | `GRUB_CMDLINE_LINUX_DEFAULT` in `/etc/default/grub` | `grub-mkconfig` |
+| systemd-boot | the `options` line of every entry in `loader/entries`, and `/etc/kernel/cmdline` | — |
+
+If rebuilding the entries fails, the edited files are put back as they were.
+
+The row shows what the boot configuration says and, until the next restart, what
+the running system is still using. It needs the `apparmor` package. Settings
+does not change it when:
+
+- more than one bootloader is configured — add `apparmor` to `lsm=` in the one
+  you use;
+- limine reads its command line from the running system instead of a file — put
+  the command line in `/etc/kernel/cmdline` first;
+- SELinux or Smack is running (on only).
+
+```bash
+syn-settings set apparmor on
+syn-settings set apparmor off
 ```
 
 ## Where the settings actually live

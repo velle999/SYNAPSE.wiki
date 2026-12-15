@@ -34,6 +34,9 @@ confirmations.
 | `vibe model [provider] [id]` | which model a provider is asked for; `--default` puts the shipped one back |
 | `vibe models [provider]` | the provider's own list of models, asked live |
 | `vibe spend` | what the paid backends cost today, by provider and model — and `log`, `limit job\|day <usd\|off>`, `price <provider> <model> <in> <out>` |
+| `vibe run "<task>"` | one task in Agent mode, answered and printed; `--provider`, `--model`, `--budget <usd>`, `--unattended` |
+| `vibe routine` | tasks carried out on a schedule — `add NAME SCHEDULE "<task>"`, `show`, `run`, `on`, `off`, `rm`, `sync` |
+| `vibe jobs` | the last runs; `vibe jobs show <id>` gives one run's tools, cost and answer |
 | `vibe host [name\|local]` | which synapd answers — this machine's socket, or another box's bridge |
 | `vibe key [provider]` | where each API key lives; `vibe key anthropic` prompts, `- ` reads stdin, `--forget` removes it |
 | `vibe voice` | read answers aloud, take dictation, and check the microphone (`vibe voice level`) — also what the [screen reader](syn-speak) speaks through, so the desktop has one voice |
@@ -73,6 +76,39 @@ plan that comes out of the plan's usage rather than being billed.
 In the chat window, **☰ ▸ Backend** lists the backends, sets the model and
 shows today's spend, and the header shows today's figure beside the model on a
 paid backend. `/spend`, `/model` and `/models` do what the commands do.
+
+## Routines
+
+```bash
+vibe routine add morning "Mon..Fri 07:30" "what is on my list today, and what is overdue?"
+vibe routine add tidy "Sun 21:00" "list what is in ~/Downloads, oldest first" \
+    --provider openrouter --budget 0.25
+vibe routine            # each routine, its next run and its last
+vibe routine run tidy   # now
+vibe jobs show 3f2a     # one run: the task, every tool, the cost, the answer
+```
+
+A routine is a task with a schedule, and optionally its own provider, model,
+mode and budget. The schedule is a systemd calendar: `daily`, `hourly`, `07:30`,
+`Mon..Fri 08:00`, `*:0/30` (every half hour), `Sun 21:00`. Each routine is kept
+in `~/.config/synui/ai/routines/<name>.json` and started by a user timer,
+`vibe-routine-<name>.timer`; when it finishes, a notification shows the answer.
+`vibe run "<task>"` does the same once, now, and prints the answer.
+
+**A routine runs with nobody to ask.** Everything the confirmation gate would
+ask about is declined and written to the run's log, and so is opening an app, a
+folder or music. The answer says what it would have done. `vibe run` at a
+terminal asks you instead, unless you give it `--unattended`.
+
+Each run is one job for the spending limits: `--budget` replaces the per-job
+limit for that routine, and the day limit applies as always. While a game is
+running, a routine on the local model is skipped, and one on a cloud backend
+runs without a notification. Routines run while you are logged in; a run missed
+while the computer was off happens once at the next login.
+
+In the chat window, **☰ ▸ Routines** lists the routines and their recent runs.
+`/routine` and `/jobs` do what the commands do, and `/routine run <name>`
+starts a routine in the background.
 
 ## What it can touch
 

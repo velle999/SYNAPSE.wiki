@@ -34,9 +34,10 @@ confirmations.
 | `vibe model [provider] [id]` | which model a provider is asked for; `--default` puts the shipped one back |
 | `vibe models [provider]` | the provider's own list of models, asked live |
 | `vibe spend` | what the paid backends cost today, by provider and model — and `log`, `limit job\|day <usd\|off>`, `price <provider> <model> <in> <out>` |
-| `vibe run "<task>"` | one task in Agent mode, answered and printed; `--provider`, `--model`, `--budget <usd>`, `--unattended` |
+| `vibe run "<task>"` | one task in Agent mode, answered and printed; `--agent <member>`, `--provider`, `--model`, `--budget <usd>`, `--unattended` |
 | `vibe routine` | tasks carried out on a schedule — `add NAME SCHEDULE "<task>"`, `show`, `run`, `on`, `off`, `rm`, `sync` |
-| `vibe jobs` | the last runs; `vibe jobs show <id>` gives one run's tools, cost and answer |
+| `vibe jobs` | the last runs; `vibe jobs show <id>` gives one run's tools, crew, cost and answer |
+| `vibe crew` | the members the assistant can hand work to — `add NAME --preset P` or `--role "…"`, `set`, `show`, `rm`, `presets`, `tools` |
 | `vibe host [name\|local]` | which synapd answers — this machine's socket, or another box's bridge |
 | `vibe key [provider]` | where each API key lives; `vibe key anthropic` prompts, `- ` reads stdin, `--forget` removes it |
 | `vibe voice` | read answers aloud, take dictation, and check the microphone (`vibe voice level`) — also what the [screen reader](syn-speak) speaks through, so the desktop has one voice |
@@ -110,6 +111,39 @@ In the chat window, **☰ ▸ Routines** lists the routines and their recent run
 `/routine` and `/jobs` do what the commands do, and `/routine run <name>`
 starts a routine in the background.
 
+## Crew
+
+```bash
+vibe crew presets                    # researcher, coder, reviewer, writer
+vibe crew add researcher --preset researcher --provider openrouter
+vibe crew add coder --preset coder --provider claude_code --budget 0.50
+vibe crew add ledger --role "keeps my budget spreadsheet in ~/money" --mode plan
+vibe crew set coder --model haiku
+vibe run --agent researcher "what is taking the space in ~/Videos?"
+vibe routine add weekly "Sun 20:00" "what changed in ~/projects this week?" --agent researcher
+```
+
+A crew member has a name, a role, and optionally its own instructions,
+provider, model, mode, tools and budget, kept in
+`~/.config/synui/ai/crew/<name>.json`. Once there is a crew, the assistant can
+hand a task to a member with its `dispatch` tool, in Agent and Plan mode. The
+member works on its own backend with only the task it was given; its tool calls
+show in the window under its name, and its answer comes back to the assistant.
+`vibe run --agent` and a routine's `--agent` give a task to a member directly.
+
+**A member does no more than the conversation could.** It works in its own mode
+or the conversation's, whichever does less, so a coder sent from a Plan turn
+reads and plans. Anything that asks first in the window asks you, naming the
+member, and in a routine it is declined as usual. A member cannot hand work on.
+
+What a member spends counts toward the job that sent it, so the per-job limit
+covers the whole crew; a member's `--budget` is a smaller limit on its share of
+each task. `vibe jobs` lists each dispatch as its own job (`3f2a91c0.1`). While
+a game is running, a member on the local model is not started.
+
+In the chat window, **☰ ▸ Crew** lists the crew and the presets, and `/crew`
+does what the command does.
+
 ## What it can touch
 
 Alongside the file and shell tools it has always had:
@@ -124,13 +158,16 @@ Alongside the file and shell tools it has always had:
 - **`system_info`** — what this machine actually is, read off /proc, the DMI
   tables, `lspci` and `nvidia-smi`. A field it cannot read is left out rather
   than filled in.
+- **`dispatch`** — a task for a member of the [crew](#crew), offered once there
+  is one.
 
 ## The confirmation gate
 
 The line is **does it write**, not *is it dangerous*. `bash`, `write_file`,
 `edit_file`, `desktop_action`, `desktop_setting` and `move_file` pause for a
 **y / n / always** prompt; `read_file`, `glob`, `grep`, `list_dir`,
-`desktop_open` and `system_info` never do.
+`desktop_open` and `system_info` never do. `dispatch` does not ask either: each
+tool the member reaches for passes the same gate, and the prompt names the member.
 
 Opening a folder is not a decision worth interrupting for, and a confirmation on
 harmless things trains the hand to press Enter without reading — which is what

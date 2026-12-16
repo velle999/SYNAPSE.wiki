@@ -38,6 +38,8 @@ confirmations.
 | `vibe routine` | tasks carried out on a schedule — `add NAME SCHEDULE "<task>"`, `show`, `run`, `on`, `off`, `rm`, `sync` |
 | `vibe jobs` | the last runs; `vibe jobs show <id>` gives one run's tools, crew, cost and answer |
 | `vibe crew` | the members the assistant can hand work to — `add NAME --preset P` or `--role "…"`, `set`, `show`, `rm`, `presets`, `tools` |
+| `vibe mcp` | MCP servers whose tools it may use — `add NAME -- COMMAND…` or `--url URL`, `import FILE`, `tools`, `allow`, `ask`, `on`, `off`, `timeout`, `log`, `rm` |
+| `vibe skill` | skills it loads for a kind of task — `new NAME "<description>"`, `add PATH`, `show`, `on`, `off`, `rm` |
 | `vibe channel` | the chat app — `add telegram\|discord\|slack`, `manifest slack`, `pair`, `set --reports all\|failures\|none --wait <min>`, `test`, `unpair`, `rm` |
 | `vibe host [name\|local]` | which synapd answers — this machine's socket, or another box's bridge |
 | `vibe key [provider]` | where each API key lives; `vibe key anthropic` prompts, `- ` reads stdin, `--forget` removes it |
@@ -148,6 +150,66 @@ a game is running, a member on the local model is not started.
 In the chat window, **☰ ▸ Crew** lists the crew and the presets, and `/crew`
 does what the command does.
 
+## MCP servers
+
+```bash
+vibe mcp add files -- npx -y @modelcontextprotocol/server-filesystem ~/Documents
+vibe mcp add search --env API_KEY=… -- uvx some-mcp-server
+vibe mcp add remote --url https://example.com/mcp --header "Authorization: Bearer …"
+vibe mcp import ~/.config/Claude/claude_desktop_config.json
+vibe mcp tools files                 # connect, and list its tools
+vibe mcp allow files read_file list_directory   # these run without asking
+vibe mcp ask files --all             # every tool asks again
+vibe mcp off search                  # keep it, offer none of its tools
+vibe mcp log files                   # what the server printed
+```
+
+An MCP server either runs on this computer (a command) or at a URL
+(Streamable HTTP). The servers are kept in `~/.config/synui/ai/mcp.json`, in
+the same `mcpServers` format Claude Desktop and Claude Code use, so
+`vibe mcp import` takes their config files. MCP needs `python-mcp`
+(`sudo pacman -S python-mcp`).
+
+In Agent mode the assistant is offered every tool of every server that is on;
+in Plan mode, only the tools the server marks read-only. Every MCP tool asks
+you first, in the window or over the chat app, until you allow it with
+`vibe mcp allow`. A server started here gets `HOME`, `PATH` and the `--env`
+values you give it, and none of vibe's API keys. Put a server's key in
+`--env` or `--header`; `vibe mcp` lists their names, never their values.
+
+On the local model, the tools of your servers share its context with the
+conversation: they may take a quarter of it, and the answer says when some
+were left out. Switch off the servers a task does not need, or use a cloud
+backend.
+
+In the chat window, **☰ ▸ MCP servers** lists them and `/mcp` does what the
+command does. A crew member's `--tools` takes `mcp` (every server's tools) or
+`mcp:<server>`; a member with no `--tools` gets them all.
+
+## Skills
+
+```bash
+vibe skill new release-notes "Write release notes from git log. Use when asked for a changelog."
+vibe skill add ~/Downloads/pdf-skill   # copy in a skill folder
+vibe skill                             # the skills, on or off
+vibe skill show release-notes
+vibe skill off release-notes
+```
+
+A skill is a folder with a `SKILL.md`: a `name` and a `description` in its
+front matter, then instructions, and any scripts or reference files beside it.
+It is the Agent Skills format, so a skill written for Claude Code or another
+agent works here unchanged. Skills are read from `~/.config/synui/ai/skills/`
+and `~/.agents/skills/`; `vibe skill new` and `add` write to the first.
+
+In Agent and Plan mode the assistant sees each skill's description, and when a
+task matches one it loads that skill's instructions with its `use_skill` tool
+and follows them. A skill's scripts run through the `bash` tool, which asks
+first; its sandbox can read and run the skill folders.
+
+In the chat window, **☰ ▸ Skills** lists them and `/skill` does what the
+command does. A crew member's `--tools` takes `use_skill`.
+
 ## Chat app
 
 Telegram, Discord or Slack, one of them at a time.
@@ -245,13 +307,16 @@ Alongside the file and shell tools it has always had:
   than filled in.
 - **`dispatch`** — a task for a member of the [crew](#crew), offered once there
   is one.
+- **`use_skill`** — a [skill](#skills)'s instructions, offered once there is one.
+- **`mcp__<server>__<tool>`** — the tools of your [MCP servers](#mcp-servers).
 
 ## The confirmation gate
 
 The line is **does it write**, not *is it dangerous*. `bash`, `write_file`,
 `edit_file`, `desktop_action`, `desktop_setting` and `move_file` pause for a
 **y / n / always** prompt; `read_file`, `glob`, `grep`, `list_dir`,
-`desktop_open` and `system_info` never do. `dispatch` does not ask either: each
+`desktop_open` and `system_info` never do. Every MCP tool asks until you
+`vibe mcp allow` it; `use_skill` never does. `dispatch` does not ask either: each
 tool the member reaches for passes the same gate, and the prompt names the member.
 With nobody at the desk the gate asks over the [chat app](#chat-app) instead,
 and opening an app, a folder or music asks too.

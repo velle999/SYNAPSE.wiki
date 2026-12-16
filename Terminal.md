@@ -150,7 +150,9 @@ cursor drawn in it.
 
 It answers **cursor position requests** (`ESC [ 6 n`), which IPython, ptpython,
 pgcli and other prompt_toolkit programs use to place their prompt and completion
-menu, and **device attribute requests** (`ESC [ c`) as a VT220 with colour.
+menu, **device attribute requests** (`ESC [ c`, `ESC [ > c`) as a VT220 with
+colour, and **XTVERSION** (`ESC [ > q`) with its name and version, which is how
+tmux shows it as the client's terminal type.
 
 ---
 

@@ -34,8 +34,8 @@ confirmations.
 | `vibe model [provider] [id]` | which model a provider is asked for; `--default` puts the shipped one back |
 | `vibe models [provider]` | the provider's own list of models, asked live |
 | `vibe spend` | what the paid backends cost today, by provider and model — and `log`, `limit job\|day <usd\|off>`, `price <provider> <model> <in> <out>` |
-| `vibe run "<task>"` | one task in Agent mode, answered and printed; `--agent <member>`, `--provider`, `--model`, `--budget <usd>`, `--unattended` |
-| `vibe routine` | tasks carried out on a schedule — `add NAME SCHEDULE "<task>"`, `show`, `run`, `on`, `off`, `rm`, `sync` |
+| `vibe run "<task>"` | one task in Agent mode, answered and printed; `--agent <member>`, `--provider`, `--model`, `--budget <usd>`, `--allow <rule>`, `--unattended` |
+| `vibe routine` | tasks carried out on a schedule — `add NAME SCHEDULE "<task>"`, `show`, `run`, `on`, `off`, `allow NAME RULE…`, `disallow`, `linger on\|off`, `rm`, `sync` |
 | `vibe jobs` | the last runs; `vibe jobs show <id>` gives one run's tools, crew, cost and answer |
 | `vibe crew` | the members the assistant can hand work to — `add NAME --preset P` or `--role "…"`, `set`, `show`, `rm`, `presets`, `tools` |
 | `vibe mcp` | MCP servers whose tools it may use — `add NAME -- COMMAND…` or `--url URL`, `import FILE`, `tools`, `allow`, `ask`, `on`, `off`, `timeout`, `log`, `rm` |
@@ -74,8 +74,10 @@ A cost comes from the provider where it reports one (OpenRouter, Claude Code),
 from Anthropic's published prices, or from a price you set with `vibe spend
 price <provider> <model> <in> <out>` (USD per million tokens). Any other request
 is counted in tokens and shown as **unpriced**, and does not count toward the
-limits, until you set its price. Claude Code reports list price; on a Claude
-plan that comes out of the plan's usage rather than being billed.
+limits, until you set its price. On a Claude plan, `claude_code` uses the
+plan's allowance and is not billed; the spending limits still count it at the
+list price Claude Code reports. `vibe provider` and `vibe spend limit` say so
+beside it.
 
 In the chat window, **☰ ▸ Backend** lists the backends, sets the model and
 shows today's spend, and the header shows today's figure beside the model on a
@@ -106,15 +108,46 @@ time, it is declined and written to the run's log, and the answer says what it
 would have done. `vibe run` at a terminal asks you instead, unless you give it
 `--unattended`.
 
+**An allow list says what a routine may do without asking.** Each rule names a
+tool, and can narrow it to one command or one folder:
+
+| rule | lets the routine |
+|---|---|
+| `write_file` | use the whole tool, with any arguments |
+| `write_file:~/notes` | write inside `~/notes` (also `edit_file:`, and `move_file:` with both ends inside) |
+| `bash:git -C ~/notes pull` | run exactly this command |
+| `bash:ls *` | run this command with any arguments after it |
+| `desktop_action:screenshot`, `desktop_setting:KEY` | do one action, or change one setting |
+| `desktop_open`, `play_music` | open apps, folders and music |
+| `mcp:SERVER`, `mcp__SERVER__TOOL` | use every tool of an MCP server, or one |
+
+```bash
+vibe routine add notes daily "write today's summary to ~/notes/today.md" \
+    --allow write_file:~/notes
+vibe routine allow notes "bash:git -C ~/notes pull"
+vibe routine disallow notes --all
+```
+
+An allowed action runs without a question, in the chat app or anywhere else,
+and is logged as `allowed` with the rule that let it. A command rule never
+matches a command line containing `;` `&` `|` `` ` `` `$` `(` `)` `<` `>` or a
+line break, and a folder rule compares real paths, so a symlink out of the
+folder is outside it. `bash:CMD *` allows any arguments, including ones that
+change what the command does; prefer the exact form. `vibe run --allow RULE`
+gives one run an allow list.
+
 Each run is one job for the spending limits: `--budget` replaces the per-job
 limit for that routine, and the day limit applies as always. While a game is
 running, a routine on the local model is skipped, and one on a cloud backend
 runs without a notification. Routines run while you are logged in; a run missed
-while the computer was off happens once at the next login.
+while the computer was off happens once at the next login. `vibe routine linger
+on` keeps them running while you are logged out, and after a restart before
+anyone logs in; `vibe routine linger off` turns that off again.
 
-In the chat window, **☰ ▸ Routines** lists the routines and their recent runs.
-`/routine` and `/jobs` do what the commands do, and `/routine run <name>`
-starts a routine in the background.
+In the chat window, **☰ ▸ Routines** lists the routines and their recent runs,
+starts an allow rule (**Allow a routine…**), and turns **Run while logged out**
+on and off. `/routine` and `/jobs` do what the commands do, and `/routine run
+<name>` starts a routine in the background.
 
 ## Crew
 
@@ -352,7 +385,8 @@ phone, a routine, and `vibe run --unattended`. The question names the tool and
 shows the command, or the file and the start of its contents, with **Allow** and
 **Decline**; writing `yes` or `no` answers it too. No answer within 10 minutes
 (`--wait`) is a no. With no chat app paired, or its listener not running, the
-action is declined and logged.
+action is declined and logged. What a routine's [allow list](#routines) names is
+never asked.
 
 A routine's result is sent to the chat when it ends: every result (the
 default), only the ones that did not finish (`--reports failures`), or none.

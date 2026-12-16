@@ -150,7 +150,7 @@ cursor drawn in it.
 
 It answers **cursor position requests** (`ESC [ 6 n`), which IPython, ptpython,
 pgcli and other prompt_toolkit programs use to place their prompt and completion
-menu.
+menu, and **device attribute requests** (`ESC [ c`) as a VT220 with colour.
 
 ---
 

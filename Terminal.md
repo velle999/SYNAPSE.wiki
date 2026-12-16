@@ -148,6 +148,10 @@ Two consequences worth knowing:
 It also honours **DECTCEM**: a program that hid the cursor gets a window with no
 cursor drawn in it.
 
+It answers **cursor position requests** (`ESC [ 6 n`), which IPython, ptpython,
+pgcli and other prompt_toolkit programs use to place their prompt and completion
+menu.
+
 ---
 
 ## Prompt marks (OSC 133)

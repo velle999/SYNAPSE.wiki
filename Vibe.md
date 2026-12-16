@@ -36,6 +36,7 @@ confirmations.
 | `vibe spend` | what the paid backends cost today, by provider and model — and `log`, `limit job\|day <usd\|off>`, `price <provider> <model> <in> <out>` |
 | `vibe run "<task>"` | one task in Agent mode, answered and printed; `--agent <member>`, `--provider`, `--model`, `--budget <usd>`, `--allow <rule>`, `--unattended` |
 | `vibe routine` | tasks carried out on a schedule — `add NAME SCHEDULE "<task>"`, `show`, `run`, `on`, `off`, `allow NAME RULE…`, `disallow`, `linger on\|off`, `rm`, `sync` |
+| `vibe hook` | tasks started by a web request — `add NAME [--task "…"]`, `show`, `token`, `test`, `on`, `off`, `allow`, `listen IP:PORT`, `rm` |
 | `vibe jobs` | the last runs; `vibe jobs show <id>` gives one run's tools, crew, cost and answer |
 | `vibe crew` | the members the assistant can hand work to — `add NAME --preset P` or `--role "…"`, `set`, `show`, `rm`, `presets`, `tools` |
 | `vibe mcp` | MCP servers whose tools it may use — `add NAME -- COMMAND…` or `--url URL`, `import FILE`, `tools`, `allow`, `ask`, `on`, `off`, `timeout`, `log`, `rm` |
@@ -148,6 +149,59 @@ In the chat window, **☰ ▸ Routines** lists the routines and their recent run
 starts an allow rule (**Allow a routine…**), and turns **Run while logged out**
 on and off. `/routine` and `/jobs` do what the commands do, and `/routine run
 <name>` starts a routine in the background.
+
+## Webhooks
+
+```bash
+vibe hook add issues --task "Summarise this GitHub event in two lines: {body}" \
+    --provider openrouter --budget 0.10
+vibe hook                     # the webhooks, where they listen, their last call
+vibe hook show issues         # its address, a curl line, its last calls
+vibe hook test issues         # call it, as a sender would
+```
+
+A webhook starts a task when something sends it a web request: a script,
+another machine, a form, or a GitHub or GitLab webhook. Each has a name, a
+token, and what to do with what arrives: a task for the assistant, `--agent` for
+a member of the [crew](#crew), or `--flow` for a [workflow](#workflows), with
+`--provider`, `--model`, `--mode`, `--budget` and an [allow list](#routines) of
+its own, as a routine has. `vibe hook add` prints the token once; `vibe hook
+token NAME` shows it again, and `--new` replaces it.
+
+A call is a POST to `http://127.0.0.1:8737/hook/NAME` with up to 64 KB of
+anything in the body, and the token in one of these:
+
+| sender | where the token goes |
+|---|---|
+| most | `Authorization: Bearer TOKEN`, or `X-Vibe-Token: TOKEN` |
+| GitHub, Gitea, Forgejo | the webhook's secret — vibe checks the signature it sends |
+| GitLab | the webhook's secret token (`X-Gitlab-Token`) |
+| one that can only set a URL | `?token=TOKEN` |
+
+```bash
+curl -H "Authorization: Bearer $(vibe hook token issues)" \
+    --data-binary @event.json http://127.0.0.1:8737/hook/issues
+```
+
+The answer is `202` and the job's id. The result goes where a routine's does —
+`vibe jobs`, a notification, and the [chat app](#chat-app) — and never back to
+the caller. What arrives is given to the model inside a fence, as data from
+outside the machine; `{body}` in `--task` places it, and `{event}` is the
+sender's event name (`X-GitHub-Event`). Everything the confirmation gate covers
+is asked over the chat app or declined, as for a routine, unless the hook's
+allow list names it (`vibe hook allow NAME RULE`).
+
+A hook takes at most 12 calls an hour (`--per-hour N`, up to 120), and three
+webhook jobs run at once; past either, the caller gets `429` or `503` with
+`Retry-After`. A wrong token is `401`, a hook turned off (`vibe hook off NAME`)
+`403`. The listener is `vibe-hooks.socket`, on the loopback only: `vibe hook
+add` turns it on and removing the last hook turns it off, and it runs only
+while it is being called. `vibe hook listen IP:PORT` moves it, for example to
+a LAN address so another machine can call it; anything that can reach that
+address can then try a token. `vibe hook listen default` puts it back.
+
+In the chat window, **☰ ▸ Webhooks** lists them and starts a new one;
+`/hook` does what the command does.
 
 ## Crew
 

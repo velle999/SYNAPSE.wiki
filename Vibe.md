@@ -39,7 +39,7 @@ confirmations.
 | `vibe hook` | tasks started by a web request — `add NAME [--task "…"]`, `show`, `token`, `test`, `on`, `off`, `allow`, `listen IP:PORT`, `rm` |
 | `vibe jobs` | the last runs; `vibe jobs show <id>` gives one run's tools, crew, cost and answer |
 | `vibe crew` | the members the assistant can hand work to — `add NAME --preset P` or `--role "…"`, `set`, `show`, `rm`, `presets`, `tools` |
-| `vibe mcp` | MCP servers whose tools it may use — `add NAME -- COMMAND…` or `--url URL`, `import FILE`, `tools`, `allow`, `ask`, `on`, `off`, `timeout`, `log`, `rm` |
+| `vibe mcp` | MCP servers whose tools it may use — `add NAME -- COMMAND…` or `--url URL` (`--sse`, `--oauth`), `import FILE`, `login`, `logout`, `tools`, `allow`, `ask`, `on`, `off`, `timeout`, `log`, `rm` |
 | `vibe skill` | skills it loads for a kind of task — `new NAME "<description>"`, `add PATH`, `show`, `on`, `off`, `rm` |
 | `vibe channel` | the chat app — `add telegram\|discord\|slack`, `manifest slack`, `pair`, `set --reports all\|failures\|none --wait <min>`, `test`, `unpair`, `rm` |
 | `vibe host [name\|local]` | which synapd answers — this machine's socket, or another box's bridge |
@@ -328,6 +328,10 @@ who is waiting for your answer; [Chibi](Chibi) draws the same around her.
 vibe mcp add files -- npx -y @modelcontextprotocol/server-filesystem ~/Documents
 vibe mcp add search --env API_KEY=… -- uvx some-mcp-server
 vibe mcp add remote --url https://example.com/mcp --header "Authorization: Bearer …"
+vibe mcp add older --url https://example.com/sse --sse    # the older SSE transport
+vibe mcp add notes --url https://example.com/mcp --oauth  # a server you sign in to
+vibe mcp login notes                 # sign in, in the browser
+vibe mcp logout notes                # forget the sign-in
 vibe mcp import ~/.config/Claude/claude_desktop_config.json
 vibe mcp tools files                 # connect, and list its tools
 vibe mcp allow files read_file list_directory   # these run without asking
@@ -337,7 +341,7 @@ vibe mcp log files                   # what the server printed
 ```
 
 An MCP server either runs on this computer (a command) or at a URL
-(Streamable HTTP). The servers are kept in `~/.config/synui/ai/mcp.json`, in
+(Streamable HTTP, or the older SSE transport with `--sse`). The servers are kept in `~/.config/synui/ai/mcp.json`, in
 the same `mcpServers` format Claude Desktop and Claude Code use, so
 `vibe mcp import` takes their config files. MCP needs `python-mcp`
 (`sudo pacman -S python-mcp`).
@@ -349,13 +353,31 @@ you first, in the window or over the chat app, until you allow it with
 values you give it, and none of vibe's API keys. Put a server's key in
 `--env` or `--header`; `vibe mcp` lists their names, never their values.
 
+### Servers you sign in to
+
+A server that signs in with OAuth is added with `--oauth`, and
+`vibe mcp login NAME` opens the browser to sign in. vibe registers itself
+with the server; for one that does not allow that, give the client you
+registered with `--client-id ID`, and `--client-secret` if it has one (vibe
+asks for the secret). The sign-in comes back to `http://127.0.0.1:8738/callback`,
+or another port set as `"callback_port"` in the server's `"oauth"` settings.
+
+The tokens are kept in a file only you can read, and renewed as they expire,
+so routines and chat-app jobs keep using the server. When a server needs you
+to sign in again, its tools are left out and `vibe mcp` says
+`not signed in`; nothing opens a browser except `vibe mcp login`. A server
+that answers 401 without `--oauth` is told the same way: sign in, or give a
+key with `--header`.
+
 On the local model, the tools of your servers share its context with the
 conversation: they may take a quarter of it, and the answer says when some
 were left out. Switch off the servers a task does not need, or use a cloud
 backend.
 
 In the chat window, **☰ ▸ MCP servers** lists them and `/mcp` does what the
-command does. A crew member's `--tools` takes `mcp` (every server's tools) or
+command does; `/mcp login NAME` shows the sign-in address in the chat while
+the browser is open. A client secret is typed in a terminal, not in the
+window. A crew member's `--tools` takes `mcp` (every server's tools) or
 `mcp:<server>`; a member with no `--tools` gets them all.
 
 ## Skills

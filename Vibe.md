@@ -150,6 +150,56 @@ a game is running, a member on the local model is not started.
 In the chat window, **☰ ▸ Crew** lists the crew and the presets, and `/crew`
 does what the command does.
 
+## Workflows
+
+```bash
+vibe flow presets                    # five ready-made workflows
+vibe flow add review --preset draft-and-review
+vibe flow add sorter "route(code: coder, research: researcher, else: writer)"
+vibe flow add digest "researcher > writer > @publish" --budget 1.50
+vibe flow show review                # its steps, drawn, and its last runs
+vibe flow preview sorter "fix the bug in my script"   # the route; runs nothing
+vibe flow run review "a note to the landlord about the boiler"
+vibe routine add weekly "Sun 20:00" "what changed in ~/projects?" --flow digest
+```
+
+A workflow is a line of steps, each one a member of the [crew](#crew) or
+`assistant`. Each step gets the task and the answer of the step before it; the
+last step's answer is the result. A workflow is kept in
+`~/.config/synui/ai/flows/<name>.json`.
+
+| Steps | What happens |
+|---|---|
+| `researcher > writer` | the researcher's answer goes to the writer |
+| `route(code: coder, research: researcher, else: writer)` | one lane, by the words in the work: `code`, `research`, or your own words — `"invoice, receipt": ledger`. `else` takes the rest |
+| `each(researcher \| reviewer)` | both work on the same thing at once; their answers go on together, each under its name |
+| `parts(coder \| coder)` | the work is split into numbered parts, a part to each. A numbered list from the step before is used as the parts; otherwise a planner writes them |
+| `turns(alice \| bob)` | each run goes to the next one in turn |
+| `loop(writer > reviewer, 3)` | draft and review, up to 3 passes (at most 5); it ends early when the reviewer answers `APPROVED` on a line of its own. `loop(writer, 2)` has the writer redo its own draft |
+| `writer > @publish` | the result starts the `publish` workflow, as a run of its own |
+
+Steps nest: `each(researcher > writer | reviewer) > writer`. A workflow has at
+most 20 steps, and a chain of hand-offs at most 4 workflows. A hand-off happens
+only when the run finished.
+
+**Each step works the way a crew member does** when the assistant hands it
+work: in its own mode or the run's, whichever does less, with anything that
+asks first asking you and naming the member. Branches of `each` and `parts` run
+at the same time when every member in them works on a cloud backend, and one at
+a time otherwise. A branch that has not finished in 10 minutes (`--wait 1-120`)
+is left out, and the result is marked partial.
+
+A run is a job, and each step a job under it (`3f2a91c0.1`); `vibe jobs show`
+on the run lists its steps. `--budget` is the limit for the whole run, every
+step included; without one, the per-job limit applies. It is checked before
+each step, and a run that reaches it stops and gives back what had finished.
+
+In Agent and Plan mode the assistant can run a workflow with its `run_flow`
+tool. In the [chat app](#chat-app), `@name task` runs a workflow when no crew
+member has that name. In the chat window, **☰ ▸ Workflows** lists them, and
+`/flow run <name> <task>` runs one in the conversation, its steps showing as
+they happen.
+
 ## MCP servers
 
 ```bash
@@ -258,8 +308,8 @@ Give each computer a bot of its own.
 task is a job of its own (`vibe jobs` lists it as `chat`), in Agent mode, under
 the same spending limits. A task carries on from the last six in the chat;
 `/new` starts afresh, and so do six hours without a message. `@researcher
-<task>` gives a task to a member of the [crew](#crew). At most three tasks run
-at once. A message that reaches the computer more than 10 minutes after it was
+<task>` gives a task to a member of the [crew](#crew), or runs a
+[workflow](#workflows) of that name. At most three tasks run at once. A message that reaches the computer more than 10 minutes after it was
 sent is not run, and the bot says so.
 
 **When nobody is at the desk, the gate asks in the chat**: for a task from the
@@ -280,6 +330,7 @@ default), only the ones that did not finish (`--reports failures`), or none.
 | `/new` | start a fresh conversation |
 | `/routines`, `/run NAME` | the routines; run one now |
 | `/crew` | the crew |
+| `/flows` | the workflows |
 
 In Slack these are `/vibe status`, `/vibe jobs` and so on.
 
@@ -307,6 +358,8 @@ Alongside the file and shell tools it has always had:
   than filled in.
 - **`dispatch`** — a task for a member of the [crew](#crew), offered once there
   is one.
+- **`run_flow`** — a task carried through one of your [workflows](#workflows),
+  offered once there is one.
 - **`use_skill`** — a [skill](#skills)'s instructions, offered once there is one.
 - **`mcp__<server>__<tool>`** — the tools of your [MCP servers](#mcp-servers).
 
@@ -316,8 +369,9 @@ The line is **does it write**, not *is it dangerous*. `bash`, `write_file`,
 `edit_file`, `desktop_action`, `desktop_setting` and `move_file` pause for a
 **y / n / always** prompt; `read_file`, `glob`, `grep`, `list_dir`,
 `desktop_open` and `system_info` never do. Every MCP tool asks until you
-`vibe mcp allow` it; `use_skill` never does. `dispatch` does not ask either: each
-tool the member reaches for passes the same gate, and the prompt names the member.
+`vibe mcp allow` it; `use_skill` never does. `dispatch` and `run_flow` do not
+ask either: each tool a member reaches for passes the same gate, and the prompt
+names the member.
 With nobody at the desk the gate asks over the [chat app](#chat-app) instead,
 and opening an app, a folder or music asks too.
 

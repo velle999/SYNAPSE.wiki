@@ -148,6 +148,10 @@ Two consequences worth knowing:
 It also honours **DECTCEM**: a program that hid the cursor gets a window with no
 cursor drawn in it.
 
+**Underlines take their own colour** (`SGR 58`), which editors use to mark
+spelling and diagnostics. Curly, dotted, dashed and double underlines
+(`SGR 4:2` to `4:5`) are drawn as a single straight line.
+
 It answers **cursor position requests** (`ESC [ 6 n`), which IPython, ptpython,
 pgcli and other prompt_toolkit programs use to place their prompt and completion
 menu, **device attribute requests** (`ESC [ c`, `ESC [ > c`) as a VT220 with

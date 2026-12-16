@@ -602,6 +602,12 @@ It claims **whole lines only**. `open`, `run`, `list` and `lock` are real
 programs as well as real English, so "how do I open my downloads from a script"
 still reaches the model.
 
+**Its own commands.** In the chat window, `/crew add writer --preset writer`
+runs that command, and so does the terminal spelling, `vibe crew add writer
+--preset writer` — every command the window has a `/` for. The window shows its
+hints in the `/` form. A command that runs only in a terminal, such as
+`vibe channel serve`, keeps the `vibe` form there: run it in a terminal.
+
 ## It is also a shell
 
 `synsh` answers everyday lines from a table in milliseconds — "what time is it",

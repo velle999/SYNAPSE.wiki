@@ -602,11 +602,11 @@ It claims **whole lines only**. `open`, `run`, `list` and `lock` are real
 programs as well as real English, so "how do I open my downloads from a script"
 still reaches the model.
 
-**Its own commands.** In the chat window, `/crew add writer --preset writer`
-runs that command, and so does the terminal spelling, `vibe crew add writer
---preset writer` — every command the window has a `/` for. The window shows its
-hints in the `/` form. A command that runs only in a terminal, such as
-`vibe channel serve`, keeps the `vibe` form there: run it in a terminal.
+**Its own commands.** In the chat window and at the `vibe ❯` prompt,
+`/crew add writer --preset writer` runs that command, and so does the shell
+spelling, `vibe crew add writer --preset writer` — every command that has a `/`
+there. Both show their hints in the `/` form. A command that runs only from a
+shell, such as `vibe channel serve`, keeps the `vibe` form: run it in a shell.
 
 ## It is also a shell
 

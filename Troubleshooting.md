@@ -599,6 +599,28 @@ A stick you format now also **belongs to you** afterwards: `mkfs` runs as root
 through polkit, so the new filesystem's root directory used to be root-owned and
 the drive came back mounted and unwritable to whoever had just formatted it.
 
+### A copied partition mounts, but its files will not open
+
+The copy stopped part way. A copy starts at the beginning of the source, so by
+the time it reaches a part it cannot read, the destination already holds the
+source's filesystem tables and folder list, and everything after that point is
+whatever was on the destination before. It mounts and the folders look right;
+the files are garbage.
+
+`syn-disks` wipes the destination when a copy fails and says how far it got. A
+copy made by a version before 0.1.0-26 can still be one of these: format it and
+copy again. If the source has parts that cannot be read, use **rescue mode**:
+
+```bash
+syn-disks copypart /dev/sdb1 /dev/sdc1 --rescue --yes
+```
+
+or choose *Rescue mode* in the copy dialogue. It needs `ddrescue`. It copies
+around what cannot be read, fills those parts with zeros and says how much was
+lost; on a failing drive it can take hours. Check the copy's filesystem before
+trusting it (`sudo fsck -n /dev/sdc1`, unmounted), and copy the files you need
+off it.
+
 ### An app that needs root does nothing when launched from the menu
 
 Nothing appears and nothing errors, because there is no terminal to print to.

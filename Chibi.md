@@ -56,7 +56,10 @@ of a workflow, a routine, a task sent from your phone — the agents stand besid
 Chibi, each a small orb with its name, its level and the tool it is using. One
 waiting for your answer pulses amber with a `?`. When a job ends, its result
 floats up beside her; when you rate a job **nailed it**, so does the XP each
-agent got, and a level reached is said in her bubble. Out on the desktop the
+agent got, and a level reached is said in her bubble. When a rating or a
+correction teaches the crew something ([learning from
+feedback](Vibe#learning-from-feedback)), who learned it and the lesson sparkle
+up beside her — green for keep doing, amber for avoid, violet for a rule. Out on the desktop the
 orbs go with her, without the labels. With nobody at work, nothing is drawn.
 
 **Crew at work** in her settings (the gear) turns it off. It needs Vibe on the

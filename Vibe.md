@@ -553,8 +553,13 @@ account that sends the code becomes an owner. The bot answers its owners in a
 private chat and nobody else, and ignores group chats and server channels.
 Give each computer a bot of its own.
 
-**Send the bot a task in plain words**; the answer comes back as a reply. Each
-task is a job of its own (`vibe jobs` lists it as `chat`), in Agent mode, under
+**Send the bot a task in plain words**; the answer comes back as a reply. A
+chart or picture in the answer comes first, as a photo; a routine's report
+sends its pictures after the report. A chart needs `librsvg` to become a photo,
+and is sent as text without it. In Slack a picture needs the `files:write`
+scope, which apps made from the manifest before vibe 63 lack: add it under
+**OAuth & Permissions ▸ Scopes** and reinstall the app. Until then, charts
+arrive as text. Each task is a job of its own (`vibe jobs` lists it as `chat`), in Agent mode, under
 the same spending limits. A task carries on from the last six in the chat;
 `/new` starts afresh, and so do six hours without a message. `@researcher
 <task>` gives a task to a member of the [crew](#crew), or runs a
@@ -612,6 +617,10 @@ Alongside the file and shell tools it has always had:
 - **`system_info`** — what this machine actually is, read off /proc, the DMI
   tables, `lspci` and `nvidia-smi`. A field it cannot read is left out rather
   than filled in.
+- **`draw_chart`** — a chart under the answer: bars, a line over time, or how
+  one whole splits up. See [Pictures in replies](#pictures-in-replies).
+- **`show_image`** — an image file from this machine (PNG, JPEG, GIF, WebP or
+  SVG), under the answer.
 - **`dispatch`** — a task for a member of the [crew](#crew), offered once there
   is one.
 - **`run_flow`** — a task carried through one of your [workflows](#workflows),
@@ -619,12 +628,23 @@ Alongside the file and shell tools it has always had:
 - **`use_skill`** — a [skill](#skills)'s instructions, offered once there is one.
 - **`mcp__<server>__<tool>`** — the tools of your [MCP servers](#mcp-servers).
 
+### Pictures in replies
+
+When numbers compare or change, the assistant draws a chart under its answer,
+and it can show an image file from this machine. In the chat window the
+picture sits in the conversation, in the window's theme. **Numbers** lists the
+chart's values as text, and **Open** opens it full size. At the `vibe ❯` prompt
+the chart is printed as text, with the path of its file. A task from the
+[chat app](#chat-app) gets the picture as a photo. The newest 300 pictures are
+kept in `~/.local/share/vibe/pictures`, and `vibe jobs show` lists a run's
+pictures.
+
 ## The confirmation gate
 
 The line is **does it write**, not *is it dangerous*. `bash`, `write_file`,
 `edit_file`, `desktop_action`, `desktop_setting` and `move_file` pause for a
 **y / n / always** prompt; `read_file`, `glob`, `grep`, `list_dir`,
-`desktop_open` and `system_info` never do. Every MCP tool asks until you
+`desktop_open`, `system_info`, `draw_chart` and `show_image` never do. Every MCP tool asks until you
 `vibe mcp allow` it; `use_skill` never does. `dispatch` and `run_flow` do not
 ask either: each tool a member reaches for passes the same gate, and the prompt
 names the member.

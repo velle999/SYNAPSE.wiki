@@ -59,7 +59,9 @@ floats up beside her; when you rate a job **nailed it**, so does the XP each
 agent got, and a level reached is said in her bubble. When a rating or a
 correction teaches the crew something ([learning from
 feedback](Vibe#learning-from-feedback)), who learned it and the lesson sparkle
-up beside her — green for keep doing, amber for avoid, violet for a rule. Out on the desktop the
+up beside her — green for keep doing, amber for avoid, violet for a rule. A job
+that finished but was not allowed some of what it set out to do floats up in
+amber, with how many ("✓ writer — 2 not allowed"), and she does not cheer. Out on the desktop the
 orbs go with her, without the labels. With nobody at work, nothing is drawn.
 
 **Crew at work** in her settings (the gear) turns it off. It needs Vibe on the

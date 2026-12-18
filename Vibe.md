@@ -34,6 +34,7 @@ confirmations.
 | `vibe model [provider] [id]` | which model a provider is asked for; `--default` puts the shipped one back |
 | `vibe models [provider]` | the provider's own list of models, asked live |
 | `vibe spend` | what the paid backends cost today, by provider and model — and `log`, `limit job\|day <usd\|off>`, `price <provider> <model> <in> <out>` |
+| `vibe usage` | a calendar of what was used, day by day — jobs, or `spend` or `tokens`; `--weeks N`, a day, `--json` |
 | `vibe run "<task>"` | one task in Agent mode, answered and printed; `--agent <member>`, `--provider`, `--model`, `--budget <usd>`, `--allow <rule>`, `--unattended` |
 | `vibe routine` | tasks carried out on a schedule — `add NAME SCHEDULE "<task>"`, `show`, `run`, `on`, `off`, `allow NAME RULE…`, `disallow`, `linger on\|off`, `rm`, `sync` |
 | `vibe hook` | tasks started by a web request — `add NAME [--task "…"]`, `show`, `token`, `test`, `on`, `off`, `allow`, `listen IP:PORT`, `rm` |
@@ -83,6 +84,29 @@ beside it.
 In the chat window, **☰ ▸ Backend** lists the backends, sets the model and
 shows today's spend, and the header shows today's figure beside the model on a
 paid backend. `/spend`, `/model` and `/models` do what the commands do.
+
+### Usage calendar
+
+```bash
+vibe usage                         # jobs per day, the last 20 weeks
+vibe usage spend                   # what the paid backends cost per day
+vibe usage tokens --weeks 8        # their tokens, the last 8 weeks
+vibe usage 2026-12-16              # one day (also: today, yesterday)
+vibe usage --json
+```
+
+A calendar: a column a week, a row a weekday, darker for more, with the total
+and the busiest day under it. A job is a task carried out with `vibe run`, by a
+routine, a webhook or the chat app; a crew member's or a workflow step's part
+of a job is not counted again. Spend and tokens are the paid backends': the
+local model is not metered, and a conversation on it does not show. The week
+starts on the day your locale starts it on.
+
+In the chat window, **☰ ▸ Backend ▸ Usage calendar…** draws it: **Jobs**,
+**Spend** or **Tokens** above it, and pointing at a day says what it was.
+Today is ringed; on **Spend**, a day over the daily limit is ringed in amber.
+The spending limits are a card under it, with **Change limits…**. `/usage` in
+the terminal and in the chat app prints the text calendar.
 
 ## Routines
 
@@ -554,6 +578,7 @@ default), only the ones that did not finish (`--reports failures`), or none.
 | `/flows` | the workflows |
 | `/rate up`, `/rate down` | nailed it or missed, for the last job that did work |
 | `/xp` | every agent's level |
+| `/usage`, `/usage spend`, `/usage tokens` | the usage calendar, a character a day |
 | `/learned` | what your ratings and corrections taught it |
 | `/forget ID` | forget one lesson, by its number from `/learned` |
 

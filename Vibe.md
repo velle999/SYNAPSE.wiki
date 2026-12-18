@@ -556,10 +556,13 @@ Give each computer a bot of its own.
 **Send the bot a task in plain words**; the answer comes back as a reply. A
 chart or picture in the answer comes first, as a photo; a routine's report
 sends its pictures after the report. A chart needs `librsvg` to become a photo,
-and is sent as text without it. In Slack a picture needs the `files:write`
-scope, which apps made from the manifest before vibe 63 lack: add it under
-**OAuth & Permissions ▸ Scopes** and reinstall the app. Until then, charts
-arrive as text. Each task is a job of its own (`vibe jobs` lists it as `chat`), in Agent mode, under
+and is sent as text without it. A photo sent to the bot is a task too: its
+caption is the words, and an album is one task. In Slack, sending a picture
+needs the `files:write` scope and receiving one needs `files:read`. Apps made
+from the manifest before vibe 63 lack `files:write`, and before vibe 64 lack
+`files:read`: add them under **OAuth & Permissions ▸ Scopes** and reinstall the
+app. Until then, charts arrive as text, and a photo sent is answered as one
+that could not be fetched. Each task is a job of its own (`vibe jobs` lists it as `chat`), in Agent mode, under
 the same spending limits. A task carries on from the last six in the chat;
 `/new` starts afresh, and so do six hours without a message. `@researcher
 <task>` gives a task to a member of the [crew](#crew), or runs a
@@ -638,6 +641,21 @@ the chart is printed as text, with the path of its file. A task from the
 [chat app](#chat-app) gets the picture as a photo. The newest 300 pictures are
 kept in `~/.local/share/vibe/pictures`, and `vibe jobs show` lists a run's
 pictures.
+
+### Sending it a picture
+
+Drop a picture on the chat window, or type `/attach PATH`. It waits over the
+input until the next line is sent, and ✕ takes it off. Up to four go with one
+message, and a picture can go with no words. At the `vibe ❯` prompt it is
+`/attach PATH` and `/detach`; for one task, `vibe run --image PATH "…"`. A
+photo sent to the [chat app](#chat-app)'s bot goes the same way. PNG, JPEG,
+GIF and WebP are taken.
+
+A model that can see is sent the picture itself, made smaller past 1568 pixels
+(with `python-pillow`, or ImageMagick). The local model, llama.cpp and Claude
+Code cannot see pictures: they are told one was sent, and where the file is,
+and the answer says so. The same happens when a cloud model refuses a picture.
+Pictures sent are kept in `~/.local/share/vibe/pictures/in`, the newest 100.
 
 ## The confirmation gate
 

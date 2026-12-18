@@ -625,6 +625,12 @@ names the member.
 With nobody at the desk the gate asks over the [chat app](#chat-app) instead,
 and opening an app, a folder or music asks too.
 
+In the chat window an ask says what it wants in a sentence ("Replace
+~/notes/todo.md (42 lines)", "Run a command: …"), with the tool and its
+arguments under it, and counts down: with no answer in 5 minutes it is
+declined, and the chat says so. The bar under it drains, and turns red in the
+last half minute. **Allow** and **Refuse** answer it.
+
 Opening a folder is not a decision worth interrupting for, and a confirmation on
 harmless things trains the hand to press Enter without reading — which is what
 makes the prompt worthless on the request that matters. `--yolo` disables the

@@ -410,6 +410,49 @@ who is waiting for your answer; [Chibi](Chibi) draws the same around her.
 `vibe station --json` prints it as JSON. In the chat window, **☰ ▸ Crew** has
 **Levels and XP** and **Working now**.
 
+## Quests
+
+```bash
+vibe goal add "Ship the photo site"     # a goal
+vibe quest add "Pick a generator" --task "Compare Hugo and Zola for a photo gallery"
+vibe quest add "Write the index page" --done-when ~/site/index.html
+vibe quest                              # the active quest, and the open ones
+vibe quest play                         # hand it to the assistant
+vibe quest done                         # finish it
+vibe quest next                         # make another one active
+vibe quest suggest                      # up to 3 next steps, from one model call
+vibe quest set 12 --task "…"            # change the task or --done-when; "-" clears one
+vibe quest drop 12                      # take a step off its goal
+```
+
+A quest is a step toward one of your goals. The steps of a goal are its
+quests: `vibe goal list` and `vibe quest` show the same steps, and finishing a
+quest ticks its step and moves the goal's progress. `--goal ID` puts a new
+quest on a goal other than the active quest's.
+
+One quest is active, and a new conversation opens on it:
+
+- in the chat window, as a card with **▶ Play**, **✓ Done** and **Next**;
+- at the `vibe ❯` prompt, as a line under the welcome and after `/reset`;
+- in the [chat app](#chat-app), after `/new`, with the same three buttons.
+
+**Play** hands the quest's task to the assistant, or the quest's own words
+when it has no task. When the run ends you are asked whether the quest is
+done: **✓ Done** finishes it, **Not yet** leaves it open. A quest with
+`--done-when PATH` says so when that file is there. Finishing a quest makes
+the same goal's next step active, then the first open step of another goal.
+
+`vibe quest suggest` asks the model once for up to three next steps toward the
+active quest's goal (`--goal ID` for another) and adds them marked
+**✦ suggested**. Quests are proposed only when you ask.
+
+Quests give no XP. `vibe xp` and `/xp` show how many you have done and your
+daily quest streak: the days in a row with at least one done. The run that did
+the work is [rated](#xp-and-levels) like any other.
+
+`/quest` does the same in the chat window, at the prompt and in the chat app,
+and **☰ ▸ Quest — the next step toward a goal** shows it in the window.
+
 ## Learning from feedback
 
 ```bash
@@ -615,7 +658,8 @@ default), only the ones that did not finish or were not allowed something
 | `/jobs`, `/job ID` | the last runs; one run in full |
 | `/stop`, `/stop ID` | stop the tasks and routines that are running |
 | `/estop`, `/resume` | [E-STOP](#e-stop): stop every run and start none until `/resume` ("stop everything" works too) |
-| `/new` | start a fresh conversation |
+| `/new` | start a fresh conversation, opening on the [active quest](#quests) |
+| `/quest`, `/quest play`, `/quest done`, `/quest next` | the active quest, with **▶ Play**, **✓ Done** and **Next**; `/quest add STEP`, `/quest suggest` |
 | `/routines`, `/run NAME` | the routines; run one now |
 | `/crew` | the crew |
 | `/flows` | the workflows |

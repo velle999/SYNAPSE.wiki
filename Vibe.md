@@ -232,6 +232,34 @@ address can then try a token. `vibe hook listen default` puts it back.
 In the chat window, **☰ ▸ Webhooks** lists them and starts a new one;
 `/hook` does what the command does.
 
+## E-STOP
+
+```bash
+vibe estop           # stop every run now, and start none until resumed
+vibe estop status    # whether it holds
+vibe resume          # start work again
+```
+
+E-STOP stops every run going: routines, webhooks' runs, tasks from the
+[chat app](#chat-app), `vibe run`, the [crew](#crew) and
+[workflows](#workflows). A turn in the chat window stops at its next step.
+Until you resume, no run starts, and a routine turned on again is held too.
+
+"stop everything" typed in the chat window, at the `vibe ❯` prompt or to the
+chat app's bot does the same, and so do `/estop` and **☰ ▸ E-STOP — stop
+everything**. **Resume** in the window, `/resume` or "resume" ends it.
+
+While it holds:
+
+- the chat window shows a red band under its title, with **Resume**;
+- the chat app answers a task with how to resume, and `/status` says so;
+- a webhook is answered `503`;
+- `vibe jobs` says so first, and a routine's run is listed as not run.
+
+Everyday requests that never reach a model, such as "open downloads", still
+work. The hold is kept in `~/.local/share/vibe/estop.json`, so it lasts
+through a restart.
+
 ## Crew
 
 ```bash
@@ -586,6 +614,7 @@ default), only the ones that did not finish or were not allowed something
 | `/status` | what is running, open questions, and today's spend |
 | `/jobs`, `/job ID` | the last runs; one run in full |
 | `/stop`, `/stop ID` | stop the tasks and routines that are running |
+| `/estop`, `/resume` | [E-STOP](#e-stop): stop every run and start none until `/resume` ("stop everything" works too) |
 | `/new` | start a fresh conversation |
 | `/routines`, `/run NAME` | the routines; run one now |
 | `/crew` | the crew |

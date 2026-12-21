@@ -99,8 +99,8 @@ a system that lies to you consistently.
 
 ### Building CUDA
 
-llama.cpp pinned at **`b11612`** — `_llama_ref` in `synapse-llama/PKGBUILD`. It
-builds against CUDA 13 with no patches; verified with **gcc 16 + nvcc 13.4**.
+llama.cpp pinned at **`b13572`** — `_llama_ref` in `synapse-llama/PKGBUILD`. It
+builds against CUDA 13 with no patches; verified with **gcc 16 + nvcc 13.5**.
 
 > **The ISO ships a CPU build on purpose.** A CUDA-linked `synapd` needs
 > `libcuda.so.1`, which doesn't exist on a machine with no NVIDIA driver — it

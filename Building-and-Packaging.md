@@ -150,7 +150,7 @@ failures through and they showed up as "package not found" much later.
 ## llama.cpp
 
 `synapse-llama/PKGBUILD` builds llama.cpp from the upstream release named by its
-`_llama_ref` — currently **`b11612`**. That is the only pin: `archiso/build.sh`
+`_llama_ref` — currently **`b13572`**. That is the only pin: `archiso/build.sh`
 and CI both read it from the PKGBUILD. Installed machines build the same
 PKGBUILD through `syn-update`, so moving the pin moves every machine.
 

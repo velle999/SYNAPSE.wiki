@@ -57,10 +57,24 @@ Do **not** touch `SYNAPSEOS_VERSION` in `build.sh`; see
 Bump the `pkgrel` of any component whose code changed.
 
 **3. Build** (~20–30 min: compiles llama.cpp, downloads a ~4 GB GGUF, runs
-mkarchiso):
+mkarchiso). Update the build host first, then build:
 
 ```bash
+sudo pacman -Syu
+syn-update apply
 sudo ./archiso/build.sh --no-clean
+```
+
+`build.sh` compiles every component against the build host's libraries, and the
+rest of the image comes from the mirror as it is during the build. After
+mkarchiso it checks every program in our packages against the image with
+`archiso/check-sonames.sh`. If one needs a library version the image does not
+carry, the build stops, lists each program and library, and writes no checksums
+or signature, so `publish-release.sh` refuses the image. To check any built
+image:
+
+```bash
+./archiso/check-sonames.sh archiso/out/SynapseOS-<ver>-x86_64.iso
 ```
 
 **The ISO is signed by default.** Which key is named by

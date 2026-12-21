@@ -280,6 +280,18 @@ member works on its own backend with only the task it was given; its tool calls
 show in the window under its name, and its answer comes back to the assistant.
 `vibe run --agent` and a routine's `--agent` give a task to a member directly.
 
+In the chat window and at the `vibe` prompt, a line that names a member gives
+the task to that member:
+
+```
+ask the researcher to read Documents/Budget 2026.csv and say which month cost most
+hand this to the writer: three lines asking the landlord to fix the boiler
+@coder add a --dry-run flag to tidy.sh
+reviewer: is this paragraph clear?
+```
+
+The member's answer is the reply, and rating it credits that member.
+
 **A member does no more than the conversation could.** It works in its own mode
 or the conversation's, whichever does less, so a coder sent from a Plan turn
 reads and plans. Anything that asks first in the window asks you, naming the

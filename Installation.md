@@ -24,8 +24,8 @@ are mirrored to the serial console: *View → serial0* in the QEMU window.
 ## Install to hardware
 
 Download the ISO from **[soslinux.org](https://soslinux.org/#download)** — one
-file, about 4.7 GiB, and resumable if your connection drops. The same image is
-mirrored on the [Internet Archive](https://archive.org/details/synapseos-1.0.2),
+file, about 4.9 GiB, and resumable if your connection drops. The same image is
+mirrored on the [Internet Archive](https://archive.org/details/synapseos-1.0.3),
 which also carries a torrent for it.
 
 Check it before you write it. A download that stopped early still looks like an
@@ -64,7 +64,7 @@ Then write it with [Rufus](https://rufus.ie/) in **DD Image mode**,
 
 The [release page](https://github.com/velle999/SYNAPSE/releases/latest) carries
 the same image **split into `.part*` files**, because GitHub caps a release
-asset at 2 GiB and the ISO is larger than that — **three parts, as of 1.0.2**,
+asset at 2 GiB and the ISO is larger than that — **three parts, as of 1.0.3**,
 and the count grows with the image, so count the assets on the release page
 rather than trusting this sentence.
 
@@ -92,7 +92,7 @@ copy /b SynapseOS-<ver>-x86_64.iso.part00 + SynapseOS-<ver>-x86_64.iso.part01 + 
 ```
 
 Name **every** part, in order, joined by `+` — that line is three parts because
-1.0.2 has three, and a release with four needs a fourth name on it. Copying the
+1.0.3 has three, and a release with four needs a fourth name on it. Copying the
 line as written for an image with more parts is the failure this section exists
 to prevent: it succeeds, and leaves a short ISO.
 
@@ -507,7 +507,7 @@ syn-crypt backup-header /run/media/…/luks-header.img
 |---|---|
 | **Arch** | x86-64 |
 | **RAM** | 8 GB minimum if you install the 7B model; less if you take a smaller one or none |
-| **Disk** | ~20 GB |
+| **Disk** | 20 GB, or 25 GB for a full install with the 7B model. The installer shows about how much space your selection needs |
 | **GPU** | Optional. The ISO ships a **CPU** llama build so it starts anywhere. |
 
 **On GPU:** the shipped ISO runs `synapd` on the **CPU by design** — a CUDA-linked

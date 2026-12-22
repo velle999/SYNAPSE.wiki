@@ -232,7 +232,8 @@ In order:
 
 ```bash
 pacman -Q linux-wallpaperengine                      # is the package installed?
-ls ~/.local/share/Steam/steamapps/common/wallpaper_engine/assets   # is WE installed?
+grep '"path"' ~/.local/share/Steam/steamapps/libraryfolders.vdf   # your Steam library folders
+ls <library>/steamapps/common/wallpaper_engine/assets   # is WE installed in one of them?
 synui-wpengine list                                  # does it see subscriptions?
 ```
 

@@ -170,8 +170,11 @@ It needs, at runtime:
 - **Steam**, with **Wallpaper Engine** installed (the engine reads Wallpaper
   Engine's own `assets/` tree, which is not redistributable, so it stays where
   Steam put it), and
-- at least one **subscribed** wallpaper in
-  `~/.local/share/Steam/steamapps/workshop/content/431960`.
+- at least one **subscribed** wallpaper.
+
+Wallpaper Engine can be in any of your Steam library folders, on any drive. It
+is found through Steam's own list of them, so moving it with Steam's **Move
+install folder** needs no other change.
 
 With the package installed, subscribed wallpapers appear in the `Super`+`W`
 picker alongside the built-ins, and everything below is optional.
@@ -209,7 +212,7 @@ restart without that line rather than a signal to a running process.
 |---|---|
 | `SYNUI_WPENGINE_BIN` | Point at an uninstalled build tree instead of the packaged binary |
 | `SYNUI_WPENGINE_FPS` | Engine frame rate (default `30`) |
-| `STEAM_ROOT` | Non-default Steam library root |
+| `STEAM_ROOT` | Main Steam folder, if it is not `~/.local/share/Steam` |
 
 ### Why a layer-shell client can cover the wallpaper at all
 
